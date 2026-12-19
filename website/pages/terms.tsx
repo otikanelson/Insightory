@@ -1,97 +1,81 @@
-import Head from 'next/head';
 import Link from 'next/link';
-import NavLogo from '../components/NavLogo';
-import ThemeApplier from '../components/ThemeApplier';
-
-const scrollToTop = () => typeof window !== 'undefined' && window.scrollTo({ top: 0, behavior: 'smooth' });
+import Layout from '../components/Layout';
+import { SITE } from '../lib/site';
 
 export default function Terms() {
+  const mail = <a href={`mailto:${SITE.email}`}>{SITE.email}</a>;
   return (
-    <>
-      <Head>
-        <title>Terms of Service — Bocksed</title>
-        <meta name="description" content="Bocksed Terms of Service" />
-      </Head>
-      <ThemeApplier />
+    <Layout title="Terms of service" description={`The terms for using ${SITE.name} (${SITE.storeName}).`}>
+      <article className="page">
+        <div className="wrap">
+          <h1>Terms of service</h1>
+          <p className="updated">Last updated: 19 December 2026</p>
 
-      <div className="min-h-screen" style={{ background: 'var(--bg)' }}>
-        <nav className="fixed top-0 left-0 right-0 z-50 glass-strong border-b" style={{ borderColor: 'var(--border)' }}>
-          <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-            <Link href="/" className="flex items-center gap-3">
-              <NavLogo size={8} />
-              <span className="font-bold text-lg" style={{ color: 'var(--text)' }}>
-                Bock<span className="gradient-text">sed</span>
-              </span>
-            </Link>
-            <Link href="/" className="text-sm transition-colors duration-200 flex items-center gap-2" style={{ color: 'var(--subtext)' }}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
-              Back to Home
-            </Link>
-          </div>
-        </nav>
+          <div className="prose">
+            <h2>1. Accepting these terms</h2>
+            <p>
+              By downloading, installing or using {SITE.name} (listed on Google Play as {SITE.storeName}), you agree
+              to these terms. If you don’t agree, don’t use the app.
+            </p>
 
-        <div className="max-w-3xl mx-auto px-6 pt-32 pb-24">
-          <div className="mb-12">
-            <h1 className="text-4xl md:text-5xl font-black mb-4" style={{ color: 'var(--text)' }}>Terms of Service</h1>
-            <p className="text-sm" style={{ color: 'var(--subtext)' }}>Last updated: April 30, 2026</p>
-          </div>
+            <h2>2. Using the app</h2>
+            <p>You may only use the app lawfully. You agree not to:</p>
+            <ul>
+              <li>Break any law or regulation while using it</li>
+              <li>Try to get into accounts, stores or parts of the service you don’t have access to</li>
+              <li>Upload harmful, offensive or disruptive content</li>
+              <li>Reverse engineer the app or try to extract its source code</li>
+            </ul>
 
-          <div className="divider mb-12" />
+            <h2>3. Your account</h2>
+            <p>
+              Keep your PINs private. You’re responsible for what happens under your account and your store. If you
+              think someone else has access, change your PIN and email {mail} straight away.
+            </p>
 
-          <div className="space-y-10 text-base leading-relaxed" style={{ color: 'var(--subtext)' }}>
-            {[
-              { title: '1. Acceptance of Terms', content: 'By downloading, installing, or using the Bocksed application ("Service"), you agree to be bound by these Terms of Service. If you do not agree to these terms, please do not use our Service.' },
-              {
-                title: '2. Use of the Service',
-                content: 'You may use the Service only for lawful purposes and in accordance with these Terms. You agree not to:',
-                list: ['Use the Service in any way that violates applicable laws or regulations', 'Attempt to gain unauthorized access to any part of the Service', 'Transmit any harmful, offensive, or disruptive content', 'Reverse engineer or attempt to extract the source code', 'Use the Service to compete with Bocksed or build a similar product'],
-              },
-              {
-                title: '3. Account Responsibilities',
-                content: null,
-                custom: <>You are responsible for maintaining the confidentiality of your account credentials and for all activities that occur under your account. You agree to notify us immediately of any unauthorized use of your account at <a href="mailto:security@Bocksed.app" style={{ color: 'var(--primary)' }}>security@Bocksed.app</a>.</>,
-              },
-              { title: '4. Intellectual Property', content: 'The Service and its original content, features, and functionality are and will remain the exclusive property of Bocksed and its licensors. Our trademarks and trade dress may not be used in connection with any product or service without the prior written consent of Bocksed.' },
-              { title: '5. Subscription and Billing', content: 'Some features of the Service may require a paid subscription. Subscription fees are billed in advance on a monthly or annual basis. You may cancel your subscription at any time, and cancellation will take effect at the end of the current billing period. We do not provide refunds for partial billing periods.' },
-              { title: '6. Limitation of Liability', content: 'To the maximum extent permitted by law, Bocksed shall not be liable for any indirect, incidental, special, consequential, or punitive damages, including loss of profits, data, or goodwill, arising out of or in connection with your use of the Service.' },
-              { title: '7. Termination', content: 'We may terminate or suspend your account and access to the Service at our sole discretion, without notice, for conduct that we believe violates these Terms or is harmful to other users, us, or third parties, or for any other reason.' },
-              { title: '8. Changes to Terms', content: 'We reserve the right to modify these Terms at any time. We will provide notice of significant changes by updating the date at the top of this page. Your continued use of the Service after any changes constitutes your acceptance of the new Terms.' },
-              {
-                title: '9. Contact',
-                content: null,
-                custom: <>Questions about these Terms? Contact us at <a href="mailto:legal@Bocksed.app" style={{ color: 'var(--primary)' }}>legal@Bocksed.app</a> or visit our <Link href="/contact" style={{ color: 'var(--primary)' }}>Contact page</Link>.</>,
-              },
-            ].map((s) => (
-              <section key={s.title}>
-                <h2 className="text-2xl font-bold mb-4" style={{ color: 'var(--text)' }}>{s.title}</h2>
-                {s.content && <p>{s.content}</p>}
-                {s.custom && <p>{s.custom}</p>}
-                {s.list && (
-                  <ul className="mt-4 space-y-2 list-none pl-0">
-                    {s.list.map((item) => (
-                      <li key={item} className="flex items-start gap-3">
-                        <span className="w-1.5 h-1.5 rounded-full mt-2 flex-shrink-0" style={{ background: 'var(--primary)' }} />
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-            ))}
-          </div>
+            <h2>4. Your data</h2>
+            <p>
+              The stock and sales data you enter is yours. Our <Link href="/privacy">privacy policy</Link> explains how
+              we handle it.
+            </p>
 
-          <div className="mt-16 flex items-center justify-between">
-            <Link href="/" className="text-sm transition-colors duration-200 flex items-center gap-2" style={{ color: 'var(--subtext)' }}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
-              Back to Home
-            </Link>
-            <button onClick={scrollToTop} className="text-sm transition-colors duration-200 flex items-center gap-2" style={{ color: 'var(--subtext)' }}>
-              Back to top
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-            </button>
+            <h2>5. Ownership</h2>
+            <p>
+              The app, its design and the {SITE.name} name and logo belong to us. You may not use them for another
+              product without written permission.
+            </p>
+
+            <h2>6. Paid features</h2>
+            <p>
+              Some features may require a paid subscription in future. Any prices and billing terms will be shown in
+              the app before you pay.
+            </p>
+
+            <h2>7. Limitation of liability</h2>
+            <p>
+              Forecasts and alerts are there to help your decisions, not replace them. As far as the law allows, we
+              aren’t liable for indirect losses, including lost profit, stock or data, from using the app.
+            </p>
+
+            <h2>8. Ending your use</h2>
+            <p>
+              You can stop using the app and delete your account at any time. We may suspend accounts that break these
+              terms or put other users at risk.
+            </p>
+
+            <h2>9. Changes to these terms</h2>
+            <p>
+              If we change these terms, we’ll update them here and change the date at the top. Using the app after a
+              change means you accept the new version.
+            </p>
+
+            <h2>10. Contact</h2>
+            <p>
+              Questions about these terms? Email {mail} or see the <Link href="/contact">contact page</Link>.
+            </p>
           </div>
         </div>
-      </div>
-    </>
+      </article>
+    </Layout>
   );
 }

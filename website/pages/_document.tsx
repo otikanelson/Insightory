@@ -4,7 +4,9 @@ export default function Document() {
   return (
     <Html lang="en">
       <Head>
-        <meta name="theme-color" content="#050a14" />
+        <meta name="theme-color" content="#f2f3f7" />
+        <link rel="icon" href="/images/favicon.png" />
+        <link rel="preload" href="/fonts/qurova-bold.ttf" as="font" type="font/ttf" crossOrigin="anonymous" />
       </Head>
       <body>
         <Main />
