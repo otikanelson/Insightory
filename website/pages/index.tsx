@@ -1,145 +1,174 @@
+import AppShowcase from '../components/AppShowcase';
+import DotStamp from '../components/DotStamp';
 import Layout from '../components/Layout';
-import ShelfDemo from '../components/ShelfDemo';
-import { SITE } from '../lib/site';
+import ShelfStory from '../components/ShelfStory';
+import { DASHBOARD_SHOTS, SITE } from '../lib/site';
 
-const SCREENS = [
-  {
-    img: '/images/scan.jpeg',
-    alt: 'The barcode scanner screen',
-    title: 'Scan stock in',
-    text: 'Point your camera at a barcode. Rotara finds the product, and you add the batch number, quantity and expiry date.',
-  },
-  {
-    img: '/images/alerts.jpeg',
-    alt: 'Alerts listing bananas with 3 days left and milk with 5 days left',
-    title: 'See what expires soon',
-    text: 'Batches close to their date are flagged with the days left and a suggested discount, so you can sell them in time.',
-  },
-  {
-    img: '/images/analytics.jpeg',
-    alt: 'The statistics screen showing prediction accuracy',
-    title: 'Know what to reorder',
-    text: 'Rotara learns from your sales and forecasts demand for the next 7, 14 and 30 days.',
-  },
-  {
-    img: '/images/settings.jpeg',
-    alt: 'A staff profile showing the permissions they have',
-    title: 'Give staff their own login',
-    text: 'Staff sign in with a 4-digit PIN and only see what you allow: viewing stock, scanning, adding stock or recording sales.',
-  },
+const FEATURES = [
+  { title: 'Scan stock in', text: 'Point the camera at a barcode, then add the batch, quantity and expiry date.' },
+  { title: 'FEFO queue', text: 'Every product’s batches, soonest expiry first, so staff always know what to sell next.' },
+  { title: 'Expiry alerts', text: 'Batches close to their date are flagged with a suggested discount, before they become waste.' },
+  { title: 'Sales from the oldest batch', text: 'Record a sale and Rotara takes it from the batch that expires first.' },
+  { title: 'Demand forecasts', text: 'Predicted sales for the next 7, 14 and 30 days, learned from your own history.' },
+  { title: 'Staff accounts', text: 'Staff sign in with a 4-digit PIN and only see what you allow.' },
 ];
 
-const STEPS = [
-  {
-    title: 'Set up your store',
-    text: 'Create your store and an admin PIN. Add your staff, or let them join your store from their own phones.',
-  },
-  {
-    title: 'Scan stock as it arrives',
-    text: 'Each delivery goes in as a batch with its own expiry date, so two loads of the same product are never mixed up.',
-  },
-  {
-    title: 'Sell from the front of the queue',
-    text: 'The FEFO queue shows which batch to sell next. When a sale is recorded, Rotara takes it from the oldest batch first.',
-  },
+const BUILD = [
+  { part: 'App', how: 'React Native with Expo and Expo Router, written in TypeScript' },
+  { part: 'Backend', how: 'Node.js and Express API on Vercel, with MongoDB' },
+  { part: 'Forecasts', how: 'A TensorFlow.js LSTM model trained on each product’s sales, with a moving-average fallback for new products' },
+  { part: 'Live updates', how: 'Socket.io, so a sale on one phone shows on every other phone in the store' },
+  { part: 'This site', how: 'Next.js, with GSAP ScrollTrigger and Lenis for the scroll animation' },
 ];
 
-const FIT = [
-  { who: 'Supermarkets', why: 'Dairy, bread and packaged food, with hundreds of batches moving every week.' },
-  { who: 'Pharmacies', why: 'Medicines must leave the shelf before their date, and every batch needs tracing.' },
-  { who: 'Provision shops', why: 'Small stock, tight margins. One expired carton is money gone.' },
-  { who: 'Restaurants and bakeries', why: 'Ingredients with short lives, used in the order they came in.' },
-];
+const trialMail = `mailto:${SITE.email}?subject=${encodeURIComponent('Trying Rotara in my shop')}`;
 
 export default function Home() {
   return (
-    <Layout>
+    <Layout dark>
       <section className="hero">
-        <div className="wrap">
-          <div>
+        <div className="wrap hero-grid">
+          <div className="hero-copy">
             <h1>Sell what expires first.</h1>
             <p className="hero-lede">
-              Rotara keeps every batch you stock in order of expiry, tells your staff what to sell next, and
-              warns you before anything goes off.
+              Rotara is an inventory app for supermarkets and small shops. It keeps every batch in order of expiry,
+              tells staff what to sell next, and warns you before anything goes off.
             </p>
             <div className="hero-actions">
-              <a className="btn btn-primary" href={SITE.playUrl}>
+              <a className="btn btn-light" href={SITE.playUrl}>
                 <PlayIcon /> Get it on Google Play
               </a>
+              <a className="btn btn-outline-light" href="#for-shops">
+                Try it in your shop
+              </a>
             </div>
-            <p className="store-note">
-              For Android. On Google Play it’s still listed under its old name, {SITE.storeName}.
+            <p className="hero-note">
+              Listed on Google Play as {SITE.storeName}. Designed and built by{' '}
+              <a href={SITE.authorUrl}>{SITE.author}</a>.
             </p>
           </div>
-          <ShelfDemo />
+          <DotStamp />
         </div>
+        <a className="scroll-cue" href="#how-it-works">
+          Scroll to see how it works
+        </a>
       </section>
 
-      <section className="section" id="what-it-does">
-        <div className="wrap">
-          <div className="section-head">
-            <h2>Everything in one app on your phone</h2>
-            <p>No barcode gun, no computer. Rotara runs on the Android phones you and your staff already have.</p>
-          </div>
-          <ul className="screens">
-            {SCREENS.map((s) => (
-              <li className="screen" key={s.title}>
-                <div className="screen-shot">
-                  <img src={s.img} alt={s.alt} loading="lazy" width={576} height={1280} />
-                </div>
-                <h3>{s.title}</h3>
-                <p>{s.text}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      <ShelfStory />
 
-      <section className="section" id="how-it-works">
-        <div className="wrap">
-          <div className="section-head">
-            <h2>How it works</h2>
-            <p>FEFO means first expired, first out. Rotara does the sorting so nobody has to check dates by hand.</p>
-          </div>
-          <ol className="steps">
-            {STEPS.map((s) => (
-              <li className="step" key={s.title}>
-                <h3>{s.title}</h3>
-                <p>{s.text}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="wrap fit">
-          <div className="section-head">
-            <h2>Built for shops that sell things with a date on them</h2>
-          </div>
-          <ul className="fit-list">
-            {FIT.map((f) => (
-              <li key={f.who}>
-                <strong>{f.who}</strong>
-                <span>{f.why}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section className="download" id="download">
-        <div className="wrap">
+      <section className="section showcase" id="in-the-app">
+        <div className="wrap showcase-grid">
           <div>
-            <h2>Get Rotara on your Android phone</h2>
+            <h2 className="section-title">All of it from a phone</h2>
+            <p className="section-lede">
+              No barcode gun and no computer. Rotara runs on the Android phones a shop’s staff already carry.
+            </p>
+            <ul className="features">
+              {FEATURES.map((f) => (
+                <li key={f.title}>
+                  <h3>{f.title}</h3>
+                  <p>{f.text}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <AppShowcase />
+        </div>
+      </section>
+
+      <section className="section dashboard">
+        <div className="wrap">
+          <h2 className="section-title">Next: the owner’s dashboard</h2>
+          <p className="section-lede">
+            A web dashboard where a store owner can see all their stock, sales and expiry risk on a bigger screen.
+            {DASHBOARD_SHOTS.length === 0 && ' It’s being built now.'}
+          </p>
+          <div className="browser">
+            <div className="browser-bar">
+              <span />
+              <span />
+              <span />
+            </div>
+            {DASHBOARD_SHOTS.length > 0 ? (
+              <div className="browser-shots">
+                {DASHBOARD_SHOTS.map((s) => (
+                  <img key={s.src} src={s.src} alt={s.alt} loading="lazy" />
+                ))}
+              </div>
+            ) : (
+              <div className="browser-wip" aria-label="Dashboard in development">
+                <div className="wip-side" />
+                <div className="wip-main">
+                  <div className="wip-row">
+                    <i />
+                    <i />
+                    <i />
+                    <i />
+                  </div>
+                  <div className="wip-chart" />
+                  <div className="wip-lines">
+                    <i />
+                    <i />
+                    <i />
+                  </div>
+                </div>
+                <p className="wip-label">In development</p>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <section className="pitch" id="for-shops">
+        <div className="wrap pitch-grid">
+          <div>
+            <h2>Run a shop? Try Rotara in it.</h2>
             <p>
-              Search for <strong>{SITE.storeName}</strong> on Google Play, or use the button. An iPhone version isn’t
-              available yet.
+              Rotara is new, and the best way to make it better is to use it in real shops. If you run a supermarket,
+              pharmacy or provision store, I’ll help you set it up, add your stock and train your staff. You tell me
+              what works and what’s missing.
             </p>
           </div>
-          <a className="btn btn-primary" href={SITE.playUrl}>
-            <PlayIcon /> Get it on Google Play
-          </a>
+          <div className="pitch-actions">
+            <a className="btn btn-light" href={trialMail}>
+              Email me about a trial
+            </a>
+            <a className="btn btn-outline-light" href={SITE.playUrl}>
+              <PlayIcon /> Download it yourself
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section className="section" id="about">
+        <div className="wrap about">
+          <div className="about-text">
+            <h2 className="section-title">About the project</h2>
+            <p>
+              Rotara started as the app for a student’s research project on expired stock in small shops. Goods that
+              pass their date before they’re sold are money thrown away, and most small stores track dates by eye. The
+              research needed a real app to test whether putting the oldest batch at the front, automatically, helps.
+            </p>
+            <p>
+              I designed and built all of it: the mobile app, the backend and the forecasting model. It works today and
+              it’s on Google Play. It hasn’t been run in a shop at scale yet, which is what the trial is for.
+            </p>
+            <p className="about-sign">
+              {SITE.author}, {SITE.authorRole.toLowerCase()}. Find me on <a href={SITE.authorUrl}>LinkedIn</a> or{' '}
+              <a href={SITE.githubUrl}>GitHub</a>.
+            </p>
+          </div>
+          <div>
+            <h3 className="build-title">How it’s built</h3>
+            <dl className="build-list">
+              {BUILD.map((b) => (
+                <div key={b.part}>
+                  <dt>{b.part}</dt>
+                  <dd>{b.how}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </div>
       </section>
     </Layout>
