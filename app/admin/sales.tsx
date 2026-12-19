@@ -1,10 +1,10 @@
-﻿import { Ionicons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import axios from "axios";
 import { useAudioPlayer } from "expo-audio";
 import { ThemedText } from '../../components/ThemedText';
 
 import { useAuth } from "@/context/AuthContext";
-import { useFocusEffect } from "@react-navigation/native";
+import { useFocusEffect } from "expo-router";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -191,14 +191,14 @@ export default function AdminSales() {
   };
 
   const formatCurrency = (amount: number | undefined) => {
-    if (amount === undefined || amount === null || isNaN(amount)) return '₦0';
-    return `₦${amount.toLocaleString('en-NG', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+    if (amount === undefined || amount === null || isNaN(amount)) return '?0';
+    return `?${amount.toLocaleString('en-NG', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
   };
 
   const formatCurrencyShort = (amount: number) => {
-    if (amount >= 1_000_000) return `₦${(amount / 1_000_000).toFixed(1)}M`;
-    if (amount >= 1_000) return `₦${(amount / 1_000).toFixed(1)}K`;
-    return `₦${amount.toFixed(0)}`;
+    if (amount >= 1_000_000) return `?${(amount / 1_000_000).toFixed(1)}M`;
+    if (amount >= 1_000) return `?${(amount / 1_000).toFixed(1)}K`;
+    return `?${amount.toFixed(0)}`;
   };
 
   const formatDate = (dateString: string) => {
@@ -261,7 +261,7 @@ export default function AdminSales() {
             )}
           </View>
           <ThemedText style={[styles.saleDate, { color: theme.subtext }]}>
-            {formatDate(item.saleDate)} · {item.quantitySold} units
+            {formatDate(item.saleDate)} � {item.quantitySold} units
           </ThemedText>
         </View>
       </View>
@@ -274,7 +274,7 @@ export default function AdminSales() {
     </Pressable>
   );
 
-  // ─── Dashboard Tab ───────────────────────────────────────────────────────────
+  // --- Dashboard Tab -----------------------------------------------------------
   const renderDashboard = () => {
     const chartData = getWeeklyChartData();
     const maxVal = Math.max(...chartData.map(d => d.value), 1);
@@ -290,7 +290,7 @@ export default function AdminSales() {
         <View style={styles.greetingRow}>
           <View>
             <ThemedText style={[styles.greetingName, { color: theme.text }]}>
-              Hey, {firstName} 👋
+              Hey, {firstName} ??
             </ThemedText>
             <ThemedText style={[styles.greetingSubtitle, { color: theme.subtext }]}>
               Here's your sales overview
@@ -521,7 +521,7 @@ export default function AdminSales() {
                     )}
                   </View>
                   <ThemedText style={[styles.saleDate, { color: theme.subtext }]}>
-                    {formatDate(item.saleDate)} · {item.quantitySold} units
+                    {formatDate(item.saleDate)} � {item.quantitySold} units
                   </ThemedText>
                 </View>
               </View>
@@ -539,14 +539,14 @@ export default function AdminSales() {
         <View style={[styles.infoPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
           <Ionicons name="information-circle-outline" size={18} color={theme.primary} />
           <ThemedText style={[styles.infoText, { color: theme.subtext }]}>
-            All sales use FEFO logic — batches closest to expiry are deducted first.
+            All sales use FEFO logic � batches closest to expiry are deducted first.
           </ThemedText>
         </View>
       </ScrollView>
     );
   };
 
-  // ─── Checkout Tab ─────────────────────────────────────────────────────────────
+  // --- Checkout Tab -------------------------------------------------------------
   const renderCheckout = () => (
     <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
       <View style={styles.checkoutHeader}>
@@ -670,7 +670,7 @@ export default function AdminSales() {
     </ScrollView>
   );
 
-  // ─── History Tab ──────────────────────────────────────────────────────────────
+  // --- History Tab --------------------------------------------------------------
   const renderHistory = () => (
     <View style={{ flex: 1 }}>
       {/* Stats Strip */}
@@ -732,7 +732,7 @@ export default function AdminSales() {
     </View>
   );
 
-  // ─── Main Render ──────────────────────────────────────────────────────────────
+  // --- Main Render --------------------------------------------------------------
   return (
     <View style={{ flex: 1, backgroundColor: theme.background }}>
       {!salesAccess.isAllowed ? (
@@ -878,7 +878,7 @@ export default function AdminSales() {
 }
 
 const styles = StyleSheet.create({
-  // ── Header ──────────────────────────────────────────────────────────────────
+  // -- Header ------------------------------------------------------------------
   header: {
     paddingHorizontal: 20,
     paddingBottom: 16,
@@ -914,7 +914,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
 
-  // ── Tab Bar ──────────────────────────────────────────────────────────────────
+  // -- Tab Bar ------------------------------------------------------------------
   tabBar: {
     flexDirection: "row",
     borderBottomWidth: 1,
@@ -935,14 +935,14 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
 
-  // ── Scroll Content ───────────────────────────────────────────────────────────
+  // -- Scroll Content -----------------------------------------------------------
   scrollContent: {
     paddingHorizontal: 20,
     paddingTop: 20,
     paddingBottom: 130,
   },
 
-  // ── Dashboard ────────────────────────────────────────────────────────────────
+  // -- Dashboard ----------------------------------------------------------------
   greetingRow: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -1267,7 +1267,7 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
 
-  // ── Checkout ─────────────────────────────────────────────────────────────────
+  // -- Checkout -----------------------------------------------------------------
   checkoutHeader: {
     marginBottom: 16,
   },
@@ -1438,7 +1438,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
 
-  // ── History ──────────────────────────────────────────────────────────────────
+  // -- History ------------------------------------------------------------------
   historyStatsStrip: {
     flexDirection: "row",
     alignItems: "center",
@@ -1489,7 +1489,7 @@ const styles = StyleSheet.create({
     paddingBottom: 100,
   },
 
-  // ── Modals ───────────────────────────────────────────────────────────────────
+  // -- Modals -------------------------------------------------------------------
   modalOverlay: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.85)",

@@ -1,7 +1,7 @@
 {
-  "name": "inventiease-backend",
+  "name": "rotara",
   "version": "1.0.0",
-  "description": "InventiEase Inventory Management System Backend API",
+  "description": "Rotara (listed on Google Play as Insightory): smart inventory and FEFO management. Tracks stock, prioritises items nearing expiry, and forecasts demand so businesses waste less.",
   "main": "src/server.js",
   "engines": {
     "node": ">=18.0.0",

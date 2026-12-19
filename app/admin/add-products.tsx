@@ -1,9 +1,13 @@
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import axios from "axios";
 import * as ImagePicker from "expo-image-picker";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import {
+  useFocusEffect,
+  useLocalSearchParams,
+  useNavigation,
+  useRouter,
+} from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -18,13 +22,13 @@ import {
   StyleSheet,
   Switch,
   TextInput,
-  View
+  View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Toast from "react-native-toast-message";
 import AdminSecurityPINWarning from "../../components/AdminSecurityPINWarning";
 import { HelpTooltip } from "../../components/HelpTooltip";
-import { ThemedText } from '../../components/ThemedText';
+import { ThemedText } from "../../components/ThemedText";
 import { useTheme } from "../../context/ThemeContext";
 import { useProducts } from "../../hooks/useProducts";
 import { hasSecurityPIN } from "../../utils/securityPINCheck";
@@ -51,7 +55,7 @@ export default function AddProducts() {
   const [categorySearchQuery, setCategorySearchQuery] = useState("");
   const [existingProduct, setExistingProduct] = useState<any>(null);
   const [showSecurityPINWarning, setShowSecurityPINWarning] = useState(false);
-  
+
   // Enhanced UX states
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [validFields, setValidFields] = useState<string[]>([]);
@@ -78,15 +82,17 @@ export default function AddProducts() {
   });
 
   const mode = (params.mode as "registry" | "inventory" | "manual") || "manual";
-  
+
   // Determine if fields should be locked
   // Lock when: 1) explicitly locked via params, OR 2) existingProduct is set (adding batch to registered product)
   const isLocked = useMemo(() => {
     return params.locked === "true" || Boolean(existingProduct);
   }, [params.locked, existingProduct]);
-  
+
   // Smart detection: Check if barcode came from scanning vs manual entry
-  const isScannedProduct = Boolean(params.barcode && params.barcode !== formData.barcode);
+  const isScannedProduct = Boolean(
+    params.barcode && params.barcode !== formData.barcode,
+  );
   const showGenerateButton = !isLocked && !isScannedProduct;
 
   // Admin-created categories - fetched from API
@@ -95,19 +101,19 @@ export default function AddProducts() {
   // Check for Admin Security PIN on mount
   useEffect(() => {
     const checkSecurityPIN = async () => {
-      console.log('🔐 Admin Add-Products - Starting security PIN check...');
+      console.log("🔐 Admin Add-Products - Starting security PIN check...");
       // Check if user is authenticated as admin
-      const userRole = await AsyncStorage.getItem('auth_user_role');
-      console.log('🔐 Admin Add-Products - User role:', userRole);
-      
+      const userRole = await AsyncStorage.getItem("auth_user_role");
+      console.log("🔐 Admin Add-Products - User role:", userRole);
+
       // Check Security PIN for ALL users (admin and staff)
       const hasPIN = await hasSecurityPIN();
-      console.log('🔐 Admin Add-Products - PIN check result:', hasPIN);
+      console.log("🔐 Admin Add-Products - PIN check result:", hasPIN);
       if (!hasPIN) {
-        console.log('⚠️ Admin Add-Products - No PIN found, showing warning');
+        console.log("⚠️ Admin Add-Products - No PIN found, showing warning");
         setShowSecurityPINWarning(true);
       } else {
-        console.log('✅ Admin Add-Products - PIN found, NOT showing warning');
+        console.log("✅ Admin Add-Products - PIN found, NOT showing warning");
       }
     };
     checkSecurityPIN();
@@ -116,21 +122,24 @@ export default function AddProducts() {
   // Function to fetch categories
   const fetchCategories = useCallback(async () => {
     try {
-      const token = await AsyncStorage.getItem('auth_session_token');
-      const response = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/categories`, {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        }
-      });
+      const token = await AsyncStorage.getItem("auth_session_token");
+      const response = await fetch(
+        `${process.env.EXPO_PUBLIC_API_URL}/categories`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        },
+      );
       const data = await response.json();
       if (data.success) {
         setAdminCategories(data.data.map((cat: any) => cat.name).sort());
       } else {
-        console.error('Failed to fetch categories:', data.error);
+        console.error("Failed to fetch categories:", data.error);
       }
     } catch (error) {
-      console.error('Error fetching categories:', error);
+      console.error("Error fetching categories:", error);
     }
   }, []);
 
@@ -138,7 +147,7 @@ export default function AddProducts() {
   useFocusEffect(
     useCallback(() => {
       fetchCategories();
-    }, [fetchCategories])
+    }, [fetchCategories]),
   );
 
   useEffect(() => {
@@ -177,17 +186,25 @@ export default function AddProducts() {
             if (response.data.found) {
               const productData = response.data.productData;
               setExistingProduct(productData);
-              
+
               // Auto-fill price logic:
               // 1. Use generic price if available
               // 2. Otherwise, fetch last batch price from inventory
-              let priceToUse = productData.genericPrice ? String(productData.genericPrice) : "";
-              
+              let priceToUse =
+                productData.genericPrice ?
+                  String(productData.genericPrice)
+                : "";
+
               if (!priceToUse) {
                 // Fetch inventory products with this barcode to get last batch price
                 try {
-                  const inventoryResponse = await axios.get(`${API_URL}/barcode/${barcode}`);
-                  if (inventoryResponse.data.success && inventoryResponse.data.product) {
+                  const inventoryResponse = await axios.get(
+                    `${API_URL}/barcode/${barcode}`,
+                  );
+                  if (
+                    inventoryResponse.data.success &&
+                    inventoryResponse.data.product
+                  ) {
                     const lastBatchPrice = inventoryResponse.data.product.price;
                     if (lastBatchPrice) {
                       priceToUse = String(lastBatchPrice);
@@ -197,7 +214,7 @@ export default function AddProducts() {
                   console.log("Could not fetch last batch price");
                 }
               }
-              
+
               if (!params.name) {
                 setFormData((prev) => ({
                   ...prev,
@@ -214,7 +231,11 @@ export default function AddProducts() {
                   }));
                 }
               }
-              if (!params.imageUrl && productData.imageUrl && productData.imageUrl !== "cube") {
+              if (
+                !params.imageUrl &&
+                productData.imageUrl &&
+                productData.imageUrl !== "cube"
+              ) {
                 setImage(productData.imageUrl);
               }
               if (!params.isPerishable) {
@@ -228,17 +249,27 @@ export default function AddProducts() {
       }
     };
     loadProductData();
-  }, [params.barcode, params.name, params.category, params.imageUrl, params.isPerishable, mode, isLocked]);
+  }, [
+    params.barcode,
+    params.name,
+    params.category,
+    params.imageUrl,
+    params.isPerishable,
+    mode,
+    isLocked,
+  ]);
 
   useFocusEffect(
     useCallback(() => {
       // Always reset form when focusing without scan params
       // This ensures clean state when navigating back from scanner or after submission
       if (!params.barcode && !params.mode) {
-        console.log('📝 Admin Add-Products - Resetting form (no params)');
+        console.log("📝 Admin Add-Products - Resetting form (no params)");
         resetForm();
       } else if (params.barcode) {
-        console.log('📝 Admin Add-Products - Has barcode param, keeping form data');
+        console.log(
+          "📝 Admin Add-Products - Has barcode param, keeping form data",
+        );
       }
       return () => {};
     }, [params.barcode, params.mode]),
@@ -256,14 +287,18 @@ export default function AddProducts() {
         router.replace("/admin/inventory");
         return true;
       };
-      const subscription = BackHandler.addEventListener("hardwareBackPress", onBackPress);
+      const subscription = BackHandler.addEventListener(
+        "hardwareBackPress",
+        onBackPress,
+      );
       return () => subscription.remove();
     }, [formModified]),
   );
 
   useEffect(() => {
     try {
-      navigation.setOptions && navigation.setOptions({ headerLeft: () => null });
+      navigation.setOptions &&
+        navigation.setOptions({ headerLeft: () => null });
     } catch (e) {}
 
     const beforeRemoveListener = (e: any) => {
@@ -273,16 +308,23 @@ export default function AddProducts() {
       setShowExitModal(true);
     };
 
-    const unsub = navigation.addListener?.("beforeRemove", beforeRemoveListener);
+    const unsub = navigation.addListener?.(
+      "beforeRemove",
+      beforeRemoveListener,
+    );
     const parent = navigation.getParent && navigation.getParent();
     let parentUnsub: any = null;
     if (parent && parent.addListener) {
       parentUnsub = parent.addListener("tabPress", (e: any) => {
-        try { if (navigation.isFocused && !navigation.isFocused()) return; } catch (err) {}
+        try {
+          if (navigation.isFocused && !navigation.isFocused()) return;
+        } catch (err) {}
         if (!formModified) return;
         e.preventDefault();
         setPendingNavAction(() => () => {
-          try { parent.navigate(e.target); } catch (err) {}
+          try {
+            parent.navigate(e.target);
+          } catch (err) {}
         });
         setShowExitModal(true);
       });
@@ -296,29 +338,41 @@ export default function AddProducts() {
   // Enhanced field validation with real-time feedback
   const validateField = (field: string, value: string) => {
     let result = { isValid: true, error: "" };
-    
+
     switch (field) {
       case "name":
         if (!value.trim()) {
           result = { isValid: false, error: "Product name is required" };
         } else if (value.trim().length < 2) {
-          result = { isValid: false, error: "Name must be at least 2 characters" };
+          result = {
+            isValid: false,
+            error: "Name must be at least 2 characters",
+          };
         } else if (value.length > 100) {
-          result = { isValid: false, error: "Name cannot exceed 100 characters" };
+          result = {
+            isValid: false,
+            error: "Name cannot exceed 100 characters",
+          };
         }
         break;
       case "barcode":
         if (!value.trim()) {
           result = { isValid: false, error: "Barcode is required" };
         } else if (value.length < 8 || value.length > 20) {
-          result = { isValid: false, error: "Invalid barcode format (8-20 characters)" };
+          result = {
+            isValid: false,
+            error: "Invalid barcode format (8-20 characters)",
+          };
         }
         break;
       case "category":
         if (!value.trim()) {
           result = { isValid: false, error: "Category is required" };
         } else if (value.length > 50) {
-          result = { isValid: false, error: "Category cannot exceed 50 characters" };
+          result = {
+            isValid: false,
+            error: "Category cannot exceed 50 characters",
+          };
         }
         break;
       case "quantity":
@@ -343,47 +397,63 @@ export default function AddProducts() {
         break;
       case "expiryDate":
         if (isPerishable && !value.trim()) {
-          result = { isValid: false, error: "Expiry date is required for perishable items" };
+          result = {
+            isValid: false,
+            error: "Expiry date is required for perishable items",
+          };
         } else if (value && !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-          result = { isValid: false, error: "Date must be in YYYY-MM-DD format" };
+          result = {
+            isValid: false,
+            error: "Date must be in YYYY-MM-DD format",
+          };
         } else if (value) {
           // Parse date components
-          const [year, month, day] = value.split('-').map(Number);
-          
+          const [year, month, day] = value.split("-").map(Number);
+
           // Validate month range
           if (month < 1 || month > 12) {
             result = { isValid: false, error: "Invalid month (must be 01-12)" };
             break;
           }
-          
+
           // Validate day range based on month
           const daysInMonth = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-          
+
           // Check for leap year
-          const isLeapYear = (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
+          const isLeapYear =
+            (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
           if (isLeapYear) {
             daysInMonth[1] = 29; // February has 29 days in leap year
           }
-          
+
           // Validate day
           if (day < 1 || day > daysInMonth[month - 1]) {
-            result = { isValid: false, error: `Invalid day for ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][month-1]} (max ${daysInMonth[month - 1]})` };
+            result = {
+              isValid: false,
+              error: `Invalid day for ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][month - 1]} (max ${daysInMonth[month - 1]})`,
+            };
             break;
           }
-          
+
           const expiryDate = new Date(value);
           const today = new Date();
           today.setHours(0, 0, 0, 0);
           if (isNaN(expiryDate.getTime())) {
             result = { isValid: false, error: "Invalid date" };
           } else if (expiryDate < today) {
-            result = { isValid: false, error: "Expiry date cannot be in the past" };
+            result = {
+              isValid: false,
+              error: "Expiry date cannot be in the past",
+            };
           }
         }
         break;
       case "manufacturerDate":
         if (value && !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-          result = { isValid: false, error: "Date must be in YYYY-MM-DD format" };
+          result = {
+            isValid: false,
+            error: "Date must be in YYYY-MM-DD format",
+          };
         } else if (value) {
           const mfgDate = new Date(value);
           const today = new Date();
@@ -391,30 +461,33 @@ export default function AddProducts() {
           if (isNaN(mfgDate.getTime())) {
             result = { isValid: false, error: "Invalid date" };
           } else if (mfgDate > today) {
-            result = { isValid: false, error: "Manufacturer date cannot be in the future" };
+            result = {
+              isValid: false,
+              error: "Manufacturer date cannot be in the future",
+            };
           }
         }
         break;
     }
-    
-    setFieldErrors(prev => ({
+
+    setFieldErrors((prev) => ({
       ...prev,
-      [field]: result.isValid ? "" : result.error
+      [field]: result.isValid ? "" : result.error,
     }));
-    
+
     if (result.isValid && value.trim()) {
-      setValidFields(prev => [...prev.filter(f => f !== field), field]);
+      setValidFields((prev) => [...prev.filter((f) => f !== field), field]);
     } else {
-      setValidFields(prev => prev.filter(f => f !== field));
+      setValidFields((prev) => prev.filter((f) => f !== field));
     }
-    
+
     return result.isValid;
   };
 
   const formatDateInput = (value: string): string => {
     // Strip everything except digits and hyphens
-    const digitsOnly = value.replace(/[^\d]/g, '');
-    
+    const digitsOnly = value.replace(/[^\d]/g, "");
+
     // Auto-insert hyphens: YYYY-MM-DD
     if (digitsOnly.length <= 4) {
       return digitsOnly;
@@ -430,19 +503,19 @@ export default function AddProducts() {
     // For date fields, auto-format with hyphens
     // For other fields, keep the sanitization
     let sanitizedValue = value;
-    if (field === 'name') {
+    if (field === "name") {
       // Only collapse multiple consecutive spaces, don't trim while typing
-      sanitizedValue = value.replace(/\s{2,}/g, ' ');
-    } else if (field === 'expiryDate' || field === 'manufacturerDate') {
+      sanitizedValue = value.replace(/\s{2,}/g, " ");
+    } else if (field === "expiryDate" || field === "manufacturerDate") {
       sanitizedValue = formatDateInput(value);
     } else {
       // For other fields, trim and collapse spaces
-      sanitizedValue = value.trim().replace(/\s+/g, ' ');
+      sanitizedValue = value.trim().replace(/\s+/g, " ");
     }
-    
+
     setFormData((prev) => ({ ...prev, [field]: sanitizedValue }));
     setFormModified(true);
-    
+
     // Real-time validation with debounce
     setTimeout(() => validateField(field, sanitizedValue), 300);
   };
@@ -467,7 +540,7 @@ export default function AddProducts() {
     setCurrentStep(1);
     setUploadProgress(0);
     setIsUploading(false);
-    
+
     // Clear URL params to prevent auto-refilling
     if (params.barcode || params.name || params.category) {
       router.setParams({
@@ -480,7 +553,7 @@ export default function AddProducts() {
         locked: undefined,
       });
     }
-    
+
     if (showToast) {
       Toast.show({
         type: "success",
@@ -503,10 +576,10 @@ export default function AddProducts() {
     const timestamp = Date.now();
     const random = Math.floor(Math.random() * 10000);
     const newBarcode = `GEN-${timestamp}-${random}`;
-    
+
     setFormData((prev) => ({ ...prev, barcode: newBarcode }));
     setFormModified(true);
-    
+
     Toast.show({
       type: "success",
       text1: "Barcode Generated",
@@ -514,7 +587,11 @@ export default function AddProducts() {
     });
   };
 
-  const validateForm = (): { isValid: boolean; error?: string; field?: string } => {
+  const validateForm = (): {
+    isValid: boolean;
+    error?: string;
+    field?: string;
+  } => {
     const cleanBarcode = formData.barcode.trim();
     const cleanName = formData.name.trim();
     const cleanCategory = formData.category.trim();
@@ -542,27 +619,28 @@ export default function AddProducts() {
       highlightFields.push("category");
       setHighlightErrors(highlightFields);
       setTimeout(() => setHighlightErrors([]), 2000);
-      return { 
-        isValid: false, 
-        error: "No categories available. Please ask admin to create categories first.", 
-        field: "Category" 
+      return {
+        isValid: false,
+        error:
+          "No categories available. Please ask admin to create categories first.",
+        field: "Category",
       };
     }
-    
+
     if (cleanCategory) {
       const categoryExists = adminCategories.some(
-        cat => cat.toLowerCase() === cleanCategory.toLowerCase()
+        (cat) => cat.toLowerCase() === cleanCategory.toLowerCase(),
       );
-      
+
       if (!categoryExists) {
         newErrors.push("category");
         highlightFields.push("category");
         setHighlightErrors(highlightFields);
         setTimeout(() => setHighlightErrors([]), 2000);
-        return { 
-          isValid: false, 
-          error: `Category "${cleanCategory}" does not exist. Please select from available categories.`, 
-          field: "Category" 
+        return {
+          isValid: false,
+          error: `Category "${cleanCategory}" does not exist. Please select from available categories.`,
+          field: "Category",
         };
       }
     }
@@ -580,10 +658,14 @@ export default function AddProducts() {
         if (qtyNum === 0) {
           setHighlightErrors(highlightFields);
           setTimeout(() => setHighlightErrors([]), 2000);
-          return { isValid: false, error: "Quantity must be greater than 0", field: "Quantity" };
+          return {
+            isValid: false,
+            error: "Quantity must be greater than 0",
+            field: "Quantity",
+          };
         }
       }
-      
+
       // Price validation
       const priceNum = Number(formData.price);
       if (!formData.price || isNaN(priceNum) || priceNum < 0) {
@@ -600,25 +682,33 @@ export default function AddProducts() {
           const expiryDate = new Date(formData.expiryDate);
           const today = new Date();
           today.setHours(0, 0, 0, 0);
-          
+
           // Check if date is valid
           if (isNaN(expiryDate.getTime())) {
             newErrors.push("expiryDate");
             highlightFields.push("expiryDate");
             setHighlightErrors(highlightFields);
             setTimeout(() => setHighlightErrors([]), 2000);
-            return { isValid: false, error: "Invalid expiry date", field: "Expiry Date" };
+            return {
+              isValid: false,
+              error: "Invalid expiry date",
+              field: "Expiry Date",
+            };
           }
-          
+
           // Check if date is not in the past
           if (expiryDate < today) {
             newErrors.push("expiryDate");
             highlightFields.push("expiryDate");
             setHighlightErrors(highlightFields);
             setTimeout(() => setHighlightErrors([]), 2000);
-            return { isValid: false, error: "Expiry date cannot be in the past", field: "Expiry Date" };
+            return {
+              isValid: false,
+              error: "Expiry date cannot be in the past",
+              field: "Expiry Date",
+            };
           }
-          
+
           // Check if date is not too far in the future (max 10 years)
           const maxDate = new Date();
           maxDate.setFullYear(maxDate.getFullYear() + 10);
@@ -627,7 +717,11 @@ export default function AddProducts() {
             highlightFields.push("expiryDate");
             setHighlightErrors(highlightFields);
             setTimeout(() => setHighlightErrors([]), 2000);
-            return { isValid: false, error: "Expiry date too far in future (max 10 years)", field: "Expiry Date" };
+            return {
+              isValid: false,
+              error: "Expiry date too far in future (max 10 years)",
+              field: "Expiry Date",
+            };
           }
         }
       }
@@ -640,19 +734,28 @@ export default function AddProducts() {
     }
 
     if (newErrors.length > 0) {
-      return { isValid: false, error: "Please fill all required fields correctly", field: "Validation" };
+      return {
+        isValid: false,
+        error: "Please fill all required fields correctly",
+        field: "Validation",
+      };
     }
 
     // Category lock validation for existing products (inventory mode)
     if (mode === "inventory" && existingProduct) {
-      const registeredCategory = (existingProduct.category || "").trim().toLowerCase();
-      if (registeredCategory && cleanCategory.toLowerCase() !== registeredCategory) {
+      const registeredCategory = (existingProduct.category || "")
+        .trim()
+        .toLowerCase();
+      if (
+        registeredCategory &&
+        cleanCategory.toLowerCase() !== registeredCategory
+      ) {
         setHighlightErrors(["category"]);
         setTimeout(() => setHighlightErrors([]), 2000);
-        return { 
-          isValid: false, 
-          error: `Category is locked! Must be "${existingProduct.category}"`, 
-          field: "Category" 
+        return {
+          isValid: false,
+          error: `Category is locked! Must be "${existingProduct.category}"`,
+          field: "Category",
         };
       }
     }
@@ -662,60 +765,62 @@ export default function AddProducts() {
 
   const pickImage = async (useCamera: boolean) => {
     setShowPicker(false);
-    
+
     try {
       // Request permissions
       if (useCamera) {
         const { status } = await ImagePicker.requestCameraPermissionsAsync();
-        if (status !== 'granted') {
-          Toast.show({ 
-            type: "error", 
-            text1: "Camera Permission Required", 
-            text2: "Please enable camera access in Settings"
+        if (status !== "granted") {
+          Toast.show({
+            type: "error",
+            text1: "Camera Permission Required",
+            text2: "Please enable camera access in Settings",
           });
           return;
         }
       } else {
-        const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-        if (status !== 'granted') {
-          Toast.show({ 
-            type: "error", 
-            text1: "Photo Library Permission Required", 
-            text2: "Please enable photo library access in Settings"
+        const { status } =
+          await ImagePicker.requestMediaLibraryPermissionsAsync();
+        if (status !== "granted") {
+          Toast.show({
+            type: "error",
+            text1: "Photo Library Permission Required",
+            text2: "Please enable photo library access in Settings",
           });
           return;
         }
       }
-      
+
       // Image picker options
-      const options: ImagePicker.ImagePickerOptions = { 
-        mediaTypes: ['images'],
+      const options: ImagePicker.ImagePickerOptions = {
+        mediaTypes: ["images"],
         quality: 0.7,
         allowsEditing: true,
         aspect: [1, 1] as [number, number],
       };
-      
-      const result = useCamera 
-        ? await ImagePicker.launchCameraAsync(options) 
+
+      const result =
+        useCamera ?
+          await ImagePicker.launchCameraAsync(options)
         : await ImagePicker.launchImageLibraryAsync(options);
-        
+
       if (!result.canceled && result.assets && result.assets.length > 0) {
         const imageUri = result.assets[0].uri;
         setImage(imageUri);
         setFormModified(true);
-        
+
         Toast.show({
           type: "success",
           text1: "Image Selected",
-          text2: "Image will be uploaded when you save the product"
+          text2: "Image will be uploaded when you save the product",
         });
       }
     } catch (error: any) {
-      console.error('Image picker error:', error);
+      console.error("Image picker error:", error);
       Toast.show({
         type: "error",
         text1: "Error",
-        text2: error.message || "Could not access camera/photos"
+        text2: error.message || "Could not access camera/photos",
       });
     }
   };
@@ -743,17 +848,17 @@ export default function AddProducts() {
       if (image && image.startsWith("file://")) {
         setIsUploading(true);
         setUploadProgress(0);
-        
-        Toast.show({ 
-          type: "info", 
-          text1: "Uploading Image...", 
-          text2: "Please wait" 
+
+        Toast.show({
+          type: "info",
+          text1: "Uploading Image...",
+          text2: "Please wait",
         });
 
         try {
           // Simulate upload progress
           const progressInterval = setInterval(() => {
-            setUploadProgress(prev => {
+            setUploadProgress((prev) => {
               if (prev >= 90) {
                 clearInterval(progressInterval);
                 return 90;
@@ -762,23 +867,23 @@ export default function AddProducts() {
             });
           }, 200);
 
-          console.log('Starting image upload process...');
-          console.log('Image URI:', image);
+          console.log("Starting image upload process...");
+          console.log("Image URI:", image);
 
           // Use base64 data from ImagePicker if available
           let base64Data;
-          
+
           // Check if we have base64 from ImagePicker
           const storedBase64 = (window as any).__imageBase64;
           if (storedBase64) {
-            console.log('Using base64 from ImagePicker');
+            console.log("Using base64 from ImagePicker");
             // Construct data URL from base64
             base64Data = `data:image/jpeg;base64,${storedBase64}`;
             // Clean up
             delete (window as any).__imageBase64;
           } else {
             // Fallback to fetch/FileReader for web or if base64 not available
-            console.log('Fetching image file for base64 conversion');
+            console.log("Fetching image file for base64 conversion");
             try {
               const response = await fetch(image);
               if (!response.ok) {
@@ -786,78 +891,86 @@ export default function AddProducts() {
               }
 
               const blob = await response.blob();
-              console.log('Original blob size:', blob.size, 'type:', blob.type);
+              console.log("Original blob size:", blob.size, "type:", blob.type);
 
               // Check if image is too large (> 5MB original)
               if (blob.size > 5 * 1024 * 1024) {
-                throw new Error('Image is too large. Please choose a smaller image or take a new photo with lower quality.');
+                throw new Error(
+                  "Image is too large. Please choose a smaller image or take a new photo with lower quality.",
+                );
               }
 
               const reader = new FileReader();
-              
+
               const base64Promise = new Promise<string>((resolve, reject) => {
                 reader.onloadend = () => {
-                  console.log('FileReader completed');
+                  console.log("FileReader completed");
                   const result = reader.result;
-                  if (typeof result === 'string') {
+                  if (typeof result === "string") {
                     resolve(result);
                   } else {
-                    reject(new Error('Failed to read file as data URL'));
+                    reject(new Error("Failed to read file as data URL"));
                   }
                 };
                 reader.onerror = (error) => {
-                  console.error('FileReader error:', error);
+                  console.error("FileReader error:", error);
                   reject(error);
                 };
                 reader.readAsDataURL(blob);
               });
 
               base64Data = await base64Promise;
-              console.log('Base64 data length:', base64Data.length);
+              console.log("Base64 data length:", base64Data.length);
             } catch (error) {
-              console.error('Image processing error:', error);
+              console.error("Image processing error:", error);
               throw error;
             }
           }
 
           // Check final size (base64 is ~33% larger than binary)
           const estimatedSize = (base64Data.length * 3) / 4;
-          console.log('Estimated final size:', estimatedSize, 'bytes');
+          console.log("Estimated final size:", estimatedSize, "bytes");
 
-          if (estimatedSize > 10 * 1024 * 1024) { // 10MB limit
-            throw new Error('Image is too large after processing. Please choose a smaller image.');
+          if (estimatedSize > 10 * 1024 * 1024) {
+            // 10MB limit
+            throw new Error(
+              "Image is too large after processing. Please choose a smaller image.",
+            );
           }
 
           // Upload to backend using the correct endpoint
-          console.log('Sending upload request to:', `${process.env.EXPO_PUBLIC_API_URL}/upload/image`);
-          
+          console.log(
+            "Sending upload request to:",
+            `${process.env.EXPO_PUBLIC_API_URL}/upload/image`,
+          );
+
           const uploadResponse = await axios.post(
-            `${process.env.EXPO_PUBLIC_API_URL}/upload/image`, 
+            `${process.env.EXPO_PUBLIC_API_URL}/upload/image`,
             {
               image: base64Data,
-              folder: 'inventiease',
+              folder: "inventiease",
             },
             {
               headers: {
-                'Content-Type': 'application/json',
+                "Content-Type": "application/json",
               },
               timeout: 60000, // 60 second timeout for large images
               maxContentLength: 50 * 1024 * 1024, // 50MB max
               maxBodyLength: 50 * 1024 * 1024, // 50MB max
-            }
+            },
           );
 
           clearInterval(progressInterval);
           setUploadProgress(100);
 
-          console.log('Upload response:', uploadResponse.data);
+          console.log("Upload response:", uploadResponse.data);
 
           if (uploadResponse.data.success) {
             finalImageUrl = uploadResponse.data.imageUrl;
-            Toast.show({ 
-              type: "success", 
-              text1: "Image Uploaded Successfully", 
-              text2: "Saving product..." 
+            Toast.show({
+              type: "success",
+              text1: "Image Uploaded Successfully",
+              text2: "Saving product...",
             });
           } else {
             throw new Error(uploadResponse.data.message || "Upload failed");
@@ -867,22 +980,29 @@ export default function AddProducts() {
             message: uploadError.message,
             response: uploadError.response?.data,
             status: uploadError.response?.status,
-            config: uploadError.config
+            config: uploadError.config,
           });
 
           let errorMessage = "Could not upload image. Please try again.";
-          
-          if (uploadError.response?.status === 413 || uploadError.message.includes('too large')) {
-            errorMessage = "Image is too large. Please choose a smaller image or take a new photo.";
+
+          if (
+            uploadError.response?.status === 413 ||
+            uploadError.message.includes("too large")
+          ) {
+            errorMessage =
+              "Image is too large. Please choose a smaller image or take a new photo.";
           } else if (uploadError.response?.status === 500) {
-            errorMessage = "Server error during upload. Please check your internet connection and try again.";
+            errorMessage =
+              "Server error during upload. Please check your internet connection and try again.";
           } else if (uploadError.response?.status === 400) {
-            errorMessage = "Invalid image format. Please try a different image.";
-          } else if (uploadError.code === 'ECONNABORTED') {
-            errorMessage = "Upload timeout. Please check your internet connection.";
+            errorMessage =
+              "Invalid image format. Please try a different image.";
+          } else if (uploadError.code === "ECONNABORTED") {
+            errorMessage =
+              "Upload timeout. Please check your internet connection.";
           } else if (uploadError.response?.data?.message) {
             errorMessage = uploadError.response.data.message;
-          } else if (uploadError.message.includes('too large')) {
+          } else if (uploadError.message.includes("too large")) {
             errorMessage = uploadError.message;
           }
 
@@ -908,7 +1028,7 @@ export default function AddProducts() {
           isPerishable: isPerishable,
           imageUrl: finalImageUrl || "cube", // Use "cube" as default placeholder
         });
-        
+
         Toast.show({ type: "success", text1: "Product Registered" });
         resetForm();
         // ADMIN-SPECIFIC: Always redirect to admin inventory
@@ -917,9 +1037,13 @@ export default function AddProducts() {
         // ... (Your registry lookup logic remains the same)
         let productInRegistry = false;
         try {
-          const lookupResponse = await axios.get(`${API_URL}/registry/lookup/${cleanBarcode}`);
+          const lookupResponse = await axios.get(
+            `${API_URL}/registry/lookup/${cleanBarcode}`,
+          );
           productInRegistry = lookupResponse.data.found;
-        } catch (err) { productInRegistry = false; }
+        } catch (err) {
+          productInRegistry = false;
+        }
 
         if (!productInRegistry) {
           try {
@@ -931,13 +1055,19 @@ export default function AddProducts() {
               imageUrl: finalImageUrl || "cube", // Use "cube" as default placeholder
             });
           } catch (registryError: any) {
-            if (!registryError.response?.data?.message?.includes("already in registry")) throw registryError;
+            if (
+              !registryError.response?.data?.message?.includes(
+                "already in registry",
+              )
+            )
+              throw registryError;
           }
         }
 
         // Add Batch with permanent image URL
-        const imageToSave = finalImageUrl || existingProduct?.imageUrl || "cube";
-        
+        const imageToSave =
+          finalImageUrl || existingProduct?.imageUrl || "cube";
+
         await axios.post(API_URL, {
           barcode: cleanBarcode,
           name: cleanName,
@@ -958,19 +1088,24 @@ export default function AddProducts() {
       }
     } catch (err: any) {
       console.error("Save Error:", err);
-      
+
       let errorMessage = "Please try again";
-      
+
       // Handle specific error types
       if (err.response?.data?.error) {
         const errorText = err.response.data.error;
-        
+
         // Duplicate key error (E11000)
-        if (errorText.includes('E11000') || errorText.includes('duplicate key')) {
-          if (errorText.includes('barcode')) {
-            errorMessage = "A product with this barcode already exists in your inventory";
-          } else if (errorText.includes('internalCode')) {
-            errorMessage = "Database error. Please contact support or try again later";
+        if (
+          errorText.includes("E11000") ||
+          errorText.includes("duplicate key")
+        ) {
+          if (errorText.includes("barcode")) {
+            errorMessage =
+              "A product with this barcode already exists in your inventory";
+          } else if (errorText.includes("internalCode")) {
+            errorMessage =
+              "Database error. Please contact support or try again later";
           } else {
             errorMessage = "This product already exists in your inventory";
           }
@@ -980,11 +1115,11 @@ export default function AddProducts() {
       } else if (err.message) {
         errorMessage = err.message;
       }
-      
-      Toast.show({ 
-        type: "error", 
-        text1: "Save Failed", 
-        text2: errorMessage 
+
+      Toast.show({
+        type: "error",
+        text1: "Save Failed",
+        text2: errorMessage,
       });
     } finally {
       setIsSubmitting(false);
@@ -992,7 +1127,11 @@ export default function AddProducts() {
   };
 
   const handleScannerPress = () => {
-    if (formModified) { setShowExitModal(true); } else { router.push("/admin/scan"); }
+    if (formModified) {
+      setShowExitModal(true);
+    } else {
+      router.push("/admin/scan");
+    }
   };
 
   const handleCategorySelect = (category: string) => {
@@ -1004,33 +1143,42 @@ export default function AddProducts() {
   return (
     <View style={{ flex: 1, backgroundColor: theme.background }}>
       {/* Blue Header */}
-      <View style={[styles.blueHeader, { backgroundColor: theme.primary, paddingTop: insets.top + 16 }]}>
+      <View
+        style={[
+          styles.blueHeader,
+          { backgroundColor: theme.primary, paddingTop: insets.top + 16 },
+        ]}
+      >
         <View style={styles.headerTop}>
           <View>
-            <ThemedText style={[styles.headerDesc, { color: theme.primaryLight }]}>ADD_INVENTORY</ThemedText>
+            <ThemedText
+              style={[styles.headerDesc, { color: theme.primaryLight }]}
+            >
+              ADD_INVENTORY
+            </ThemedText>
             <ThemedText style={styles.headerTitle}>Add Products</ThemedText>
           </View>
           <View style={styles.headerIcons}>
             {(params.barcode || params.mode) && (
               <>
-                <Pressable 
+                <Pressable
                   style={styles.headerIconBtn}
                   onPress={handleRefreshPress}
                 >
                   <Ionicons name="refresh" size={20} color="#FFF" />
                 </Pressable>
-                <Pressable 
+                <Pressable
                   style={styles.headerIconBtn}
                   onPress={() => {
                     if (formModified) {
                       setPendingNavAction(() => () => {
                         resetForm();
-                        router.replace('/admin/add-products');
+                        router.replace("/admin/add-products");
                       });
                       setShowExitModal(true);
                     } else {
                       resetForm();
-                      router.replace('/admin/add-products');
+                      router.replace("/admin/add-products");
                     }
                   }}
                 >
@@ -1052,70 +1200,80 @@ export default function AddProducts() {
           keyboardShouldPersistTaps="handled"
         >
           <View style={styles.headerRow}>
-            <View style={{ flex: 1, }}>
-            </View>
-            
+            <View style={{ flex: 1 }}></View>
+
             {/* Action Buttons */}
-            <View style={{ flexDirection: 'row', gap: 8 }}>
-            </View>
+            <View style={{ flexDirection: "row", gap: 8 }}></View>
           </View>
 
           {/* Enhanced Mode Selection with Help */}
           {!params.barcode && !params.mode && (
             <View style={styles.modeSelection}>
               <View style={styles.sectionHeader}>
-                <ThemedText style={[styles.sectionTitle, { marginBottom: 0 }]}>SELECT MODE</ThemedText>
+                <ThemedText style={[styles.sectionTitle, { marginBottom: 0 }]}>
+                  SELECT MODE
+                </ThemedText>
                 <Pressable onPress={() => setShowModeHelp(true)}>
-                  <Ionicons name="help-circle-outline" size={20} color={theme.primary} />
+                  <Ionicons
+                    name="help-circle-outline"
+                    size={20}
+                    color={theme.primary}
+                  />
                 </Pressable>
               </View>
-              
+
               <View style={styles.modeButtons}>
                 <Pressable
                   style={[
                     styles.modeBtn,
                     {
-                      backgroundColor: mode === "registry" ? theme.primary : theme.surface,
-                      borderColor: mode === "registry" ? theme.primary : theme.border,
+                      backgroundColor:
+                        mode === "registry" ? theme.primary : theme.surface,
+                      borderColor:
+                        mode === "registry" ? theme.primary : theme.border,
                     },
                   ]}
                   onPress={() => {
                     if (formModified) {
                       setPendingNavAction(() => () => {
-                        setFormData(prev => ({ ...prev, mode: "registry" }));
+                        setFormData((prev) => ({ ...prev, mode: "registry" }));
                         router.replace({
                           pathname: "/admin/add-products",
-                          params: { mode: "registry" }
+                          params: { mode: "registry" },
                         });
                       });
                       setShowExitModal(true);
                     } else {
-                      setFormData(prev => ({ ...prev, mode: "registry" }));
+                      setFormData((prev) => ({ ...prev, mode: "registry" }));
                       router.replace({
                         pathname: "/admin/add-products",
-                        params: { mode: "registry" }
+                        params: { mode: "registry" },
                       });
                     }
                   }}
                 >
-                  <Ionicons 
-                    name="library-outline" 
-                    size={24} 
-                    color={mode === "registry" ? "#fff" : theme.text} 
+                  <Ionicons
+                    name="library-outline"
+                    size={24}
+                    color={mode === "registry" ? "#fff" : theme.text}
                   />
-                  <ThemedText style={{
-                    color: mode === "registry" ? "#fff" : theme.text,
-                    fontSize: 16,
-                    marginTop: 8,
-                  }}>
+                  <ThemedText
+                    style={{
+                      color: mode === "registry" ? "#fff" : theme.text,
+                      fontSize: 16,
+                      marginTop: 8,
+                    }}
+                  >
                     Register Product
                   </ThemedText>
-                  <ThemedText style={{
-                    color: mode === "registry" ? "#fff" : theme.subtext,
-                    fontSize: 12,
-                    textAlign: "center",
-                    marginTop: 4,
-                  }}>
+                  <ThemedText
+                    style={{
+                      color: mode === "registry" ? "#fff" : theme.subtext,
+                      fontSize: 12,
+                      textAlign: "center",
+                      marginTop: 4,
+                    }}
+                  >
                     Add to global database only
                   </ThemedText>
                 </Pressable>
@@ -1124,47 +1282,53 @@ export default function AddProducts() {
                   style={[
                     styles.modeBtn,
                     {
-                      backgroundColor: mode === "manual" ? theme.primary : theme.surface,
-                      borderColor: mode === "manual" ? theme.primary : theme.border,
+                      backgroundColor:
+                        mode === "manual" ? theme.primary : theme.surface,
+                      borderColor:
+                        mode === "manual" ? theme.primary : theme.border,
                     },
                   ]}
                   onPress={() => {
                     if (formModified) {
                       setPendingNavAction(() => () => {
-                        setFormData(prev => ({ ...prev, mode: "manual" }));
+                        setFormData((prev) => ({ ...prev, mode: "manual" }));
                         router.replace({
                           pathname: "/admin/add-products",
-                          params: { mode: "manual" }
+                          params: { mode: "manual" },
                         });
                       });
                       setShowExitModal(true);
                     } else {
-                      setFormData(prev => ({ ...prev, mode: "manual" }));
+                      setFormData((prev) => ({ ...prev, mode: "manual" }));
                       router.replace({
                         pathname: "/admin/add-products",
-                        params: { mode: "manual" }
+                        params: { mode: "manual" },
                       });
                     }
                   }}
                 >
-                  <Ionicons 
-                    name="add-circle-outline" 
-                    size={24} 
-                    color={mode === "manual" ? "#fff" : theme.text} 
+                  <Ionicons
+                    name="add-circle-outline"
+                    size={24}
+                    color={mode === "manual" ? "#fff" : theme.text}
                   />
-                  <ThemedText style={{
-                    color: mode === "manual" ? "#fff" : theme.text,
-                    fontSize: 16,
-                    marginTop: 8,
-                  }}>
+                  <ThemedText
+                    style={{
+                      color: mode === "manual" ? "#fff" : theme.text,
+                      fontSize: 16,
+                      marginTop: 8,
+                    }}
+                  >
                     Add to Inventory
                   </ThemedText>
-                  <ThemedText style={{
-                    color: mode === "manual" ? "#fff" : theme.subtext,
-                    fontSize: 12,
-                    textAlign: "center",
-                    marginTop: 4,
-                  }}>
+                  <ThemedText
+                    style={{
+                      color: mode === "manual" ? "#fff" : theme.subtext,
+                      fontSize: 12,
+                      textAlign: "center",
+                      marginTop: 4,
+                    }}
+                  >
                     Register & add stock
                   </ThemedText>
                 </Pressable>
@@ -1176,40 +1340,63 @@ export default function AddProducts() {
           {(params.barcode || params.mode) && (
             <View style={styles.progressContainer}>
               <View style={styles.progressBar}>
-                <View 
+                <View
                   style={[
-                    styles.progressFill, 
-                    { 
+                    styles.progressFill,
+                    {
                       width: `${(currentStep / totalSteps) * 100}%`,
-                      backgroundColor: theme.primary 
-                    }
-                  ]} 
+                      backgroundColor: theme.primary,
+                    },
+                  ]}
                 />
               </View>
-              <ThemedText style={[styles.progressText, { color: theme.subtext }]}>
+              <ThemedText
+                style={[styles.progressText, { color: theme.subtext }]}
+              >
                 Step {currentStep} of {totalSteps}
               </ThemedText>
             </View>
           )}
 
           {existingProduct && mode === "inventory" && (
-            <View style={[styles.infoCard, { backgroundColor: theme.primary + "15", borderColor: theme.primary }]}>
-              <Ionicons name="information-circle" size={20} color={theme.primary} />
+            <View
+              style={[
+                styles.infoCard,
+                {
+                  backgroundColor: theme.primary + "15",
+                  borderColor: theme.primary,
+                },
+              ]}
+            >
+              <Ionicons
+                name="information-circle"
+                size={20}
+                color={theme.primary}
+              />
               <ThemedText style={[styles.infoText, { color: theme.text }]}>
-                Adding batch to: <ThemedText style={{ }}>{existingProduct.name}</ThemedText>
+                Adding batch to:{" "}
+                <ThemedText style={{}}>{existingProduct.name}</ThemedText>
               </ThemedText>
             </View>
           )}
 
-          <Pressable style={[styles.scanShortcut, { borderColor: theme.border }]} onPress={handleScannerPress}>
+          <Pressable
+            style={[styles.scanShortcut, { borderColor: theme.border }]}
+            onPress={handleScannerPress}
+          >
             <Ionicons name="barcode-outline" size={24} color={theme.primary} />
-            <ThemedText style={{ color: theme.text, marginLeft: 10 }}>Smart Scanner</ThemedText>
+            <ThemedText style={{ color: theme.text, marginLeft: 10 }}>
+              Smart Scanner
+            </ThemedText>
           </Pressable>
 
           {/* Manual Batch Addition for Registered Products */}
           {mode === "manual" && !params.barcode && (
-            <Pressable 
-              style={[styles.manualBatchBtn, { backgroundColor: theme.surface, borderColor: theme.border }]} 
+            <Pressable
+              style={[
+                styles.manualBatchBtn,
+                { backgroundColor: theme.surface, borderColor: theme.border },
+              ]}
               onPress={async () => {
                 // Fetch registered products from registry
                 try {
@@ -1219,11 +1406,11 @@ export default function AddProducts() {
                     setShowProductSelector(true);
                   }
                 } catch (error) {
-                  console.error('Error loading registered products:', error);
+                  console.error("Error loading registered products:", error);
                   Toast.show({
                     type: "error",
                     text1: "Error",
-                    text2: "Could not load registered products"
+                    text2: "Could not load registered products",
                   });
                 }
               }}
@@ -1233,11 +1420,17 @@ export default function AddProducts() {
                 <ThemedText style={{ color: theme.text, fontSize: 15 }}>
                   Registered Products
                 </ThemedText>
-                <ThemedText style={{ color: theme.subtext, fontSize: 12, marginTop: 2 }}>
+                <ThemedText
+                  style={{ color: theme.subtext, fontSize: 12, marginTop: 2 }}
+                >
                   Select from your product registry
                 </ThemedText>
               </View>
-              <Ionicons name="chevron-forward" size={20} color={theme.subtext} />
+              <Ionicons
+                name="chevron-forward"
+                size={20}
+                color={theme.subtext}
+              />
             </Pressable>
           )}
 
@@ -1246,21 +1439,49 @@ export default function AddProducts() {
           {/* Enhanced Barcode Input with Validation */}
           <View style={styles.inputGroup}>
             <View style={styles.labelRow}>
-              <ThemedText style={[styles.label, { color: theme.subtext }]}>BARCODE / ID</ThemedText>
-              <Pressable style={{marginTop: 10}} onPress={() => setShowFieldHelp(showFieldHelp === 'barcode' ? null : 'barcode')}>
-                <Ionicons name="help-circle-outline" size={16} color={theme.primary} />
+              <ThemedText style={[styles.label, { color: theme.subtext }]}>
+                BARCODE / ID
+              </ThemedText>
+              <Pressable
+                style={{ marginTop: 10 }}
+                onPress={() =>
+                  setShowFieldHelp(
+                    showFieldHelp === "barcode" ? null : "barcode",
+                  )
+                }
+              >
+                <Ionicons
+                  name="help-circle-outline"
+                  size={16}
+                  color={theme.primary}
+                />
               </Pressable>
             </View>
-            
-            {showFieldHelp === 'barcode' && (
-              <View style={[styles.helpBox, { backgroundColor: theme.primary + '15', borderColor: theme.primary }]}>
+
+            {showFieldHelp === "barcode" && (
+              <View
+                style={[
+                  styles.helpBox,
+                  {
+                    backgroundColor: theme.primary + "15",
+                    borderColor: theme.primary,
+                  },
+                ]}
+              >
                 <ThemedText style={[styles.helpText, { color: theme.text }]}>
-                  Scan a barcode or generate one automatically. Barcodes help track products uniquely.
+                  Scan a barcode or generate one automatically. Barcodes help
+                  track products uniquely.
                 </ThemedText>
               </View>
             )}
-            
-            <View style={{ flexDirection: "row", gap: 10, alignItems: "flex-start" }}>
+
+            <View
+              style={{
+                flexDirection: "row",
+                gap: 10,
+                alignItems: "flex-start",
+              }}
+            >
               <View style={{ flex: 1 }}>
                 <TextInput
                   style={[
@@ -1268,43 +1489,59 @@ export default function AddProducts() {
                     {
                       backgroundColor: theme.surface,
                       borderWidth: 2,
-                      borderColor: highlightErrors.includes('barcode')
-                        ? theme.notification 
-                        : fieldErrors.barcode 
-                          ? theme.notification 
-                          : validFields.includes('barcode') 
-                            ? '#4CAF50' 
-                            : theme.border,
+                      borderColor:
+                        highlightErrors.includes("barcode") ? theme.notification
+                        : fieldErrors.barcode ? theme.notification
+                        : validFields.includes("barcode") ? "#4CAF50"
+                        : theme.border,
                       color: theme.text,
                     },
                     isLocked && styles.locked,
-                    highlightErrors.includes('barcode') && styles.errorHighlight,
+                    highlightErrors.includes("barcode") &&
+                      styles.errorHighlight,
                   ]}
                   value={formData.barcode}
                   editable={!isLocked}
-                  placeholder={isScannedProduct ? "Scanned barcode" : "Scan or enter barcode"}
+                  placeholder={
+                    isScannedProduct ? "Scanned barcode" : (
+                      "Scan or enter barcode"
+                    )
+                  }
                   placeholderTextColor={theme.subtext}
                   onChangeText={(t) => handleFieldChange("barcode", t)}
                 />
                 {fieldErrors.barcode && (
-                  <ThemedText style={[styles.errorText, { color: theme.notification }]}>
+                  <ThemedText
+                    style={[styles.errorText, { color: theme.notification }]}
+                  >
                     {fieldErrors.barcode}
                   </ThemedText>
                 )}
-                {validFields.includes('barcode') && (
+                {validFields.includes("barcode") && (
                   <View style={styles.successRow}>
-                    <Ionicons name="checkmark-circle" size={16} color="#4CAF50" />
-                    <ThemedText style={[styles.successText, { color: '#4CAF50' }]}>
-                      {isScannedProduct ? "Scanned successfully" : "Valid barcode"}
+                    <Ionicons
+                      name="checkmark-circle"
+                      size={16}
+                      color="#4CAF50"
+                    />
+                    <ThemedText
+                      style={[styles.successText, { color: "#4CAF50" }]}
+                    >
+                      {isScannedProduct ?
+                        "Scanned successfully"
+                      : "Valid barcode"}
                     </ThemedText>
                   </View>
                 )}
               </View>
-              
+
               {/* Smart Generate Button - Only show for manual entry */}
               {showGenerateButton && (
                 <Pressable
-                  style={[styles.generateBtn, { backgroundColor: theme.primary }]}
+                  style={[
+                    styles.generateBtn,
+                    { backgroundColor: theme.primary },
+                  ]}
                   onPress={generateBarcode}
                 >
                   <Ionicons name="pencil" size={20} color="#fff" />
@@ -1321,19 +1558,18 @@ export default function AddProducts() {
                   styles.photoBox,
                   {
                     backgroundColor: theme.surface,
-                    borderColor: highlightErrors.includes('image')
-                      ? theme.notification
-                      : fieldErrors.image 
-                        ? theme.notification 
-                        : theme.border,
+                    borderColor:
+                      highlightErrors.includes("image") ? theme.notification
+                      : fieldErrors.image ? theme.notification
+                      : theme.border,
                     borderWidth: 2,
                   },
-                  highlightErrors.includes('image') && styles.errorHighlight,
+                  highlightErrors.includes("image") && styles.errorHighlight,
                 ]}
                 onPress={() => setShowPicker(true)}
                 disabled={isUploading || isLocked}
               >
-                {image ? (
+                {image ?
                   <>
                     <Image source={{ uri: image }} style={styles.fullImg} />
                     {isLocked && (
@@ -1342,79 +1578,109 @@ export default function AddProducts() {
                       </View>
                     )}
                   </>
-                ) : (
-                  <View style={styles.photoPlaceholder}>
+                : <View style={styles.photoPlaceholder}>
                     <Ionicons name="camera" size={30} color={theme.subtext} />
-                    <ThemedText style={[styles.photoPlaceholderText, { color: theme.subtext }]}>
+                    <ThemedText
+                      style={[
+                        styles.photoPlaceholderText,
+                        { color: theme.subtext },
+                      ]}
+                    >
                       {isLocked ? "Locked" : "Tap to add"}
                     </ThemedText>
                   </View>
-                )}
-                
+                }
+
                 {isUploading && (
                   <View style={styles.uploadOverlay}>
                     <ActivityIndicator size="large" color={theme.primary} />
-                    <ThemedText style={styles.uploadText}>{uploadProgress}%</ThemedText>
+                    <ThemedText style={styles.uploadText}>
+                      {uploadProgress}%
+                    </ThemedText>
                     <View style={styles.uploadProgressBar}>
-                      <View 
+                      <View
                         style={[
-                          styles.uploadProgressFill, 
-                          { 
+                          styles.uploadProgressFill,
+                          {
                             width: `${uploadProgress}%`,
-                            backgroundColor: theme.primary 
-                          }
-                        ]} 
+                            backgroundColor: theme.primary,
+                          },
+                        ]}
                       />
                     </View>
                   </View>
                 )}
               </Pressable>
-              
+
               {image && !isUploading && !isLocked && (
-                <Pressable 
-                  style={styles.removePhoto} 
-                  onPress={() => { 
-                    setImage(null); 
+                <Pressable
+                  style={styles.removePhoto}
+                  onPress={() => {
+                    setImage(null);
                     setFormModified(true);
-                    setFieldErrors(prev => ({ ...prev, image: "" }));
+                    setFieldErrors((prev) => ({ ...prev, image: "" }));
                   }}
                 >
                   <Ionicons name="close-circle" size={24} color="#FF4444" />
                 </Pressable>
               )}
             </View>
-            
+
             <View style={{ flex: 1 }}>
               <View style={styles.labelRow}>
-                <ThemedText style={[styles.label, { marginTop: 0, color: theme.subtext }]}>PRODUCT IMAGE</ThemedText>
-                <Pressable style={{marginBottom: 10}} onPress={() => setShowFieldHelp(showFieldHelp === 'image' ? null : 'image')}>
-                  <Ionicons name="help-circle-outline" size={16} color={theme.primary} />
+                <ThemedText
+                  style={[styles.label, { marginTop: 0, color: theme.subtext }]}
+                >
+                  PRODUCT IMAGE
+                </ThemedText>
+                <Pressable
+                  style={{ marginBottom: 10 }}
+                  onPress={() =>
+                    setShowFieldHelp(showFieldHelp === "image" ? null : "image")
+                  }
+                >
+                  <Ionicons
+                    name="help-circle-outline"
+                    size={16}
+                    color={theme.primary}
+                  />
                 </Pressable>
               </View>
-              
-              {showFieldHelp === 'image' && (
-                <View style={[styles.helpBox, { backgroundColor: theme.primary + '15', borderColor: theme.primary }]}>
+
+              {showFieldHelp === "image" && (
+                <View
+                  style={[
+                    styles.helpBox,
+                    {
+                      backgroundColor: theme.primary + "15",
+                      borderColor: theme.primary,
+                    },
+                  ]}
+                >
                   <ThemedText style={[styles.helpText, { color: theme.text }]}>
-                    Add a clear photo of your product. This helps with identification and inventory management. If no image is provided, a default cube icon will be used.
+                    Add a clear photo of your product. This helps with
+                    identification and inventory management. If no image is
+                    provided, a default cube icon will be used.
                   </ThemedText>
                 </View>
               )}
-              
+
               <View style={styles.imageRequirement}>
-                <Ionicons 
-                  name={image ? "checkmark-circle" : "cube-outline"} 
-                  size={16} 
-                  color={image ? "#4CAF50" : theme.subtext} 
+                <Ionicons
+                  name={image ? "checkmark-circle" : "cube-outline"}
+                  size={16}
+                  color={image ? "#4CAF50" : theme.subtext}
                 />
-                <ThemedText style={{ 
-                  color: image ? "#4CAF50" : theme.subtext, 
-                  fontSize: 12, 
-                  marginLeft: 6 
-                }}>
-                  {image 
-                    ? "Image added successfully"
-                    : "default cube image will be used"
-                  }
+                <ThemedText
+                  style={{
+                    color: image ? "#4CAF50" : theme.subtext,
+                    fontSize: 12,
+                    marginLeft: 6,
+                  }}
+                >
+                  {image ?
+                    "Image added successfully"
+                  : "default cube image will be used"}
                 </ThemedText>
               </View>
             </View>
@@ -1423,27 +1689,31 @@ export default function AddProducts() {
           {/* Enhanced Product Name Input */}
           <View style={styles.inputGroup}>
             <View style={styles.labelRow}>
-              <ThemedText style={[styles.label, { color: theme.subtext }]}>PRODUCT NAME</ThemedText>
-              <ThemedText style={[styles.required, { color: theme.notification }]}>*</ThemedText>
+              <ThemedText style={[styles.label, { color: theme.subtext }]}>
+                PRODUCT NAME
+              </ThemedText>
+              <ThemedText
+                style={[styles.required, { color: theme.notification }]}
+              >
+                *
+              </ThemedText>
             </View>
-            
+
             <TextInput
               style={[
                 styles.input,
                 isLocked && styles.locked,
                 {
                   backgroundColor: theme.surface,
-                  borderColor: highlightErrors.includes('name')
-                    ? theme.notification
-                    : fieldErrors.name 
-                      ? theme.notification 
-                      : validFields.includes('name') 
-                        ? '#4CAF50' 
-                        : theme.border,
+                  borderColor:
+                    highlightErrors.includes("name") ? theme.notification
+                    : fieldErrors.name ? theme.notification
+                    : validFields.includes("name") ? "#4CAF50"
+                    : theme.border,
                   borderWidth: 2,
                   color: theme.text,
                 },
-                highlightErrors.includes('name') && styles.errorHighlight,
+                highlightErrors.includes("name") && styles.errorHighlight,
               ]}
               value={formData.name}
               editable={!isLocked}
@@ -1452,17 +1722,23 @@ export default function AddProducts() {
               onChangeText={(t) => handleFieldChange("name", t)}
               maxLength={100}
             />
-            
+
             <View style={styles.inputFooter}>
               {fieldErrors.name && (
-                <ThemedText style={[styles.errorText, { color: theme.notification }]}>
+                <ThemedText
+                  style={[styles.errorText, { color: theme.notification }]}
+                >
                   {fieldErrors.name}
                 </ThemedText>
               )}
-              {validFields.includes('name') && (
+              {validFields.includes("name") && (
                 <View style={styles.successRow}>
                   <Ionicons name="checkmark-circle" size={16} color="#4CAF50" />
-                  <ThemedText style={[styles.successText, { color: '#4CAF50' }]}>Good name</ThemedText>
+                  <ThemedText
+                    style={[styles.successText, { color: "#4CAF50" }]}
+                  >
+                    Good name
+                  </ThemedText>
                 </View>
               )}
               <ThemedText style={[styles.charCount, { color: theme.subtext }]}>
@@ -1474,33 +1750,64 @@ export default function AddProducts() {
           {/* Enhanced Category Input */}
           <View style={styles.inputGroup}>
             <View style={styles.labelRow}>
-              <ThemedText style={[styles.label, { color: theme.subtext }]}>CATEGORY</ThemedText>
-              <ThemedText style={[styles.required, { color: theme.notification }]}>*</ThemedText>
+              <ThemedText style={[styles.label, { color: theme.subtext }]}>
+                CATEGORY
+              </ThemedText>
+              <ThemedText
+                style={[styles.required, { color: theme.notification }]}
+              >
+                *
+              </ThemedText>
               <HelpTooltip
                 title="Product Categories"
                 content={[
                   "Categories are created and managed by admin in Admin Settings.",
                   "You can only select from categories that admin has created.",
                   "If you need a new category, ask your admin to create it.",
-                  "Categories help organize inventory and can have custom alert thresholds."
+                  "Categories help organize inventory and can have custom alert thresholds.",
                 ]}
                 icon="help-circle-outline"
                 iconSize={14}
                 iconColor={theme.subtext}
                 style={{ marginLeft: 6 }}
               />
-              {(isLocked || (mode === "inventory" && existingProduct && existingProduct.category)) && (
-                <View style={{ flexDirection: 'row', alignItems: 'center', marginLeft: 8 }}>
-                  <Ionicons name="lock-closed" size={14} color={theme.subtext} />
-                  <ThemedText style={{ color: theme.subtext, fontSize: 11, marginLeft: 4 }}>Locked</ThemedText>
+              {(isLocked ||
+                (mode === "inventory" &&
+                  existingProduct &&
+                  existingProduct.category)) && (
+                <View
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    marginLeft: 8,
+                  }}
+                >
+                  <Ionicons
+                    name="lock-closed"
+                    size={14}
+                    color={theme.subtext}
+                  />
+                  <ThemedText
+                    style={{
+                      color: theme.subtext,
+                      fontSize: 11,
+                      marginLeft: 4,
+                    }}
+                  >
+                    Locked
+                  </ThemedText>
                 </View>
               )}
             </View>
-            
+
             <Pressable
               onPress={() => {
                 // Disable category picker when locked or in inventory mode with existing product
-                const isCategoryLocked = isLocked || (mode === "inventory" && existingProduct && Boolean(existingProduct.category));
+                const isCategoryLocked =
+                  isLocked ||
+                  (mode === "inventory" &&
+                    existingProduct &&
+                    Boolean(existingProduct.category));
                 if (isCategoryLocked) {
                   return;
                 }
@@ -1508,53 +1815,91 @@ export default function AddProducts() {
                 fetchCategories();
                 setShowCategoryPicker(true);
               }}
-              disabled={isLocked || Boolean(mode === "inventory" && existingProduct && existingProduct.category)}
+              disabled={
+                isLocked ||
+                Boolean(
+                  mode === "inventory" &&
+                  existingProduct &&
+                  existingProduct.category,
+                )
+              }
               style={[
                 styles.input,
                 isLocked && styles.locked,
                 {
-                  backgroundColor: (isLocked || (mode === "inventory" && existingProduct && existingProduct.category)) 
-                    ? theme.border + '40' // Semi-transparent to show disabled state
+                  backgroundColor:
+                    (
+                      isLocked ||
+                      (mode === "inventory" &&
+                        existingProduct &&
+                        existingProduct.category)
+                    ) ?
+                      theme.border + "40" // Semi-transparent to show disabled state
                     : theme.surface,
-                  borderColor: highlightErrors.includes('category')
-                    ? theme.notification
-                    : fieldErrors.category 
-                      ? theme.notification 
-                      : validFields.includes('category') 
-                        ? '#4CAF50' 
-                        : theme.border,
+                  borderColor:
+                    highlightErrors.includes("category") ? theme.notification
+                    : fieldErrors.category ? theme.notification
+                    : validFields.includes("category") ? "#4CAF50"
+                    : theme.border,
                   borderWidth: 2,
                   justifyContent: "center",
                   flexDirection: "row",
                   alignItems: "center",
-                  opacity: (isLocked || (mode === "inventory" && existingProduct && existingProduct.category)) ? 0.6 : 1,
+                  opacity:
+                    (
+                      isLocked ||
+                      (mode === "inventory" &&
+                        existingProduct &&
+                        existingProduct.category)
+                    ) ?
+                      0.6
+                    : 1,
                 },
-                highlightErrors.includes('category') && styles.errorHighlight,
+                highlightErrors.includes("category") && styles.errorHighlight,
               ]}
             >
-              {(isLocked || (mode === "inventory" && existingProduct && existingProduct.category)) && (
-                <Ionicons name="lock-closed" size={18} color={theme.subtext} style={{ marginRight: 8 }} />
+              {(isLocked ||
+                (mode === "inventory" &&
+                  existingProduct &&
+                  existingProduct.category)) && (
+                <Ionicons
+                  name="lock-closed"
+                  size={18}
+                  color={theme.subtext}
+                  style={{ marginRight: 8 }}
+                />
               )}
-              <ThemedText style={{ 
-                color: formData.category ? theme.text : theme.subtext,
-                flex: 1,
-              }}>
+              <ThemedText
+                style={{
+                  color: formData.category ? theme.text : theme.subtext,
+                  flex: 1,
+                }}
+              >
                 {formData.category || "Select category"}
               </ThemedText>
-              {!(isLocked || (mode === "inventory" && existingProduct && existingProduct.category)) && (
+              {!(
+                isLocked ||
+                (mode === "inventory" &&
+                  existingProduct &&
+                  existingProduct.category)
+              ) && (
                 <Ionicons name="chevron-down" size={20} color={theme.subtext} />
               )}
             </Pressable>
-            
+
             {fieldErrors.category && (
-              <ThemedText style={[styles.errorText, { color: theme.notification }]}>
+              <ThemedText
+                style={[styles.errorText, { color: theme.notification }]}
+              >
                 {fieldErrors.category}
               </ThemedText>
             )}
-            {validFields.includes('category') && (
+            {validFields.includes("category") && (
               <View style={styles.successRow}>
                 <Ionicons name="checkmark-circle" size={16} color="#4CAF50" />
-                <ThemedText style={[styles.successText, { color: '#4CAF50' }]}>Category selected</ThemedText>
+                <ThemedText style={[styles.successText, { color: "#4CAF50" }]}>
+                  Category selected
+                </ThemedText>
               </View>
             )}
           </View>
@@ -1562,12 +1907,21 @@ export default function AddProducts() {
           {mode === "registry" && (
             <View style={styles.toggleRow}>
               <View style={{ flex: 1 }}>
-                <ThemedText style={{ color: theme.text, fontSize: 15 }}>Perishable Item?</ThemedText>
-                <ThemedText style={{ color: theme.subtext, fontSize: 12, marginTop: 2 }}>Requires expiry date tracking</ThemedText>
+                <ThemedText style={{ color: theme.text, fontSize: 15 }}>
+                  Perishable Item?
+                </ThemedText>
+                <ThemedText
+                  style={{ color: theme.subtext, fontSize: 12, marginTop: 2 }}
+                >
+                  Requires expiry date tracking
+                </ThemedText>
               </View>
               <Switch
                 value={isPerishable}
-                onValueChange={(val) => { setIsPerishable(val); setFormModified(true); }}
+                onValueChange={(val) => {
+                  setIsPerishable(val);
+                  setFormModified(true);
+                }}
                 disabled={isLocked}
                 trackColor={{ true: theme.primary }}
               />
@@ -1578,15 +1932,22 @@ export default function AddProducts() {
           {mode === "manual" && (
             <View style={styles.toggleRow}>
               <View style={{ flex: 1 }}>
-                <ThemedText style={{ color: theme.text, fontSize: 15 }}>Perishable Item?</ThemedText>
-                <ThemedText style={{ color: theme.subtext, fontSize: 12, marginTop: 2 }}>Requires expiry date tracking</ThemedText>
+                <ThemedText style={{ color: theme.text, fontSize: 15 }}>
+                  Perishable Item?
+                </ThemedText>
+                <ThemedText
+                  style={{ color: theme.subtext, fontSize: 12, marginTop: 2 }}
+                >
+                  Requires expiry date tracking
+                </ThemedText>
               </View>
               <Switch
                 value={isPerishable}
-                onValueChange={(val) => { 
-                  setIsPerishable(val); 
+                onValueChange={(val) => {
+                  setIsPerishable(val);
                   setFormModified(true);
-                  if (!val) setFormData((prev) => ({ ...prev, expiryDate: "" }));
+                  if (!val)
+                    setFormData((prev) => ({ ...prev, expiryDate: "" }));
                 }}
                 disabled={isLocked}
                 trackColor={{ true: theme.primary }}
@@ -1597,29 +1958,36 @@ export default function AddProducts() {
           {(mode === "inventory" || mode === "manual") && (
             <View style={styles.batchSection}>
               <ThemedText style={styles.sectionTitle}>BATCH DETAILS</ThemedText>
-              
+
               <View style={styles.row}>
                 <View style={{ flex: 1 }}>
                   <View style={styles.labelRow}>
-                    <ThemedText style={[styles.label, { color: theme.subtext }]}>PRICE (₦)</ThemedText>
-                    <ThemedText style={[styles.required, { color: theme.notification }]}>*</ThemedText>
+                    <ThemedText
+                      style={[styles.label, { color: theme.subtext }]}
+                    >
+                      PRICE (₦)
+                    </ThemedText>
+                    <ThemedText
+                      style={[styles.required, { color: theme.notification }]}
+                    >
+                      *
+                    </ThemedText>
                   </View>
                   <TextInput
                     style={[
-                      styles.input, 
-                      { 
-                        backgroundColor: theme.surface, 
-                        borderColor: highlightErrors.includes('price')
-                          ? theme.notification
-                          : fieldErrors.price 
-                            ? theme.notification 
-                            : validFields.includes('price') 
-                              ? '#4CAF50' 
-                              : theme.border, 
-                        borderWidth: 2, 
-                        color: theme.text 
+                      styles.input,
+                      {
+                        backgroundColor: theme.surface,
+                        borderColor:
+                          highlightErrors.includes("price") ? theme.notification
+                          : fieldErrors.price ? theme.notification
+                          : validFields.includes("price") ? "#4CAF50"
+                          : theme.border,
+                        borderWidth: 2,
+                        color: theme.text,
                       },
-                      highlightErrors.includes('price') && styles.errorHighlight,
+                      highlightErrors.includes("price") &&
+                        styles.errorHighlight,
                     ]}
                     keyboardType="numeric"
                     placeholder="0.00"
@@ -1627,33 +1995,43 @@ export default function AddProducts() {
                     onChangeText={(t) => handleFieldChange("price", t)}
                   />
                   {fieldErrors.price && (
-                    <ThemedText style={[styles.errorText, { color: theme.notification }]}>
+                    <ThemedText
+                      style={[styles.errorText, { color: theme.notification }]}
+                    >
                       {fieldErrors.price}
                     </ThemedText>
                   )}
                 </View>
-                
+
                 <View style={{ flex: 1 }}>
                   <View style={styles.labelRow}>
-                    <ThemedText style={[styles.label, { color: theme.subtext }]}>QUANTITY</ThemedText>
-                    <ThemedText style={[styles.required, { color: theme.notification }]}>*</ThemedText>
+                    <ThemedText
+                      style={[styles.label, { color: theme.subtext }]}
+                    >
+                      QUANTITY
+                    </ThemedText>
+                    <ThemedText
+                      style={[styles.required, { color: theme.notification }]}
+                    >
+                      *
+                    </ThemedText>
                   </View>
                   <TextInput
                     style={[
-                      styles.input, 
-                      { 
-                        backgroundColor: theme.surface, 
-                        borderColor: highlightErrors.includes('quantity')
-                          ? theme.notification
-                          : fieldErrors.quantity 
-                            ? theme.notification 
-                            : validFields.includes('quantity') 
-                              ? '#4CAF50' 
-                              : theme.border, 
-                        borderWidth: 2, 
-                        color: theme.text 
+                      styles.input,
+                      {
+                        backgroundColor: theme.surface,
+                        borderColor:
+                          highlightErrors.includes("quantity") ?
+                            theme.notification
+                          : fieldErrors.quantity ? theme.notification
+                          : validFields.includes("quantity") ? "#4CAF50"
+                          : theme.border,
+                        borderWidth: 2,
+                        color: theme.text,
                       },
-                      highlightErrors.includes('quantity') && styles.errorHighlight,
+                      highlightErrors.includes("quantity") &&
+                        styles.errorHighlight,
                     ]}
                     keyboardType="numeric"
                     placeholder="0"
@@ -1661,41 +2039,56 @@ export default function AddProducts() {
                     onChangeText={(t) => handleFieldChange("quantity", t)}
                   />
                   {fieldErrors.quantity && (
-                    <ThemedText style={[styles.errorText, { color: theme.notification }]}>
+                    <ThemedText
+                      style={[styles.errorText, { color: theme.notification }]}
+                    >
                       {fieldErrors.quantity}
                     </ThemedText>
                   )}
                 </View>
-                
+
                 {isPerishable && (
                   <View style={{ flex: 1 }}>
                     <View style={styles.labelRow}>
-                      <ThemedText style={[styles.label, { color: theme.subtext }]}>EXPIRY</ThemedText>
-                      <ThemedText style={[styles.required, { color: theme.notification }]}>*</ThemedText>
+                      <ThemedText
+                        style={[styles.label, { color: theme.subtext }]}
+                      >
+                        EXPIRY
+                      </ThemedText>
+                      <ThemedText
+                        style={[styles.required, { color: theme.notification }]}
+                      >
+                        *
+                      </ThemedText>
                     </View>
                     <TextInput
                       style={[
-                        styles.input, 
-                        { 
-                          backgroundColor: theme.surface, 
-                          borderColor: highlightErrors.includes('expiryDate')
-                            ? theme.notification
-                            : fieldErrors.expiryDate 
-                              ? theme.notification 
-                              : validFields.includes('expiryDate') 
-                                ? '#4CAF50' 
-                                : theme.border, 
-                          borderWidth: 2, 
-                          color: theme.text 
+                        styles.input,
+                        {
+                          backgroundColor: theme.surface,
+                          borderColor:
+                            highlightErrors.includes("expiryDate") ?
+                              theme.notification
+                            : fieldErrors.expiryDate ? theme.notification
+                            : validFields.includes("expiryDate") ? "#4CAF50"
+                            : theme.border,
+                          borderWidth: 2,
+                          color: theme.text,
                         },
-                        highlightErrors.includes('expiryDate') && styles.errorHighlight,
+                        highlightErrors.includes("expiryDate") &&
+                          styles.errorHighlight,
                       ]}
                       value={formData.expiryDate}
                       placeholder="YYYY-MM-DD"
                       onChangeText={(t) => handleFieldChange("expiryDate", t)}
                     />
                     {fieldErrors.expiryDate && (
-                      <ThemedText style={[styles.errorText, { color: theme.notification }]}>
+                      <ThemedText
+                        style={[
+                          styles.errorText,
+                          { color: theme.notification },
+                        ]}
+                      >
                         {fieldErrors.expiryDate}
                       </ThemedText>
                     )}
@@ -1706,52 +2099,88 @@ export default function AddProducts() {
               {/* Manufacturer Date Input */}
               <View style={styles.inputGroup}>
                 <View style={styles.labelRow}>
-                  <ThemedText style={[styles.label, { color: theme.subtext }]}>MANUFACTURER DATE</ThemedText>
-                  <Pressable style={{marginTop: 10}} onPress={() => setShowFieldHelp(showFieldHelp === 'manufacturerDate' ? null : 'manufacturerDate')}>
-                    <Ionicons name="help-circle-outline" size={16} color={theme.primary} />
+                  <ThemedText style={[styles.label, { color: theme.subtext }]}>
+                    MANUFACTURER DATE
+                  </ThemedText>
+                  <Pressable
+                    style={{ marginTop: 10 }}
+                    onPress={() =>
+                      setShowFieldHelp(
+                        showFieldHelp === "manufacturerDate" ? null : (
+                          "manufacturerDate"
+                        ),
+                      )
+                    }
+                  >
+                    <Ionicons
+                      name="help-circle-outline"
+                      size={16}
+                      color={theme.primary}
+                    />
                   </Pressable>
                 </View>
-                
-                {showFieldHelp === 'manufacturerDate' && (
-                  <View style={[styles.helpBox, { backgroundColor: theme.primary + '15', borderColor: theme.primary }]}>
-                    <ThemedText style={[styles.helpText, { color: theme.text }]}>
-                      The date when the product was manufactured. This helps track product age and shelf life. Cannot be in the future.
+
+                {showFieldHelp === "manufacturerDate" && (
+                  <View
+                    style={[
+                      styles.helpBox,
+                      {
+                        backgroundColor: theme.primary + "15",
+                        borderColor: theme.primary,
+                      },
+                    ]}
+                  >
+                    <ThemedText
+                      style={[styles.helpText, { color: theme.text }]}
+                    >
+                      The date when the product was manufactured. This helps
+                      track product age and shelf life. Cannot be in the future.
                     </ThemedText>
                   </View>
                 )}
-                
+
                 <TextInput
                   style={[
                     styles.input,
                     {
                       backgroundColor: theme.surface,
-                      borderColor: highlightErrors.includes('manufacturerDate')
-                        ? theme.notification
-                        : fieldErrors.manufacturerDate 
-                          ? theme.notification 
-                          : validFields.includes('manufacturerDate') 
-                            ? '#4CAF50' 
-                            : theme.border,
+                      borderColor:
+                        highlightErrors.includes("manufacturerDate") ?
+                          theme.notification
+                        : fieldErrors.manufacturerDate ? theme.notification
+                        : validFields.includes("manufacturerDate") ? "#4CAF50"
+                        : theme.border,
                       borderWidth: 2,
                       color: theme.text,
                     },
-                    highlightErrors.includes('manufacturerDate') && styles.errorHighlight,
+                    highlightErrors.includes("manufacturerDate") &&
+                      styles.errorHighlight,
                   ]}
                   value={formData.manufacturerDate}
                   placeholder="YYYY-MM-DD (Optional)"
                   placeholderTextColor={theme.subtext}
                   onChangeText={(t) => handleFieldChange("manufacturerDate", t)}
                 />
-                
+
                 {fieldErrors.manufacturerDate && (
-                  <ThemedText style={[styles.errorText, { color: theme.notification }]}>
+                  <ThemedText
+                    style={[styles.errorText, { color: theme.notification }]}
+                  >
                     {fieldErrors.manufacturerDate}
                   </ThemedText>
                 )}
-                {validFields.includes('manufacturerDate') && (
+                {validFields.includes("manufacturerDate") && (
                   <View style={styles.successRow}>
-                    <Ionicons name="checkmark-circle" size={16} color="#4CAF50" />
-                    <ThemedText style={[styles.successText, { color: '#4CAF50' }]}>Valid date</ThemedText>
+                    <Ionicons
+                      name="checkmark-circle"
+                      size={16}
+                      color="#4CAF50"
+                    />
+                    <ThemedText
+                      style={[styles.successText, { color: "#4CAF50" }]}
+                    >
+                      Valid date
+                    </ThemedText>
                   </View>
                 )}
               </View>
@@ -1762,37 +2191,41 @@ export default function AddProducts() {
           <View style={styles.submitSection}>
             <Pressable
               style={[
-                styles.completeBtn, 
-                { 
+                styles.completeBtn,
+                {
                   backgroundColor: theme.primary,
-                  opacity: (isSubmitting || isUploading) ? 0.6 : 1,
+                  opacity: isSubmitting || isUploading ? 0.6 : 1,
                 },
-                (isSubmitting || isUploading) && styles.disabledBtn
+                (isSubmitting || isUploading) && styles.disabledBtn,
               ]}
               onPress={handleSave}
               disabled={isSubmitting || isUploading}
             >
-              {(isSubmitting || isUploading) ? (
+              {isSubmitting || isUploading ?
                 <View style={styles.loadingContainer}>
                   <ActivityIndicator size="small" color="#fff" />
                   <ThemedText style={styles.completeBtnText}>
                     {isUploading ? "Uploading..." : "Saving..."}
                   </ThemedText>
                 </View>
-              ) : (
-                <>
+              : <>
                   <Ionicons name="checkmark-circle" size={22} color="#fff" />
                   <ThemedText style={styles.completeBtnText}>
-                    {mode === "registry" ? "Register Product" : "Add to Inventory"}
+                    {mode === "registry" ?
+                      "Register Product"
+                    : "Add to Inventory"}
                   </ThemedText>
                 </>
-              )}
+              }
             </Pressable>
-            
+
             {/* Form Summary */}
             <View style={styles.formSummary}>
-              <ThemedText style={[styles.summaryText, { color: theme.subtext }]}>
-                {validFields.length} of {mode === "registry" ? "3" : "5"} required fields completed
+              <ThemedText
+                style={[styles.summaryText, { color: theme.subtext }]}
+              >
+                {validFields.length} of {mode === "registry" ? "3" : "5"}{" "}
+                required fields completed
               </ThemedText>
             </View>
           </View>
@@ -1802,15 +2235,29 @@ export default function AddProducts() {
       {/* Refresh Confirmation Modal */}
       <Modal visible={showRefreshConfirm} transparent animationType="fade">
         <View style={styles.modalOverlay}>
-          <View style={[styles.modalContent, { backgroundColor: theme.surface }]}>
+          <View
+            style={[styles.modalContent, { backgroundColor: theme.surface }]}
+          >
             <Ionicons name="refresh-circle" size={48} color={theme.primary} />
-            <ThemedText style={[styles.modalTitle, { color: theme.text }]}>Reset Form?</ThemedText>
-            <ThemedText style={{ color: theme.subtext, textAlign: "center", marginBottom: 20 }}>
-              This will clear all your current inputs. Are you sure you want to continue?
+            <ThemedText style={[styles.modalTitle, { color: theme.text }]}>
+              Reset Form?
+            </ThemedText>
+            <ThemedText
+              style={{
+                color: theme.subtext,
+                textAlign: "center",
+                marginBottom: 20,
+              }}
+            >
+              This will clear all your current inputs. Are you sure you want to
+              continue?
             </ThemedText>
             <View style={styles.modalActions}>
-              <Pressable style={[styles.modalBtn, { backgroundColor: theme.background }]} onPress={() => setShowRefreshConfirm(false)}>
-                <ThemedText style={{ color: theme.text, }}>Cancel</ThemedText>
+              <Pressable
+                style={[styles.modalBtn, { backgroundColor: theme.background }]}
+                onPress={() => setShowRefreshConfirm(false)}
+              >
+                <ThemedText style={{ color: theme.text }}>Cancel</ThemedText>
               </Pressable>
               <Pressable
                 style={[styles.modalBtn, { backgroundColor: theme.primary }]}
@@ -1819,7 +2266,7 @@ export default function AddProducts() {
                   resetForm(true); // Show toast when user confirms reset
                 }}
               >
-                <ThemedText style={{ color: "#FFF", }}>Reset</ThemedText>
+                <ThemedText style={{ color: "#FFF" }}>Reset</ThemedText>
               </Pressable>
             </View>
           </View>
@@ -1831,31 +2278,56 @@ export default function AddProducts() {
         <View style={styles.modalOverlay}>
           <View style={[styles.helpModal, { backgroundColor: theme.surface }]}>
             <View style={styles.helpModalHeader}>
-              <ThemedText style={[styles.helpModalTitle, { color: theme.text }]}>Mode Selection Help</ThemedText>
+              <ThemedText
+                style={[styles.helpModalTitle, { color: theme.text }]}
+              >
+                Mode Selection Help
+              </ThemedText>
               <Pressable onPress={() => setShowModeHelp(false)}>
                 <Ionicons name="close" size={24} color={theme.text} />
               </Pressable>
             </View>
-            
+
             <ScrollView style={styles.helpModalContent}>
               <View style={styles.helpModeItem}>
-                <Ionicons name="library-outline" size={24} color={theme.primary} />
+                <Ionicons
+                  name="library-outline"
+                  size={24}
+                  color={theme.primary}
+                />
                 <View style={{ flex: 1, marginLeft: 12 }}>
-                  <ThemedText style={[styles.helpModeTitle, { color: theme.text }]}>Register Product</ThemedText>
-                  <ThemedText style={[styles.helpModeDesc, { color: theme.subtext }]}>
-                    Adds the product to your global database for future use. No inventory is added.
-                    Perfect for building your product catalog.
+                  <ThemedText
+                    style={[styles.helpModeTitle, { color: theme.text }]}
+                  >
+                    Register Product
+                  </ThemedText>
+                  <ThemedText
+                    style={[styles.helpModeDesc, { color: theme.subtext }]}
+                  >
+                    Adds the product to your global database for future use. No
+                    inventory is added. Perfect for building your product
+                    catalog.
                   </ThemedText>
                 </View>
               </View>
-              
+
               <View style={styles.helpModeItem}>
-                <Ionicons name="add-circle-outline" size={24} color={theme.primary} />
+                <Ionicons
+                  name="add-circle-outline"
+                  size={24}
+                  color={theme.primary}
+                />
                 <View style={{ flex: 1, marginLeft: 12 }}>
-                  <ThemedText style={[styles.helpModeTitle, { color: theme.text }]}>Add to Inventory</ThemedText>
-                  <ThemedText style={[styles.helpModeDesc, { color: theme.subtext }]}>
-                    Registers the product AND adds stock quantities. Use this when you want to 
-                    track actual inventory levels.
+                  <ThemedText
+                    style={[styles.helpModeTitle, { color: theme.text }]}
+                  >
+                    Add to Inventory
+                  </ThemedText>
+                  <ThemedText
+                    style={[styles.helpModeDesc, { color: theme.subtext }]}
+                  >
+                    Registers the product AND adds stock quantities. Use this
+                    when you want to track actual inventory levels.
                   </ThemedText>
                 </View>
               </View>
@@ -1867,18 +2339,38 @@ export default function AddProducts() {
       {/* MODALS REMAIN UNCHANGED BELOW */}
       <Modal visible={showPicker} transparent animationType="slide">
         <View style={styles.pickerOverlay}>
-          <View style={[styles.pickerContent, { backgroundColor: theme.surface }]}>
-            <ThemedText style={[styles.pickerTitle, { color: theme.text }]}>Add Product Image</ThemedText>
+          <View
+            style={[styles.pickerContent, { backgroundColor: theme.surface }]}
+          >
+            <ThemedText style={[styles.pickerTitle, { color: theme.text }]}>
+              Add Product Image
+            </ThemedText>
             <Pressable style={styles.pickerOpt} onPress={() => pickImage(true)}>
               <Ionicons name="camera" size={24} color={theme.primary} />
-              <ThemedText style={{ color: theme.text, marginLeft: 15, fontSize: 16 }}>Take Photo</ThemedText>
+              <ThemedText
+                style={{ color: theme.text, marginLeft: 15, fontSize: 16 }}
+              >
+                Take Photo
+              </ThemedText>
             </Pressable>
-            <Pressable style={styles.pickerOpt} onPress={() => pickImage(false)}>
+            <Pressable
+              style={styles.pickerOpt}
+              onPress={() => pickImage(false)}
+            >
               <Ionicons name="images" size={24} color={theme.primary} />
-              <ThemedText style={{ color: theme.text, marginLeft: 15, fontSize: 16 }}>Choose from Gallery</ThemedText>
+              <ThemedText
+                style={{ color: theme.text, marginLeft: 15, fontSize: 16 }}
+              >
+                Choose from Gallery
+              </ThemedText>
             </Pressable>
-            <Pressable style={[styles.pickerOpt, { borderBottomWidth: 0 }]} onPress={() => setShowPicker(false)}>
-              <ThemedText style={{ color: "#FF4444", fontSize: 16 }}>Cancel</ThemedText>
+            <Pressable
+              style={[styles.pickerOpt, { borderBottomWidth: 0 }]}
+              onPress={() => setShowPicker(false)}
+            >
+              <ThemedText style={{ color: "#FF4444", fontSize: 16 }}>
+                Cancel
+              </ThemedText>
             </Pressable>
           </View>
         </View>
@@ -1886,42 +2378,97 @@ export default function AddProducts() {
 
       <Modal visible={showCategoryPicker} transparent animationType="slide">
         <View style={styles.pickerOverlay}>
-          <View style={[styles.categoryModal, { backgroundColor: theme.surface }]}>
+          <View
+            style={[styles.categoryModal, { backgroundColor: theme.surface }]}
+          >
             <View style={styles.modalHeader}>
-              <ThemedText style={[styles.pickerTitle, { color: theme.text }]}>Select Category</ThemedText>
-              <Pressable onPress={() => {
-                setShowCategoryPicker(false);
-                setCategorySearchQuery("");
-              }}>
+              <ThemedText style={[styles.pickerTitle, { color: theme.text }]}>
+                Select Category
+              </ThemedText>
+              <Pressable
+                onPress={() => {
+                  setShowCategoryPicker(false);
+                  setCategorySearchQuery("");
+                }}
+              >
                 <Ionicons name="close" size={24} color={theme.text} />
               </Pressable>
             </View>
-            
-            {adminCategories.length === 0 ? (
-              <View style={{ padding: 30, alignItems: 'center' }}>
-                <Ionicons name="alert-circle-outline" size={64} color={theme.notification} />
-                <ThemedText style={{ color: theme.text, marginTop: 16, fontSize: 18, textAlign: 'center' }}>
+
+            {adminCategories.length === 0 ?
+              <View style={{ padding: 30, alignItems: "center" }}>
+                <Ionicons
+                  name="alert-circle-outline"
+                  size={64}
+                  color={theme.notification}
+                />
+                <ThemedText
+                  style={{
+                    color: theme.text,
+                    marginTop: 16,
+                    fontSize: 18,
+                    textAlign: "center",
+                  }}
+                >
                   No Categories Available
                 </ThemedText>
-                <ThemedText style={{ color: theme.subtext, fontSize: 14, marginTop: 8, textAlign: 'center', lineHeight: 20 }}>
-                  Please create product categories in Admin Settings before adding products.
+                <ThemedText
+                  style={{
+                    color: theme.subtext,
+                    fontSize: 14,
+                    marginTop: 8,
+                    textAlign: "center",
+                    lineHeight: 20,
+                  }}
+                >
+                  Please create product categories in Admin Settings before
+                  adding products.
                 </ThemedText>
                 <Pressable
-                  style={[styles.modalBtn, { backgroundColor: theme.primary, marginTop: 20, paddingHorizontal: 24, paddingVertical: 12, borderRadius: 12 }]}
+                  style={[
+                    styles.modalBtn,
+                    {
+                      backgroundColor: theme.primary,
+                      marginTop: 20,
+                      paddingHorizontal: 24,
+                      paddingVertical: 12,
+                      borderRadius: 12,
+                    },
+                  ]}
                   onPress={() => setShowCategoryPicker(false)}
                 >
-                  <ThemedText style={{ color: "#FFF", }}>Close</ThemedText>
+                  <ThemedText style={{ color: "#FFF" }}>Close</ThemedText>
                 </Pressable>
               </View>
-            ) : (
-              <>
+            : <>
                 {/* Search Bar */}
                 {adminCategories.length > 5 && (
-                  <View style={{ paddingHorizontal: 20, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: theme.border }}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: theme.background, borderRadius: 12, paddingHorizontal: 12, height: 44 }}>
+                  <View
+                    style={{
+                      paddingHorizontal: 20,
+                      paddingVertical: 12,
+                      borderBottomWidth: 1,
+                      borderBottomColor: theme.border,
+                    }}
+                  >
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        backgroundColor: theme.background,
+                        borderRadius: 12,
+                        paddingHorizontal: 12,
+                        height: 44,
+                      }}
+                    >
                       <Ionicons name="search" size={20} color={theme.subtext} />
                       <TextInput
-                        style={{ flex: 1, marginLeft: 8, color: theme.text, fontSize: 15 }}
+                        style={{
+                          flex: 1,
+                          marginLeft: 8,
+                          color: theme.text,
+                          fontSize: 15,
+                        }}
                         placeholder="Search categories..."
                         placeholderTextColor={theme.subtext}
                         value={categorySearchQuery}
@@ -1930,16 +2477,22 @@ export default function AddProducts() {
                       />
                       {categorySearchQuery.length > 0 && (
                         <Pressable onPress={() => setCategorySearchQuery("")}>
-                          <Ionicons name="close-circle" size={20} color={theme.subtext} />
+                          <Ionicons
+                            name="close-circle"
+                            size={20}
+                            color={theme.subtext}
+                          />
                         </Pressable>
                       )}
                     </View>
                   </View>
                 )}
-                
+
                 <FlatList
-                  data={adminCategories.filter(cat => 
-                    cat.toLowerCase().includes(categorySearchQuery.toLowerCase())
+                  data={adminCategories.filter((cat) =>
+                    cat
+                      .toLowerCase()
+                      .includes(categorySearchQuery.toLowerCase()),
                   )}
                   keyExtractor={(item) => item}
                   style={{ maxHeight: 400 }}
@@ -1953,63 +2506,119 @@ export default function AddProducts() {
                     index,
                   })}
                   ListEmptyComponent={
-                    <View style={{ padding: 30, alignItems: 'center' }}>
-                      <Ionicons name="search-outline" size={48} color={theme.subtext} />
-                      <ThemedText style={{ color: theme.text, marginTop: 12, fontSize: 16, }}>
+                    <View style={{ padding: 30, alignItems: "center" }}>
+                      <Ionicons
+                        name="search-outline"
+                        size={48}
+                        color={theme.subtext}
+                      />
+                      <ThemedText
+                        style={{
+                          color: theme.text,
+                          marginTop: 12,
+                          fontSize: 16,
+                        }}
+                      >
                         No categories found
                       </ThemedText>
-                      <ThemedText style={{ color: theme.subtext, fontSize: 14, marginTop: 4 }}>
+                      <ThemedText
+                        style={{
+                          color: theme.subtext,
+                          fontSize: 14,
+                          marginTop: 4,
+                        }}
+                      >
                         Try a different search term
                       </ThemedText>
                     </View>
                   }
                   renderItem={({ item }) => (
-                    <Pressable 
+                    <Pressable
                       style={[
                         styles.categoryItem,
-                        formData.category === item && { backgroundColor: theme.primary + '15' }
-                      ]} 
+                        formData.category === item && {
+                          backgroundColor: theme.primary + "15",
+                        },
+                      ]}
                       onPress={() => {
                         handleCategorySelect(item);
                         setCategorySearchQuery("");
                       }}
                     >
-                      <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
-                        <Ionicons 
-                          name={formData.category === item ? "checkmark-circle" : "pricetag-outline"} 
-                          size={20} 
-                          color={formData.category === item ? theme.primary : theme.subtext} 
+                      <View
+                        style={{
+                          flexDirection: "row",
+                          alignItems: "center",
+                          flex: 1,
+                        }}
+                      >
+                        <Ionicons
+                          name={
+                            formData.category === item ?
+                              "checkmark-circle"
+                            : "pricetag-outline"
+                          }
+                          size={20}
+                          color={
+                            formData.category === item ?
+                              theme.primary
+                            : theme.subtext
+                          }
                         />
-                        <ThemedText style={{ 
-                          color: formData.category === item ? theme.primary : theme.text, 
-                          fontSize: 16,
-                          marginLeft: 12,
-                          fontWeight: formData.category === item ? '600' : '400'
-                        }}>
+                        <ThemedText
+                          style={{
+                            color:
+                              formData.category === item ?
+                                theme.primary
+                              : theme.text,
+                            fontSize: 16,
+                            marginLeft: 12,
+                            fontWeight:
+                              formData.category === item ? "600" : "400",
+                          }}
+                        >
                           {item}
                         </ThemedText>
                       </View>
-                      <Ionicons name="chevron-forward" size={20} color={theme.subtext} />
+                      <Ionicons
+                        name="chevron-forward"
+                        size={20}
+                        color={theme.subtext}
+                      />
                     </Pressable>
                   )}
                 />
               </>
-            )}
+            }
           </View>
         </View>
       </Modal>
 
       <Modal visible={showExitModal} transparent animationType="fade">
         <View style={styles.modalOverlay}>
-          <View style={[styles.modalContent, { backgroundColor: theme.surface }]}>
-            <Ionicons name="warning-outline" size={48} color={theme.notification} />
-            <ThemedText style={[styles.modalTitle, { color: theme.text }]}>Discard Changes?</ThemedText>
+          <View
+            style={[styles.modalContent, { backgroundColor: theme.surface }]}
+          >
+            <Ionicons
+              name="warning-outline"
+              size={48}
+              color={theme.notification}
+            />
+            <ThemedText style={[styles.modalTitle, { color: theme.text }]}>
+              Discard Changes?
+            </ThemedText>
             <View style={styles.modalActions}>
-              <Pressable style={[styles.modalBtn, { backgroundColor: theme.background }]} onPress={() => setShowExitModal(false)}>
-                <ThemedText style={{ color: theme.text, }}>Stay</ThemedText>
+              <Pressable
+                style={[styles.modalBtn, { backgroundColor: theme.background }]}
+                onPress={() => setShowExitModal(false)}
+              >
+                <ThemedText style={{ color: theme.text }}>Stay</ThemedText>
               </Pressable>
               <Pressable
-                style={[styles.modalBtn, { backgroundColor: theme.notification }]}
+                style={[
+                  styles.modalBtn,
+                  { backgroundColor: theme.notification },
+                ]}
                 onPress={() => {
                   setShowExitModal(false);
                   resetForm();
@@ -2017,7 +2626,7 @@ export default function AddProducts() {
                   router.replace("/admin/inventory");
                 }}
               >
-                <ThemedText style={{ color: "#FFF", }}>Discard</ThemedText>
+                <ThemedText style={{ color: "#FFF" }}>Discard</ThemedText>
               </Pressable>
             </View>
           </View>
@@ -2030,26 +2639,41 @@ export default function AddProducts() {
         onClose={() => setShowSecurityPINWarning(false)}
         onNavigateToSettings={() => {
           setShowSecurityPINWarning(false);
-          router.push('/admin/settings');
+          router.push("/admin/settings");
         }}
       />
 
       {/* Product Selector Modal for Manual Batch Addition */}
       <Modal visible={showProductSelector} transparent animationType="slide">
         <View style={styles.pickerOverlay}>
-          <View style={[styles.categoryModal, { backgroundColor: theme.surface }]}>
+          <View
+            style={[styles.categoryModal, { backgroundColor: theme.surface }]}
+          >
             <View style={styles.modalHeader}>
-              <ThemedText style={[styles.pickerTitle, { color: theme.text }]}>Select Product</ThemedText>
-              <Pressable onPress={() => {
-                setShowProductSelector(false);
-                setProductSearchQuery("");
-              }}>
+              <ThemedText style={[styles.pickerTitle, { color: theme.text }]}>
+                Select Product
+              </ThemedText>
+              <Pressable
+                onPress={() => {
+                  setShowProductSelector(false);
+                  setProductSearchQuery("");
+                }}
+              >
                 <Ionicons name="close" size={24} color={theme.text} />
               </Pressable>
             </View>
-            
+
             {/* Search Bar */}
-            <View style={[styles.searchContainer, { backgroundColor: theme.background, borderColor: theme.border, margin: 16 }]}>
+            <View
+              style={[
+                styles.searchContainer,
+                {
+                  backgroundColor: theme.background,
+                  borderColor: theme.border,
+                  margin: 16,
+                },
+              ]}
+            >
               <Ionicons name="search" size={18} color={theme.subtext} />
               <TextInput
                 style={[styles.searchInput, { color: theme.text }]}
@@ -2059,42 +2683,75 @@ export default function AddProducts() {
                 onChangeText={setProductSearchQuery}
               />
             </View>
-            
-            {registeredProducts.length === 0 ? (
-              <View style={{ padding: 30, alignItems: 'center' }}>
+
+            {registeredProducts.length === 0 ?
+              <View style={{ padding: 30, alignItems: "center" }}>
                 <Ionicons name="cube-outline" size={64} color={theme.subtext} />
-                <ThemedText style={{ color: theme.text, marginTop: 16, fontSize: 18, textAlign: 'center' }}>
+                <ThemedText
+                  style={{
+                    color: theme.text,
+                    marginTop: 16,
+                    fontSize: 18,
+                    textAlign: "center",
+                  }}
+                >
                   No Registered Products
                 </ThemedText>
-                <ThemedText style={{ color: theme.subtext, fontSize: 14, marginTop: 8, textAlign: 'center', lineHeight: 20 }}>
+                <ThemedText
+                  style={{
+                    color: theme.subtext,
+                    fontSize: 14,
+                    marginTop: 8,
+                    textAlign: "center",
+                    lineHeight: 20,
+                  }}
+                >
                   Register products first before adding batches.
                 </ThemedText>
                 <Pressable
-                  style={[styles.modalBtn, { backgroundColor: theme.primary, marginTop: 20, paddingHorizontal: 24, paddingVertical: 12, borderRadius: 12 }]}
+                  style={[
+                    styles.modalBtn,
+                    {
+                      backgroundColor: theme.primary,
+                      marginTop: 20,
+                      paddingHorizontal: 24,
+                      paddingVertical: 12,
+                      borderRadius: 12,
+                    },
+                  ]}
                   onPress={() => setShowProductSelector(false)}
                 >
-                  <ThemedText style={{ color: "#FFF", }}>Close</ThemedText>
+                  <ThemedText style={{ color: "#FFF" }}>Close</ThemedText>
                 </Pressable>
               </View>
-            ) : (
-              <FlatList
-                data={registeredProducts.filter(p => 
-                  p.name.toLowerCase().includes(productSearchQuery.toLowerCase()) ||
-                  (p.barcode && p.barcode.includes(productSearchQuery)) ||
-                  (p.category && p.category.toLowerCase().includes(productSearchQuery.toLowerCase()))
+            : <FlatList
+                data={registeredProducts.filter(
+                  (p) =>
+                    p.name
+                      .toLowerCase()
+                      .includes(productSearchQuery.toLowerCase()) ||
+                    (p.barcode && p.barcode.includes(productSearchQuery)) ||
+                    (p.category &&
+                      p.category
+                        .toLowerCase()
+                        .includes(productSearchQuery.toLowerCase())),
                 )}
                 keyExtractor={(item) => item._id || item.barcode}
                 style={{ maxHeight: 500 }}
                 renderItem={({ item }) => (
-                  <Pressable 
-                    style={[styles.productSelectorItem, { borderBottomColor: theme.border }]} 
+                  <Pressable
+                    style={[
+                      styles.productSelectorItem,
+                      { borderBottomColor: theme.border },
+                    ]}
                     onPress={() => {
                       // Pre-fill form with selected product data
                       setFormData({
                         barcode: item.barcode,
                         name: item.name,
                         category: item.category || "",
-                        price: item.genericPrice ? String(item.genericPrice) : "",
+                        price:
+                          item.genericPrice ? String(item.genericPrice) : "",
                         quantity: "",
                         expiryDate: "",
                         manufacturerDate: "",
@@ -2107,42 +2764,76 @@ export default function AddProducts() {
                       setFormModified(true);
                       setShowProductSelector(false);
                       setProductSearchQuery("");
-                      
+
                       Toast.show({
                         type: "success",
                         text1: "Product Selected",
-                        text2: `Adding batch for ${item.name}`
+                        text2: `Adding batch for ${item.name}`,
                       });
                     }}
                   >
-                    <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
-                      {item.imageUrl && item.imageUrl !== "cube" ? (
-                        <Image 
-                          source={{ uri: item.imageUrl }} 
-                          style={{ width: 50, height: 50, borderRadius: 10, marginRight: 12 }}
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        flex: 1,
+                      }}
+                    >
+                      {item.imageUrl && item.imageUrl !== "cube" ?
+                        <Image
+                          source={{ uri: item.imageUrl }}
+                          style={{
+                            width: 50,
+                            height: 50,
+                            borderRadius: 10,
+                            marginRight: 12,
+                          }}
                           resizeMode="contain"
                         />
-                      ) : (
-                        <View style={{ width: 50, height: 50, borderRadius: 10, backgroundColor: theme.border, justifyContent: 'center', alignItems: 'center', marginRight: 12 }}>
-                          <Ionicons name="cube-outline" size={24} color={theme.subtext} />
+                      : <View
+                          style={{
+                            width: 50,
+                            height: 50,
+                            borderRadius: 10,
+                            backgroundColor: theme.border,
+                            justifyContent: "center",
+                            alignItems: "center",
+                            marginRight: 12,
+                          }}
+                        >
+                          <Ionicons
+                            name="cube-outline"
+                            size={24}
+                            color={theme.subtext}
+                          />
                         </View>
-                      )}
+                      }
                       <View style={{ flex: 1 }}>
-                        <ThemedText style={{ 
-                          color: theme.text, 
-                          fontSize: 16,
-                          marginBottom: 4
-                        }}>
+                        <ThemedText
+                          style={{
+                            color: theme.text,
+                            fontSize: 16,
+                            marginBottom: 4,
+                          }}
+                        >
                           {item.name}
                         </ThemedText>
-                        <View style={{ flexDirection: 'row', gap: 8 }}>
-                          <ThemedText style={{ color: theme.subtext, fontSize: 12 }}>
+                        <View style={{ flexDirection: "row", gap: 8 }}>
+                          <ThemedText
+                            style={{ color: theme.subtext, fontSize: 12 }}
+                          >
                             {item.barcode}
                           </ThemedText>
                           {item.category && (
                             <>
-                              <ThemedText style={{ color: theme.subtext, fontSize: 12 }}>•</ThemedText>
-                              <ThemedText style={{ color: theme.subtext, fontSize: 12 }}>
+                              <ThemedText
+                                style={{ color: theme.subtext, fontSize: 12 }}
+                              >
+                                •
+                              </ThemedText>
+                              <ThemedText
+                                style={{ color: theme.subtext, fontSize: 12 }}
+                              >
                                 {item.category}
                               </ThemedText>
                             </>
@@ -2150,19 +2841,33 @@ export default function AddProducts() {
                         </View>
                       </View>
                     </View>
-                    <Ionicons name="chevron-forward" size={20} color={theme.subtext} />
+                    <Ionicons
+                      name="chevron-forward"
+                      size={20}
+                      color={theme.subtext}
+                    />
                   </Pressable>
                 )}
                 ListEmptyComponent={
-                  <View style={{ padding: 30, alignItems: 'center' }}>
-                    <Ionicons name="search-outline" size={48} color={theme.subtext} />
-                    <ThemedText style={{ color: theme.subtext, marginTop: 12, fontSize: 14 }}>
+                  <View style={{ padding: 30, alignItems: "center" }}>
+                    <Ionicons
+                      name="search-outline"
+                      size={48}
+                      color={theme.subtext}
+                    />
+                    <ThemedText
+                      style={{
+                        color: theme.subtext,
+                        marginTop: 12,
+                        fontSize: 14,
+                      }}
+                    >
                       No products found
                     </ThemedText>
                   </View>
                 }
               />
-            )}
+            }
           </View>
         </View>
       </Modal>
@@ -2189,7 +2894,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 25,
     fontWeight: 500,
-    letterSpacing: -1
+    letterSpacing: -1,
   },
   headerIcons: {
     flexDirection: "row",
@@ -2227,7 +2932,7 @@ const styles = StyleSheet.create({
   },
   title: { fontSize: 23, letterSpacing: -1 },
   subtitle: { fontSize: 10, letterSpacing: 2 },
-  
+
   // Enhanced mode selection
   modeSelection: {
     marginBottom: 25,
@@ -2250,7 +2955,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 4,
   },
-  
+
   // Progress indicator
   progressContainer: {
     marginBottom: 20,
@@ -2270,8 +2975,8 @@ const styles = StyleSheet.create({
   progressText: {
     fontSize: 12,
     marginTop: 8,
-    },
-  
+  },
+
   // Enhanced input groups
   inputGroup: {
     marginBottom: 20,
@@ -2284,7 +2989,7 @@ const styles = StyleSheet.create({
   },
   required: {
     fontSize: 16,
-    },
+  },
   helpBox: {
     padding: 12,
     borderRadius: 8,
@@ -2313,12 +3018,12 @@ const styles = StyleSheet.create({
   },
   successText: {
     fontSize: 12,
-    },
+  },
   charCount: {
     fontSize: 11,
     marginLeft: "auto",
   },
-  
+
   // Enhanced photo section
   photoPlaceholder: {
     alignItems: "center",
@@ -2326,9 +3031,9 @@ const styles = StyleSheet.create({
   },
   photoPlaceholderText: {
     fontSize: 11,
-    },
+  },
   uploadOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: "rgba(0,0,0,0.8)",
     justifyContent: "center",
     alignItems: "center",
@@ -2338,7 +3043,7 @@ const styles = StyleSheet.create({
   uploadText: {
     color: "#fff",
     fontSize: 14,
-    },
+  },
   uploadProgressBar: {
     width: 60,
     height: 4,
@@ -2351,7 +3056,7 @@ const styles = StyleSheet.create({
     borderRadius: 2,
   },
   lockedOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: "rgba(0,0,0,0.5)",
     justifyContent: "center",
     alignItems: "center",
@@ -2362,12 +3067,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginTop: 8,
   },
-  
+
   // Enhanced batch section
   batchSection: {
     marginTop: 20,
   },
-  
+
   // Enhanced submit section
   submitSection: {
     marginTop: 30,
@@ -2387,8 +3092,8 @@ const styles = StyleSheet.create({
   },
   summaryText: {
     fontSize: 12,
-    },
-  
+  },
+
   // Help modal styles
   helpModal: {
     borderTopLeftRadius: 20,
@@ -2408,7 +3113,7 @@ const styles = StyleSheet.create({
   },
   helpModalTitle: {
     fontSize: 18,
-    },
+  },
   helpModalContent: {
     padding: 20,
   },
@@ -2428,7 +3133,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
   },
-  
+
   // Existing styles
   infoCard: {
     flexDirection: "row",
@@ -2473,11 +3178,11 @@ const styles = StyleSheet.create({
     padding: 16,
     borderRadius: 15,
     fontSize: 14,
-    },
+  },
   errorHighlight: {
-    borderColor: '#FF4444',
-    backgroundColor: 'rgba(255, 68, 68, 0.1)',
-    shadowColor: '#FF4444',
+    borderColor: "#FF4444",
+    backgroundColor: "rgba(255, 68, 68, 0.1)",
+    shadowColor: "#FF4444",
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.3,
     shadowRadius: 4,
@@ -2620,8 +3325,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   searchContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     padding: 12,
     borderRadius: 12,
     borderWidth: 1,
@@ -2633,4 +3338,3 @@ const styles = StyleSheet.create({
     padding: 0,
   },
 });
-

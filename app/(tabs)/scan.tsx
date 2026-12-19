@@ -8,12 +8,11 @@ import { useFeatureAccess } from "@/hooks/useFeatureAccess";
 import { useProducts } from "@/hooks/useProducts";
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useFocusEffect } from "@react-navigation/native";
 import axios from "axios";
 import { useAudioPlayer } from "expo-audio";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import * as Haptics from "expo-haptics";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -25,10 +24,10 @@ import {
   Pressable,
   StyleSheet,
   TextInput,
-  View
+  View,
 } from "react-native";
 import Toast from "react-native-toast-message";
-import { ThemedText } from '../../components/ThemedText';
+import { ThemedText } from "../../components/ThemedText";
 import { useTheme } from "../../context/ThemeContext";
 import { hasSecurityPIN } from "../../utils/securityPINCheck";
 
@@ -44,7 +43,7 @@ interface CartItem {
 }
 
 export default function ScanScreen() {
-  console.log('🎬 [SCAN] Component mounting...');
+  console.log("🎬 [SCAN] Component mounting...");
   const router = useRouter();
   const params = useLocalSearchParams();
   const { initialTab } = params;
@@ -54,18 +53,18 @@ export default function ScanScreen() {
   const { products } = useProducts();
 
   // Check feature access for scanning and other permissions
-  const scanAccess = useFeatureAccess('scanProducts');
-  const registerAccess = useFeatureAccess('registerProducts');
-  const addAccess = useFeatureAccess('addProducts');
-  const salesAccess = useFeatureAccess('processSales');
+  const scanAccess = useFeatureAccess("scanProducts");
+  const registerAccess = useFeatureAccess("registerProducts");
+  const addAccess = useFeatureAccess("addProducts");
+  const salesAccess = useFeatureAccess("processSales");
 
   // Camera permissions
   const [permission, requestPermission] = useCameraPermissions();
-  console.log('📷 [SCAN] Camera permission state:', permission?.granted);
+  console.log("📷 [SCAN] Camera permission state:", permission?.granted);
 
   // Tab State
   const [tab, setTab] = useState<"lookup" | "registry" | "sales">(
-    (initialTab as any) || "registry"
+    (initialTab as any) || "registry",
   );
 
   // Logic State
@@ -80,7 +79,8 @@ export default function ScanScreen() {
   const [rapidScanEnabled, setRapidScanEnabled] = useState(false);
 
   // Permission modal states
-  const [showRegisterPermissionModal, setShowRegisterPermissionModal] = useState(false);
+  const [showRegisterPermissionModal, setShowRegisterPermissionModal] =
+    useState(false);
   const [showAddPermissionModal, setShowAddPermissionModal] = useState(false);
 
   // Cart State (for sales mode)
@@ -88,7 +88,8 @@ export default function ScanScreen() {
   const [showCartModal, setShowCartModal] = useState(false);
   const [showProductPicker, setShowProductPicker] = useState(false);
 
-  const [securityPINWarningVisible, setSecurityPINWarningVisible] = useState(false);
+  const [securityPINWarningVisible, setSecurityPINWarningVisible] =
+    useState(false);
   const [checkingSecurityPIN, setCheckingSecurityPIN] = useState(true);
   const [isMounted, setIsMounted] = useState(false);
   const [cameraError, setCameraError] = useState(false);
@@ -103,36 +104,36 @@ export default function ScanScreen() {
   // Audio Players
   const BatchPlayer = useAudioPlayer(require("../../assets/sounds/beep.mp3"));
   const RegPlayer = useAudioPlayer(
-    require("../../assets/sounds/beep-beep.mp3")
+    require("../../assets/sounds/beep-beep.mp3"),
   );
 
   // Load rapid scan setting
   useEffect(() => {
-    console.log('⚙️ [SCAN] Loading rapid scan setting...');
-    loadRapidScanSetting().catch(err => {
-      console.error('❌ [SCAN] Failed to load rapid scan setting:', err);
+    console.log("⚙️ [SCAN] Loading rapid scan setting...");
+    loadRapidScanSetting().catch((err) => {
+      console.error("❌ [SCAN] Failed to load rapid scan setting:", err);
     });
   }, []);
 
   // Check security PIN on mount
   useEffect(() => {
-    console.log('🔐 [SCAN] Checking security PIN on mount...');
-    checkSecurityPIN().catch(err => {
-      console.error('❌ [SCAN] Failed to check security PIN:', err);
+    console.log("🔐 [SCAN] Checking security PIN on mount...");
+    checkSecurityPIN().catch((err) => {
+      console.error("❌ [SCAN] Failed to check security PIN:", err);
       setCheckingSecurityPIN(false);
     });
   }, []);
 
   const checkSecurityPIN = async () => {
-    console.log('🔐 Scanner - Starting security PIN check...');
+    console.log("🔐 Scanner - Starting security PIN check...");
     setCheckingSecurityPIN(true);
     const pinSet = await hasSecurityPIN();
-    console.log('🔐 Scanner - PIN check result:', pinSet);
+    console.log("🔐 Scanner - PIN check result:", pinSet);
     if (!pinSet) {
-      console.log('⚠️ Scanner - No PIN found, showing warning');
+      console.log("⚠️ Scanner - No PIN found, showing warning");
       setSecurityPINWarningVisible(true);
     } else {
-      console.log('✅ Scanner - PIN found, NOT showing warning');
+      console.log("✅ Scanner - PIN found, NOT showing warning");
       setSecurityPINWarningVisible(false);
     }
     setCheckingSecurityPIN(false);
@@ -140,10 +141,10 @@ export default function ScanScreen() {
 
   const loadRapidScanSetting = async () => {
     try {
-      const enabled = await AsyncStorage.getItem('rapid_scan_enabled');
-      setRapidScanEnabled(enabled === 'true');
+      const enabled = await AsyncStorage.getItem("rapid_scan_enabled");
+      setRapidScanEnabled(enabled === "true");
     } catch (error) {
-      console.error('Error loading rapid scan setting:', error);
+      console.error("Error loading rapid scan setting:", error);
     }
   };
 
@@ -151,7 +152,7 @@ export default function ScanScreen() {
   const scanAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    console.log('🎬 [SCAN] Starting scan animation...');
+    console.log("🎬 [SCAN] Starting scan animation...");
     try {
       const animation = Animated.loop(
         Animated.sequence([
@@ -165,22 +166,22 @@ export default function ScanScreen() {
             duration: 2000,
             useNativeDriver: true,
           }),
-        ])
+        ]),
       );
       animation.start();
-      
+
       return () => {
-        console.log('🛑 [SCAN] Stopping scan animation...');
+        console.log("🛑 [SCAN] Stopping scan animation...");
         animation.stop();
       };
     } catch (err) {
-      console.error('❌ [SCAN] Animation error:', err);
+      console.error("❌ [SCAN] Animation error:", err);
     }
   }, []);
 
   useFocusEffect(
     React.useCallback(() => {
-      console.log('👁️ [SCAN] Screen focused - resetting state...');
+      console.log("👁️ [SCAN] Screen focused - resetting state...");
       try {
         setIsMounted(true);
         setCameraError(false);
@@ -194,33 +195,33 @@ export default function ScanScreen() {
         setTorch(false);
 
         // Clear cart if clearCart param is set
-        if (params.clearCart === 'true') {
-          console.log('🛒 [SCAN] Clearing cart...');
+        if (params.clearCart === "true") {
+          console.log("🛒 [SCAN] Clearing cart...");
           setCart([]);
         }
 
         // Force camera remount by changing key
         setCameraKey((prev) => {
           const newKey = prev + 1;
-          console.log('🔑 [SCAN] Camera key updated:', prev, '->', newKey);
+          console.log("🔑 [SCAN] Camera key updated:", prev, "->", newKey);
           return newKey;
         });
       } catch (err) {
-        console.error('❌ [SCAN] Error during focus effect:', err);
+        console.error("❌ [SCAN] Error during focus effect:", err);
       }
 
       return () => {
-        console.log('🧹 [SCAN] Screen unfocused - cleanup...');
+        console.log("🧹 [SCAN] Screen unfocused - cleanup...");
         setIsMounted(false);
         // Cleanup on unmount
         setTorch(false);
       };
-    }, [params.clearCart])
+    }, [params.clearCart]),
   );
 
   // Additional safety: Reset when tab changes
   React.useEffect(() => {
-    console.log('🔄 [SCAN] Tab changed to:', tab);
+    console.log("🔄 [SCAN] Tab changed to:", tab);
     setScanned(false);
     setLoading(false);
   }, [tab]);
@@ -267,35 +268,38 @@ export default function ScanScreen() {
   };
 
   const handleBarCodeScanned = async ({ data }: { data: string }) => {
-    console.log('📸 [SCAN] Barcode scanned:', data);
+    console.log("📸 [SCAN] Barcode scanned:", data);
     if (scanned || loading) {
-      console.log('⏭️ [SCAN] Scan ignored - already processing');
+      console.log("⏭️ [SCAN] Scan ignored - already processing");
       return;
     }
     setScanned(true);
     setLoading(true);
 
     // Add delay to allow camera to focus properly
-    await new Promise(resolve => setTimeout(resolve, 500)); // 500ms delay
+    await new Promise((resolve) => setTimeout(resolve, 500)); // 500ms delay
     try {
       let response;
       try {
-        console.log('🌐 [SCAN] Fetching registry data for barcode:', data);
+        console.log("🌐 [SCAN] Fetching registry data for barcode:", data);
         response = await axios.get(
           `${process.env.EXPO_PUBLIC_API_URL}/products/registry/lookup/${data}`,
-          { timeout: 3000 }
+          { timeout: 3000 },
         );
-        console.log('✅ [SCAN] Registry response:', response.data.found ? 'FOUND' : 'NOT FOUND');
+        console.log(
+          "✅ [SCAN] Registry response:",
+          response.data.found ? "FOUND" : "NOT FOUND",
+        );
       } catch (apiError: any) {
         // Network error - show offline message
-        console.error('❌ [SCAN] Registry lookup failed:', apiError.message);
-        console.log('📡 [SCAN] App is offline');
+        console.error("❌ [SCAN] Registry lookup failed:", apiError.message);
+        console.log("📡 [SCAN] App is offline");
         RegPlayer.play();
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
         Toast.show({
-          type: 'error',
-          text1: 'Offline Mode',
-          text2: 'Scanning requires internet connection',
+          type: "error",
+          text1: "Offline Mode",
+          text2: "Scanning requires internet connection",
           visibilityTime: 4000,
         });
         setScanned(false);
@@ -305,17 +309,24 @@ export default function ScanScreen() {
 
       // LOOKUP MODE: Navigate to existing product
       if (tab === "lookup") {
-        console.log('🔍 [SCAN] LOOKUP mode processing...');
+        console.log("🔍 [SCAN] LOOKUP mode processing...");
         if (response.data.found) {
-          console.log('✅ [SCAN] Product found in registry, checking local inventory...');
+          console.log(
+            "✅ [SCAN] Product found in registry, checking local inventory...",
+          );
           // Product exists in registry - now find it in local inventory
           const localProductResponse = await axios.get(
-            `${process.env.EXPO_PUBLIC_API_URL}/products/barcode/${data}`
+            `${process.env.EXPO_PUBLIC_API_URL}/products/barcode/${data}`,
           );
-          
-          if (localProductResponse.data.success && localProductResponse.data.product) {
+
+          if (
+            localProductResponse.data.success &&
+            localProductResponse.data.product
+          ) {
             // Product found in local inventory
-            console.log('✅ [SCAN] Product found in local inventory, navigating...');
+            console.log(
+              "✅ [SCAN] Product found in local inventory, navigating...",
+            );
             BatchPlayer.play();
             Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
             setScanned(false);
@@ -324,7 +335,7 @@ export default function ScanScreen() {
             router.replace(`/product/${localProductResponse.data.product._id}`);
           } else {
             // Product in registry but not in local stock
-            console.log('⚠️ [SCAN] Product in registry but not in local stock');
+            console.log("⚠️ [SCAN] Product in registry but not in local stock");
             RegPlayer.play();
             Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
             Toast.show({
@@ -336,7 +347,7 @@ export default function ScanScreen() {
           }
         } else {
           // Product not even in registry
-          console.log('❌ [SCAN] Product not found in registry');
+          console.log("❌ [SCAN] Product not found in registry");
           RegPlayer.play();
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
           Toast.show({
@@ -351,11 +362,11 @@ export default function ScanScreen() {
 
       // SALES MODE: Add to cart
       if (tab === "sales") {
-        console.log('💰 [SCAN] SALES mode processing...');
-        
+        console.log("💰 [SCAN] SALES mode processing...");
+
         // Check if user has permission to process sales
-        if (!salesAccess.isAllowed && role !== 'admin') {
-          console.log('❌ [SCAN] No permission to process sales');
+        if (!salesAccess.isAllowed && role !== "admin") {
+          console.log("❌ [SCAN] No permission to process sales");
           RegPlayer.play();
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
           Toast.show({
@@ -368,20 +379,25 @@ export default function ScanScreen() {
           setLoading(false);
           return;
         }
-        
+
         if (response.data.found) {
           // First, get the product from local inventory to get accurate stock info
           try {
             const localProductResponse = await axios.get(
-              `${process.env.EXPO_PUBLIC_API_URL}/products/barcode/${data}`
+              `${process.env.EXPO_PUBLIC_API_URL}/products/barcode/${data}`,
             );
-            
-            if (localProductResponse.data.success && localProductResponse.data.product) {
+
+            if (
+              localProductResponse.data.success &&
+              localProductResponse.data.product
+            ) {
               const product = localProductResponse.data.product;
 
               // Check if product has stock
               if (product.totalQuantity === 0) {
-                Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+                Haptics.notificationAsync(
+                  Haptics.NotificationFeedbackType.Error,
+                );
                 Toast.show({
                   type: "error",
                   text1: "Out of Stock",
@@ -392,7 +408,9 @@ export default function ScanScreen() {
               }
 
               // Check if already in cart
-              const existingIndex = cart.findIndex((item) => item._id === product._id);
+              const existingIndex = cart.findIndex(
+                (item) => item._id === product._id,
+              );
 
               if (existingIndex !== -1) {
                 // Already in cart - increment quantity
@@ -402,18 +420,22 @@ export default function ScanScreen() {
                 if (currentQty < product.totalQuantity) {
                   updatedCart[existingIndex].quantity += 1;
                   setCart(updatedCart);
-                  
+
                   BatchPlayer.play();
-                  Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                  Haptics.notificationAsync(
+                    Haptics.NotificationFeedbackType.Success,
+                  );
                   animateCartIcon();
-                  
+
                   Toast.show({
                     type: "success",
                     text1: "Quantity Updated",
                     text2: `${product.name} x${updatedCart[existingIndex].quantity}`,
                   });
                 } else {
-                  Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+                  Haptics.notificationAsync(
+                    Haptics.NotificationFeedbackType.Warning,
+                  );
                   Toast.show({
                     type: "info",
                     text1: "Maximum Quantity",
@@ -432,11 +454,13 @@ export default function ScanScreen() {
                 };
 
                 setCart([...cart, newItem]);
-                
+
                 BatchPlayer.play();
-                Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                Haptics.notificationAsync(
+                  Haptics.NotificationFeedbackType.Success,
+                );
                 animateCartIcon();
-                
+
                 Toast.show({
                   type: "success",
                   text1: "Added to Cart",
@@ -447,7 +471,9 @@ export default function ScanScreen() {
               setScanned(false);
             } else {
               // Product in registry but not in local stock
-              Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+              Haptics.notificationAsync(
+                Haptics.NotificationFeedbackType.Warning,
+              );
               Toast.show({
                 type: "info",
                 text1: "Not In Stock",
@@ -479,11 +505,13 @@ export default function ScanScreen() {
 
       // REGISTRY MODE: Register or Add Batch
       if (response.data.found) {
-        console.log('✅ [SCAN] REGISTRY mode - product exists, preparing batch add...');
-        
+        console.log(
+          "✅ [SCAN] REGISTRY mode - product exists, preparing batch add...",
+        );
+
         // Check if user has permission to add products
-        if (!addAccess.isAllowed && role !== 'admin') {
-          console.log('❌ [SCAN] No permission to add products');
+        if (!addAccess.isAllowed && role !== "admin") {
+          console.log("❌ [SCAN] No permission to add products");
           RegPlayer.play();
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
           setShowAddPermissionModal(true);
@@ -491,12 +519,12 @@ export default function ScanScreen() {
           setLoading(false);
           return;
         }
-        
+
         // Product exists in registry - add batch
         BatchPlayer.play();
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         setIsNewProduct(false);
-        
+
         // Store complete product data for auto-fill
         const productData = response.data.productData;
         const dataToPass = {
@@ -506,34 +534,36 @@ export default function ScanScreen() {
           imageUrl: productData.imageUrl || "",
           isPerishable: String(productData.isPerishable || false),
         };
-        
+
         // RAPID SCAN MODE: Skip confirmation, go directly to add-products
         if (rapidScanEnabled) {
-          console.log('⚡ [SCAN] Rapid scan enabled - navigating directly...');
+          console.log("⚡ [SCAN] Rapid scan enabled - navigating directly...");
           setScanned(false);
           // Turn off torch before navigation
           setTorch(false);
           router.push({
             pathname: "/add-products",
-            params: { 
-              ...dataToPass, 
-              mode: "inventory", 
-              locked: "true" 
+            params: {
+              ...dataToPass,
+              mode: "inventory",
+              locked: "true",
             },
           });
         } else {
           // Normal mode: Show confirmation
-          console.log('📋 [SCAN] Normal mode - showing confirmation...');
+          console.log("📋 [SCAN] Normal mode - showing confirmation...");
           setPendingData(dataToPass);
           setConfirmModal(true);
         }
       } else {
         // Product NOT in registry - need to register
-        console.log('⚠️ [SCAN] REGISTRY mode - new product, needs registration...');
-        
+        console.log(
+          "⚠️ [SCAN] REGISTRY mode - new product, needs registration...",
+        );
+
         // Check if user has permission to register products
-        if (!registerAccess.isAllowed && role !== 'admin') {
-          console.log('❌ [SCAN] No permission to register products');
+        if (!registerAccess.isAllowed && role !== "admin") {
+          console.log("❌ [SCAN] No permission to register products");
           RegPlayer.play();
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
           setShowRegisterPermissionModal(true);
@@ -541,22 +571,26 @@ export default function ScanScreen() {
           setLoading(false);
           return;
         }
-        
+
         RegPlayer.play();
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
         setIsNewProduct(true);
         setPendingData({ barcode: data });
-        
+
         // RAPID SCAN MODE: For new products, still need PIN (security requirement)
         // So we show confirmation even in rapid mode
         setConfirmModal(true);
       }
     } catch (err) {
       console.error("❌ [SCAN] Scan Error:", err);
-      Toast.show({ type: "error", text1: "Scan Failed", text2: "Please try again" });
+      Toast.show({
+        type: "error",
+        text1: "Scan Failed",
+        text2: "Please try again",
+      });
       setScanned(false);
     } finally {
-      console.log('🏁 [SCAN] Scan processing complete');
+      console.log("🏁 [SCAN] Scan processing complete");
       setLoading(false);
     }
   };
@@ -564,7 +598,7 @@ export default function ScanScreen() {
   // Handle confirmation modal "Proceed" button
   const handleModalProceed = () => {
     setConfirmModal(false);
-    
+
     if (isNewProduct) {
       // Unknown product - prompt for admin PIN
       setPinModal(true);
@@ -575,10 +609,10 @@ export default function ScanScreen() {
       setTorch(false);
       router.push({
         pathname: "/add-products",
-        params: { 
-          ...pendingData, 
-          mode: "inventory", 
-          locked: "true" 
+        params: {
+          ...pendingData,
+          mode: "inventory",
+          locked: "true",
         },
       });
     }
@@ -593,11 +627,16 @@ export default function ScanScreen() {
   const handlePinSubmit = async () => {
     try {
       // Get storeId — prefer context (always fresh), fall back to AsyncStorage
-      const rawStoreId = user?.storeId || await AsyncStorage.getItem('auth_store_id');
+      const rawStoreId =
+        user?.storeId || (await AsyncStorage.getItem("auth_store_id"));
       const storeId = rawStoreId ? rawStoreId.toString() : null;
 
       if (!storeId) {
-        modalToast.show({ type: "error", title: "Store Not Found", message: "Could not identify store. Please log out and log back in." });
+        modalToast.show({
+          type: "error",
+          title: "Store Not Found",
+          message: "Could not identify store. Please log out and log back in.",
+        });
         setPinModal(false);
         setAdminPin("");
         setScanned(false);
@@ -605,12 +644,17 @@ export default function ScanScreen() {
       }
 
       // Verify against backend — authoritative source, works even if local cache is stale
-      console.log('🔐 [PIN] Sending verify request — storeId:', storeId, 'pin length:', adminPin.length);
+      console.log(
+        "🔐 [PIN] Sending verify request — storeId:",
+        storeId,
+        "pin length:",
+        adminPin.length,
+      );
       let verified = false;
       try {
         const response = await axios.post(
           `${process.env.EXPO_PUBLIC_API_URL}/auth/verify-admin-security-pin`,
-          { pin: adminPin, storeId }
+          { pin: adminPin, storeId },
         );
         verified = response.data.success;
       } catch (backendError: any) {
@@ -618,9 +662,11 @@ export default function ScanScreen() {
         if (status === 401) {
           // Backend says wrong PIN — also try local cache as fallback
           // (handles case where deployed backend has stale PIN data)
-          const cachedPin = await AsyncStorage.getItem('admin_security_pin');
+          const cachedPin = await AsyncStorage.getItem("admin_security_pin");
           if (cachedPin && adminPin === cachedPin) {
-            console.log('🔐 [PIN] Backend rejected but local cache matches — allowing');
+            console.log(
+              "🔐 [PIN] Backend rejected but local cache matches — allowing",
+            );
             verified = true;
           } else {
             throw backendError; // Re-throw to hit the 401 handler below
@@ -631,36 +677,66 @@ export default function ScanScreen() {
       }
 
       if (verified) {
-        await AsyncStorage.setItem('admin_last_auth', Date.now().toString());
+        await AsyncStorage.setItem("admin_last_auth", Date.now().toString());
         setPinModal(false);
         setAdminPin("");
         setScanned(false);
         setTorch(false);
-        router.push({ pathname: "/add-products", params: { barcode: pendingData.barcode, mode: "registry" } });
+        router.push({
+          pathname: "/add-products",
+          params: { barcode: pendingData.barcode, mode: "registry" },
+        });
       } else {
-        modalToast.show({ type: "error", title: "Access Denied", message: "Incorrect Security PIN" });
+        modalToast.show({
+          type: "error",
+          title: "Access Denied",
+          message: "Incorrect Security PIN",
+        });
         setAdminPin("");
       }
     } catch (error: any) {
       const status = error?.response?.status;
       const serverMsg = error?.response?.data?.error;
-      console.error("PIN verification error — status:", status, "message:", serverMsg, "raw:", error?.message);
+      console.error(
+        "PIN verification error — status:",
+        status,
+        "message:",
+        serverMsg,
+        "raw:",
+        error?.message,
+      );
 
       if (status === 401) {
-        modalToast.show({ type: "error", title: "Access Denied", message: "Incorrect Security PIN" });
+        modalToast.show({
+          type: "error",
+          title: "Access Denied",
+          message: "Incorrect Security PIN",
+        });
         setAdminPin("");
       } else if (status === 404) {
-        modalToast.show({ type: "error", title: "Security PIN Not Set", message: "Please set up admin security PIN in settings first" });
+        modalToast.show({
+          type: "error",
+          title: "Security PIN Not Set",
+          message: "Please set up admin security PIN in settings first",
+        });
         setPinModal(false);
         setAdminPin("");
         setScanned(false);
       } else if (status === 400) {
-        modalToast.show({ type: "error", title: "Invalid Request", message: serverMsg || "Missing PIN or store ID" });
+        modalToast.show({
+          type: "error",
+          title: "Invalid Request",
+          message: serverMsg || "Missing PIN or store ID",
+        });
         setPinModal(false);
         setAdminPin("");
         setScanned(false);
       } else {
-        modalToast.show({ type: "error", title: "Authentication Error", message: serverMsg || "Could not verify PIN. Check your connection." });
+        modalToast.show({
+          type: "error",
+          title: "Authentication Error",
+          message: serverMsg || "Could not verify PIN. Check your connection.",
+        });
         setPinModal(false);
         setAdminPin("");
         setScanned(false);
@@ -687,13 +763,17 @@ export default function ScanScreen() {
           };
         }
         return item;
-      })
+      }),
     );
   };
 
   const removeFromCart = (productId: string) => {
     setCart((prevCart) => prevCart.filter((item) => item._id !== productId));
-    modalToast.show({ type: "info", title: "Item Removed", message: "Product removed from cart" });
+    modalToast.show({
+      type: "info",
+      title: "Item Removed",
+      message: "Product removed from cart",
+    });
   };
 
   const handleProductSelect = (product: any) => {
@@ -708,11 +788,11 @@ export default function ScanScreen() {
       if (currentQty < product.totalQuantity) {
         updatedCart[existingIndex].quantity += 1;
         setCart(updatedCart);
-        
+
         BatchPlayer.play();
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         animateCartIcon();
-        
+
         Toast.show({
           type: "success",
           text1: "Quantity Updated",
@@ -731,18 +811,18 @@ export default function ScanScreen() {
       const newItem: CartItem = {
         _id: product._id,
         name: product.name,
-        barcode: product.barcode || '',
+        barcode: product.barcode || "",
         imageUrl: product.imageUrl,
         totalQuantity: product.totalQuantity,
         quantity: 1,
       };
 
       setCart([...cart, newItem]);
-      
+
       BatchPlayer.play();
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       animateCartIcon();
-      
+
       Toast.show({
         type: "success",
         text1: "Added to Cart",
@@ -751,80 +831,93 @@ export default function ScanScreen() {
     }
   };
 
-  const getTotalItems = () => cart.reduce((sum, item) => sum + item.quantity, 0);
+  const getTotalItems = () =>
+    cart.reduce((sum, item) => sum + item.quantity, 0);
 
   const handleCartDone = async () => {
     if (cart.length === 0) {
-      modalToast.show({ type: "info", title: "Empty Cart", message: "Please scan items to add to cart" });
+      modalToast.show({
+        type: "info",
+        title: "Empty Cart",
+        message: "Please scan items to add to cart",
+      });
       return;
     }
-    
+
     // Process sale directly for staff users
     setShowCartModal(false);
     setLoading(true);
-    
+
     try {
       // Prepare sale data with pricing
       const saleData = cart.map((item) => {
         // Get product details to extract price
-        const product = products.find(p => p._id === item._id);
+        const product = products.find((p) => p._id === item._id);
         let price = 0;
-        
+
         if (product) {
           // Try to get generic price first
           if (product.genericPrice && product.genericPrice > 0) {
             price = product.genericPrice;
           } else if (product.batches && product.batches.length > 0) {
             // Calculate average price from batches
-            const batchesWithPrice = product.batches.filter(b => (b as any).price && (b as any).price > 0);
+            const batchesWithPrice = product.batches.filter(
+              (b) => (b as any).price && (b as any).price > 0,
+            );
             if (batchesWithPrice.length > 0) {
-              price = batchesWithPrice.reduce((sum, b) => sum + ((b as any).price || 0), 0) / batchesWithPrice.length;
+              price =
+                batchesWithPrice.reduce(
+                  (sum, b) => sum + ((b as any).price || 0),
+                  0,
+                ) / batchesWithPrice.length;
             }
           }
         }
-        
-        return { 
-          productId: item._id, 
-          quantity: item.quantity, 
-          price, 
-          paymentMethod: 'cash' 
+
+        return {
+          productId: item._id,
+          quantity: item.quantity,
+          price,
+          paymentMethod: "cash",
         };
       });
-      
+
       // Process the sale
-      await axios.post(`${process.env.EXPO_PUBLIC_API_URL}/products/process-sale`, { items: saleData });
-      
+      await axios.post(
+        `${process.env.EXPO_PUBLIC_API_URL}/products/process-sale`,
+        { items: saleData },
+      );
+
       // Clear cart and show success
       setCart([]);
       BatchPlayer.play();
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      
-      Toast.show({ 
-        type: "success", 
-        text1: "Sale Complete", 
-        text2: "View transaction on dashboard" 
+
+      Toast.show({
+        type: "success",
+        text1: "Sale Complete",
+        text2: "View transaction on dashboard",
       });
-      
+
       // Reset scanner state
       setScanned(false);
       setLoading(false);
-      
+
       // Navigate to dashboard with sales section expanded
       router.push({
-        pathname: '/(tabs)',
-        params: { expandSales: 'true' }
+        pathname: "/(tabs)",
+        params: { expandSales: "true" },
       });
-      
     } catch (err) {
       console.error("Sale Error:", err);
       setLoading(false);
-      
-      Toast.show({ 
-        type: "error", 
-        text1: "Transaction Failed", 
-        text2: "Could not process sale. Please try again." 
+
+      Toast.show({
+        type: "error",
+        text1: "Transaction Failed",
+        text2: "Could not process sale. Please try again.",
       });
-      
+
       // Reopen cart modal so user can retry
       setShowCartModal(true);
     }
@@ -836,12 +929,12 @@ export default function ScanScreen() {
 
   const handleNavigateToSettings = () => {
     setSecurityPINWarningVisible(false);
-    router.push('/settings');
+    router.push("/settings");
   };
 
   // Handle camera permissions
   if (!permission) {
-    console.log('⏳ [SCAN] Permission object is null/undefined - waiting...');
+    console.log("⏳ [SCAN] Permission object is null/undefined - waiting...");
     return (
       <View style={[styles.container, { backgroundColor: theme.background }]}>
         <ThemedText style={[styles.permissionText, { color: theme.text }]}>
@@ -852,7 +945,7 @@ export default function ScanScreen() {
   }
 
   if (!permission.granted) {
-    console.log('🚫 [SCAN] Camera permission not granted');
+    console.log("🚫 [SCAN] Camera permission not granted");
 
     return (
       <View style={[styles.container, { backgroundColor: theme.background }]}>
@@ -861,20 +954,34 @@ export default function ScanScreen() {
           <ThemedText style={[styles.permissionText, { color: theme.text }]}>
             Camera permission required
           </ThemedText>
-          <Pressable 
-            style={[styles.permissionBtn, { backgroundColor: theme.primary }]} 
+          <Pressable
+            style={[styles.permissionBtn, { backgroundColor: theme.primary }]}
             onPress={requestPermission}
           >
-            <ThemedText style={styles.permissionBtnText}>Grant Permission</ThemedText>
+            <ThemedText style={styles.permissionBtnText}>
+              Grant Permission
+            </ThemedText>
           </Pressable>
         </View>
       </View>
     );
   }
 
-  const tabColor = tab === "lookup" ? theme.primary : tab === "sales" ? "#00D1FF" : "#00FF00";
+  const tabColor =
+    tab === "lookup" ? theme.primary
+    : tab === "sales" ? "#00D1FF"
+    : "#00FF00";
 
-  console.log('🎨 [SCAN] Rendering scanner - cameraKey:', cameraKey, 'tab:', tab, 'loading:', loading, 'isMounted:', isMounted);
+  console.log(
+    "🎨 [SCAN] Rendering scanner - cameraKey:",
+    cameraKey,
+    "tab:",
+    tab,
+    "loading:",
+    loading,
+    "isMounted:",
+    isMounted,
+  );
 
   // If scan permission is denied, show restricted access
   if (!scanAccess.isAllowed) {
@@ -884,19 +991,29 @@ export default function ScanScreen() {
           <Pressable onPress={() => router.back()} style={styles.backButton}>
             <Ionicons name="arrow-back" size={24} color={theme.text} />
           </Pressable>
-          <ThemedText style={[styles.headerTitle, { color: theme.text }]}>Scanner</ThemedText>
+          <ThemedText style={[styles.headerTitle, { color: theme.text }]}>
+            Scanner
+          </ThemedText>
           <View style={{ width: 40 }} />
         </View>
-        
+
         <View style={styles.restrictedContainer}>
-          <View style={[styles.restrictedIcon, { backgroundColor: '#FF3B30' + '20' }]}>
+          <View
+            style={[
+              styles.restrictedIcon,
+              { backgroundColor: "#FF3B30" + "20" },
+            ]}
+          >
             <Ionicons name="scan-outline" size={48} color="#FF3B30" />
           </View>
           <ThemedText style={[styles.restrictedTitle, { color: theme.text }]}>
             Scanner Access Restricted
           </ThemedText>
-          <ThemedText style={[styles.restrictedMessage, { color: theme.subtext }]}>
-            {scanAccess.reason || 'You do not have permission to access the scanner'}
+          <ThemedText
+            style={[styles.restrictedMessage, { color: theme.subtext }]}
+          >
+            {scanAccess.reason ||
+              "You do not have permission to access the scanner"}
           </ThemedText>
           <ThemedText style={[styles.restrictedNote, { color: theme.subtext }]}>
             Contact your administrator to enable scanner permissions.
@@ -906,16 +1023,33 @@ export default function ScanScreen() {
     );
   }
 
-
-
   // CRITICAL: Don't render camera until component is fully mounted and permission is granted
   if (!isMounted || !permission?.granted) {
-    console.log('⏸️ [SCAN] Waiting for mount/permission - isMounted:', isMounted, 'granted:', permission?.granted);
+    console.log(
+      "⏸️ [SCAN] Waiting for mount/permission - isMounted:",
+      isMounted,
+      "granted:",
+      permission?.granted,
+    );
     return (
       <ErrorBoundary>
-        <View style={[styles.container, { backgroundColor: theme.background, justifyContent: 'center', alignItems: 'center' }]}>
+        <View
+          style={[
+            styles.container,
+            {
+              backgroundColor: theme.background,
+              justifyContent: "center",
+              alignItems: "center",
+            },
+          ]}
+        >
           <ActivityIndicator size="large" color={theme.primary} />
-          <ThemedText style={[styles.permissionText, { color: theme.text, marginTop: 20 }]}>
+          <ThemedText
+            style={[
+              styles.permissionText,
+              { color: theme.text, marginTop: 20 },
+            ]}
+          >
             Initializing camera...
           </ThemedText>
         </View>
@@ -925,26 +1059,47 @@ export default function ScanScreen() {
 
   // Show error state if camera failed to mount
   if (cameraError) {
-    console.log('💥 [SCAN] Camera error state - showing recovery UI');
+    console.log("💥 [SCAN] Camera error state - showing recovery UI");
     return (
       <ErrorBoundary>
-        <View style={[styles.container, { backgroundColor: theme.background, justifyContent: 'center', alignItems: 'center', padding: 20 }]}>
+        <View
+          style={[
+            styles.container,
+            {
+              backgroundColor: theme.background,
+              justifyContent: "center",
+              alignItems: "center",
+              padding: 20,
+            },
+          ]}
+        >
           <Ionicons name="camera-outline" size={64} color={theme.subtext} />
-          <ThemedText style={[styles.permissionText, { color: theme.text, marginTop: 20, textAlign: 'center' }]}>
+          <ThemedText
+            style={[
+              styles.permissionText,
+              { color: theme.text, marginTop: 20, textAlign: "center" },
+            ]}
+          >
             Camera failed to initialize
           </ThemedText>
           <Pressable
-            style={[styles.permissionBtn, { backgroundColor: theme.primary, marginTop: 20 }]}
+            style={[
+              styles.permissionBtn,
+              { backgroundColor: theme.primary, marginTop: 20 },
+            ]}
             onPress={() => {
-              console.log('🔄 [SCAN] Retrying camera initialization...');
+              console.log("🔄 [SCAN] Retrying camera initialization...");
               setCameraError(false);
-              setCameraKey(prev => prev + 1);
+              setCameraKey((prev) => prev + 1);
             }}
           >
             <ThemedText style={styles.permissionBtnText}>Retry</ThemedText>
           </Pressable>
           <Pressable
-            style={[styles.permissionBtn, { backgroundColor: '#444', marginTop: 10 }]}
+            style={[
+              styles.permissionBtn,
+              { backgroundColor: "#444", marginTop: 10 },
+            ]}
             onPress={() => router.back()}
           >
             <ThemedText style={styles.permissionBtnText}>Go Back</ThemedText>
@@ -960,7 +1115,7 @@ export default function ScanScreen() {
         {/* CAMERA VIEW */}
         <CameraView
           key={cameraKey}
-          style={StyleSheet.absoluteFillObject}
+          style={StyleSheet.absoluteFill}
           facing="back"
           enableTorch={torch}
           onBarcodeScanned={loading ? undefined : handleBarCodeScanned}
@@ -968,12 +1123,12 @@ export default function ScanScreen() {
             barcodeTypes: ["ean13", "upc_a", "code128", "qr"],
           }}
           onMountError={(error) => {
-            console.error('❌ [SCAN] Camera mount error:', error);
+            console.error("❌ [SCAN] Camera mount error:", error);
             setCameraError(true);
             Toast.show({
-              type: 'error',
-              text1: 'Camera Error',
-              text2: 'Failed to initialize camera. Please try again.',
+              type: "error",
+              text1: "Camera Error",
+              text2: "Failed to initialize camera. Please try again.",
               visibilityTime: 5000,
             });
           }}
@@ -999,14 +1154,17 @@ export default function ScanScreen() {
                 ]}
               >
                 <ThemedText
-                  style={[styles.tabText, tab === "lookup" && { color: "#000" }]}
+                  style={[
+                    styles.tabText,
+                    tab === "lookup" && { color: "#000" },
+                  ]}
                 >
                   LOOKUP
                 </ThemedText>
               </Pressable>
-              
+
               {/* Only show sales tab if user has permission */}
-              {(salesAccess.isAllowed || role === 'admin') && (
+              {(salesAccess.isAllowed || role === "admin") && (
                 <Pressable
                   onPress={() => {
                     setTab("sales");
@@ -1027,7 +1185,7 @@ export default function ScanScreen() {
                   </ThemedText>
                 </Pressable>
               )}
-              
+
               <Pressable
                 onPress={() => {
                   setTab("registry");
@@ -1049,7 +1207,7 @@ export default function ScanScreen() {
               </Pressable>
             </View>
 
-            <View style={{ flexDirection: 'row', gap: 8 }}>
+            <View style={{ flexDirection: "row", gap: 8 }}>
               <Pressable
                 onPress={() => setTorch(!torch)}
                 style={[
@@ -1057,445 +1215,577 @@ export default function ScanScreen() {
                   torch && { backgroundColor: "rgba(255,255,255,0.4)" },
                 ]}
               >
-                <Ionicons name={torch ? "flash" : "flash-off"} size={24} color="#FFF" />
+                <Ionicons
+                  name={torch ? "flash" : "flash-off"}
+                  size={24}
+                  color="#FFF"
+                />
               </Pressable>
             </View>
           </View>
 
-        {/* VIEWFINDER */}
-        <View style={styles.viewfinderContainer}>
-          <View style={styles.viewfinder}>
-            <Animated.View
-              style={[
-                styles.scanLine,
-                {
-                  backgroundColor: tabColor,
-                  shadowColor: tabColor,
-                  transform: [
-                    {
-                      translateY: scanAnim.interpolate({
-                        inputRange: [0, 1],
-                        outputRange: [0, 250],
-                      }),
-                    },
-                  ],
-                },
-              ]}
-            />
-            <View style={[styles.corner, styles.topLeft]} />
-            <View style={[styles.corner, styles.topRight]} />
-            <View style={[styles.corner, styles.bottomLeft]} />
-            <View style={[styles.corner, styles.bottomRight]} />
-            {loading && (
-              <View style={styles.loadingOverlay}>
-                <ThemedText style={styles.loadingText}>Processing...</ThemedText>
+          {/* VIEWFINDER */}
+          <View style={styles.viewfinderContainer}>
+            <View style={styles.viewfinder}>
+              <Animated.View
+                style={[
+                  styles.scanLine,
+                  {
+                    backgroundColor: tabColor,
+                    shadowColor: tabColor,
+                    transform: [
+                      {
+                        translateY: scanAnim.interpolate({
+                          inputRange: [0, 1],
+                          outputRange: [0, 250],
+                        }),
+                      },
+                    ],
+                  },
+                ]}
+              />
+              <View style={[styles.corner, styles.topLeft]} />
+              <View style={[styles.corner, styles.topRight]} />
+              <View style={[styles.corner, styles.bottomLeft]} />
+              <View style={[styles.corner, styles.bottomRight]} />
+              {loading && (
+                <View style={styles.loadingOverlay}>
+                  <ThemedText style={styles.loadingText}>
+                    Processing...
+                  </ThemedText>
+                </View>
+              )}
+            </View>
+          </View>
+
+          {/* BOTTOM HINTS AND BUTTONS */}
+          <View style={styles.bottomBar}>
+            {rapidScanEnabled && (
+              <View
+                style={[
+                  styles.rapidScanBadge,
+                  { backgroundColor: "#00FF00" + "20", borderColor: "#00FF00" },
+                ]}
+              >
+                <Ionicons name="flash" size={16} color="#00FF00" />
+                <ThemedText
+                  style={[styles.rapidScanText, { color: "#00FF00" }]}
+                >
+                  RAPID SCAN
+                </ThemedText>
               </View>
             )}
-          </View>
-        </View>
+            <ThemedText style={styles.hintText}>
+              {tab === "lookup" ?
+                "Scan to find a product"
+              : tab === "sales" ?
+                "Scan items to add to cart"
+              : rapidScanEnabled ?
+                "Rapid mode: Instant batch entry"
+              : "Scan to Register or Add Batch"}
+            </ThemedText>
+            <View style={styles.bottomActions}>
+              {tab === "sales" && (
+                <>
+                  <Pressable
+                    style={[
+                      styles.manualSalesBtn,
+                      {
+                        backgroundColor: theme.surface,
+                        borderColor: theme.border,
+                      },
+                    ]}
+                    onPress={() => {
+                      if (products.length > 0) {
+                        setShowProductPicker(true);
+                      } else {
+                        Toast.show({
+                          type: "error",
+                          text1: "No Products",
+                          text2: "Add products to inventory first",
+                        });
+                      }
+                    }}
+                  >
+                    <Ionicons
+                      name="add-circle-outline"
+                      size={20}
+                      color={theme.primary}
+                    />
+                    <ThemedText
+                      style={[
+                        styles.manualSalesBtnText,
+                        { color: theme.primary },
+                      ]}
+                    >
+                      Manual
+                    </ThemedText>
+                  </Pressable>
 
-        {/* BOTTOM HINTS AND BUTTONS */}
-        <View style={styles.bottomBar}>
-          {rapidScanEnabled && (
-            <View style={[styles.rapidScanBadge, { backgroundColor: '#00FF00' + '20', borderColor: '#00FF00' }]}>
-              <Ionicons name="flash" size={16} color="#00FF00" />
-              <ThemedText style={[styles.rapidScanText, { color: '#00FF00' }]}>
-                RAPID SCAN
-              </ThemedText>
-            </View>
-          )}
-          <ThemedText style={styles.hintText}>
-            {tab === "lookup" ?
-              "Scan to find a product"
-            : tab === "sales" ?
-              "Scan items to add to cart"
-            : rapidScanEnabled ? 
-              "Rapid mode: Instant batch entry"
-            : "Scan to Register or Add Batch"}
-          </ThemedText>
-          <View style={styles.bottomActions}>
-            {tab === "sales" && (
-              <>
+                  <Animated.View
+                    style={{
+                      transform: [
+                        { scale: cartBounceAnim },
+                        { translateX: cartShakeAnim },
+                      ],
+                    }}
+                  >
+                    <Pressable
+                      style={[
+                        styles.cartButton,
+                        { backgroundColor: theme.primary },
+                      ]}
+                      onPress={() => setShowCartModal(true)}
+                    >
+                      <Ionicons name="cart" size={24} color="#FFF" />
+                      {cart.length > 0 && (
+                        <View style={styles.cartBadge}>
+                          <ThemedText style={styles.cartBadgeText}>
+                            {getTotalItems()}
+                          </ThemedText>
+                        </View>
+                      )}
+                    </Pressable>
+                  </Animated.View>
+                </>
+              )}
+              {tab === "registry" && (
                 <Pressable
-                  style={[styles.manualSalesBtn, { backgroundColor: theme.surface, borderColor: theme.border }]}
+                  style={styles.manualBtn}
                   onPress={() => {
-                    if (products.length > 0) {
-                      setShowProductPicker(true);
-                    } else {
-                      Toast.show({ 
-                        type: 'error', 
-                        text1: 'No Products', 
-                        text2: 'Add products to inventory first' 
-                      });
-                    }
+                    // Generate unique barcode for manual entry
+                    const timestamp = Date.now();
+                    const random = Math.floor(Math.random() * 10000);
+                    const generatedBarcode = `MAN-${timestamp}-${random}`;
+
+                    // Turn off torch before navigation
+                    setTorch(false);
+
+                    router.push({
+                      pathname: "/add-products",
+                      params: {
+                        barcode: generatedBarcode,
+                        mode: "manual",
+                        hasBarcode: "false",
+                      },
+                    });
                   }}
                 >
-                  <Ionicons name="add-circle-outline" size={20} color={theme.primary} />
-                  <ThemedText style={[styles.manualSalesBtnText, { color: theme.primary }]}>
-                    Manual
+                  <ThemedText style={styles.manualBtnText}>
+                    Manual Entry
                   </ThemedText>
                 </Pressable>
-                
-                <Animated.View
-                  style={{
-                    transform: [
-                      { scale: cartBounceAnim },
-                      { translateX: cartShakeAnim },
-                    ],
-                  }}
-                >
-                  <Pressable
-                    style={[styles.cartButton, { backgroundColor: theme.primary }]}
-                    onPress={() => setShowCartModal(true)}
-                  >
-                    <Ionicons name="cart" size={24} color="#FFF" />
-                    {cart.length > 0 && (
-                      <View style={styles.cartBadge}>
-                        <ThemedText style={styles.cartBadgeText}>{getTotalItems()}</ThemedText>
-                      </View>
-                    )}
-                  </Pressable>
-                </Animated.View>
-              </>
-            )}
-            {tab === "registry" && (
-              <Pressable
-                style={styles.manualBtn}
-                onPress={() => {
-                  // Generate unique barcode for manual entry
-                  const timestamp = Date.now();
-                  const random = Math.floor(Math.random() * 10000);
-                  const generatedBarcode = `MAN-${timestamp}-${random}`;
-                  
-                  // Turn off torch before navigation
-                  setTorch(false);
-                  
-                  router.push({
-                    pathname: "/add-products",
-                    params: {
-                      barcode: generatedBarcode,
-                      mode: "manual",
-                      hasBarcode: "false"
-                    }
-                  });
+              )}
+              <HelpTooltip
+                title="Scanner Modes"
+                content={[
+                  "LOOKUP MODE: Quickly find products already in your inventory. Scan to view product details and stock levels.",
+                  "SALES MODE: Process sales transactions. Scan products to add them to the cart, then complete the sale.",
+                  "REGISTRY MODE: Add new products or restock existing ones. Scan to register new items or add batches to existing products.",
+                ]}
+                icon="help-circle"
+                iconSize={24}
+                iconColor="#FFF"
+              />
+            </View>
+          </View>
+        </View>
+
+        {/* CONFIRMATION MODAL */}
+        <Modal visible={confirmModal} transparent animationType="fade">
+          <View style={styles.modalOverlay}>
+            <View
+              style={[styles.modalContent, { backgroundColor: theme.surface }]}
+            >
+              <Ionicons
+                name={isNewProduct ? "duplicate-outline" : "cube-outline"}
+                size={40}
+                color={theme.primary}
+              />
+              <ThemedText style={[styles.modalTitle, { color: theme.text }]}>
+                {isNewProduct ? "Unknown Product" : "Product Identified"}
+              </ThemedText>
+              <ThemedText
+                style={{
+                  color: theme.subtext,
+                  textAlign: "center",
+                  marginVertical: 15,
                 }}
               >
-                <ThemedText style={styles.manualBtnText}>Manual Entry</ThemedText>
-              </Pressable>
-            )}
-            <HelpTooltip
-              title="Scanner Modes"
-              content={[
-                "LOOKUP MODE: Quickly find products already in your inventory. Scan to view product details and stock levels.",
-                "SALES MODE: Process sales transactions. Scan products to add them to the cart, then complete the sale.",
-                "REGISTRY MODE: Add new products or restock existing ones. Scan to register new items or add batches to existing products."
-              ]}
-              icon="help-circle"
-              iconSize={24}
-              iconColor="#FFF"
-            />
-          </View>
-        </View>
-      </View>
-
-      {/* CONFIRMATION MODAL */}
-      <Modal visible={confirmModal} transparent animationType="fade">
-        <View style={styles.modalOverlay}>
-          <View
-            style={[styles.modalContent, { backgroundColor: theme.surface }]}
-          >
-            <Ionicons
-              name={isNewProduct ? "duplicate-outline" : "cube-outline"}
-              size={40}
-              color={theme.primary}
-            />
-            <ThemedText style={[styles.modalTitle, { color: theme.text }]}>
-              {isNewProduct ? "Unknown Product" : "Product Identified"}
-            </ThemedText>
-            <ThemedText
-              style={{
-                color: theme.subtext,
-                textAlign: "center",
-                marginVertical: 15,
-              }}
-            >
-              {isNewProduct ?
-                "Barcode not in registry. Register it now?"
-              : `Found: ${pendingData?.name}. Add batch?`}
-            </ThemedText>
-            <View style={styles.modalActions}>
-              <Pressable
-                style={[styles.modalBtn, { backgroundColor: "#444" }]}
-                onPress={handleModalCancel}
-              >
-                <ThemedText style={{ color: "#FFF" }}>Cancel</ThemedText>
-              </Pressable>
-              <Pressable
-                style={[styles.modalBtn, { backgroundColor: theme.primary }]}
-                onPress={handleModalProceed}
-              >
-                <ThemedText style={{ color: "#FFF", }}>
-                  Proceed
-                </ThemedText>
-              </Pressable>
+                {isNewProduct ?
+                  "Barcode not in registry. Register it now?"
+                : `Found: ${pendingData?.name}. Add batch?`}
+              </ThemedText>
+              <View style={styles.modalActions}>
+                <Pressable
+                  style={[styles.modalBtn, { backgroundColor: "#444" }]}
+                  onPress={handleModalCancel}
+                >
+                  <ThemedText style={{ color: "#FFF" }}>Cancel</ThemedText>
+                </Pressable>
+                <Pressable
+                  style={[styles.modalBtn, { backgroundColor: theme.primary }]}
+                  onPress={handleModalProceed}
+                >
+                  <ThemedText style={{ color: "#FFF" }}>Proceed</ThemedText>
+                </Pressable>
+              </View>
             </View>
+            <ModalToast toast={modalToast} />
           </View>
-          <ModalToast toast={modalToast} />
-        </View>
-      </Modal>
+        </Modal>
 
-      {/* ADMIN PIN MODAL */}
-      <Modal visible={pinModal} transparent animationType="slide">
-        <View style={styles.modalOverlay}>
-          <View
-            style={[styles.modalContent, { backgroundColor: theme.surface }]}
-          >
-            <Ionicons
-              name="shield-checkmark"
-              size={32}
-              color={theme.primary}
-              style={{ marginBottom: 10 }}
-            />
-            <ThemedText style={[styles.modalTitle, { color: theme.text }]}>
-              Admin Authorization
-            </ThemedText>
-            <ThemedText
-              style={{
-                color: theme.subtext,
-                textAlign: "center",
-                marginBottom: 20,
-              }}
+        {/* ADMIN PIN MODAL */}
+        <Modal visible={pinModal} transparent animationType="slide">
+          <View style={styles.modalOverlay}>
+            <View
+              style={[styles.modalContent, { backgroundColor: theme.surface }]}
             >
-              Enter the admin's <ThemedText style={{ color: theme.primary, fontWeight: "700" }}>Security PIN</ThemedText> to register a new product.{"\n"}
-              <ThemedText style={{ fontSize: 11 }}>This is different from the login PIN.</ThemedText>
-            </ThemedText>
-            <TextInput
+              <Ionicons
+                name="shield-checkmark"
+                size={32}
+                color={theme.primary}
+                style={{ marginBottom: 10 }}
+              />
+              <ThemedText style={[styles.modalTitle, { color: theme.text }]}>
+                Admin Authorization
+              </ThemedText>
+              <ThemedText
+                style={{
+                  color: theme.subtext,
+                  textAlign: "center",
+                  marginBottom: 20,
+                }}
+              >
+                Enter the admin's{" "}
+                <ThemedText style={{ color: theme.primary, fontWeight: "700" }}>
+                  Security PIN
+                </ThemedText>{" "}
+                to register a new product.{"\n"}
+                <ThemedText style={{ fontSize: 11 }}>
+                  This is different from the login PIN.
+                </ThemedText>
+              </ThemedText>
+              <TextInput
+                style={[
+                  styles.pinInput,
+                  {
+                    color: theme.text,
+                    borderColor: theme.border,
+                    backgroundColor: theme.background,
+                  },
+                ]}
+                secureTextEntry
+                keyboardType="numeric"
+                maxLength={4}
+                value={adminPin}
+                onChangeText={setAdminPin}
+                placeholder="Enter PIN"
+                placeholderTextColor={theme.subtext}
+                autoFocus
+              />
+              <View style={styles.modalActions}>
+                <Pressable
+                  style={[styles.modalBtn, { backgroundColor: "#444" }]}
+                  onPress={handlePinCancel}
+                >
+                  <ThemedText style={{ color: "#FFF" }}>Cancel</ThemedText>
+                </Pressable>
+                <Pressable
+                  style={[styles.modalBtn, { backgroundColor: theme.primary }]}
+                  onPress={handlePinSubmit}
+                >
+                  <ThemedText style={{ color: "#FFF" }}>Confirm</ThemedText>
+                </Pressable>
+              </View>
+            </View>
+            <ModalToast toast={modalToast} />
+          </View>
+        </Modal>
+
+        {/* SECURITY PIN WARNING MODAL */}
+        <AdminSecurityPINWarning
+          visible={securityPINWarningVisible}
+          onClose={handleSecurityPINWarningClose}
+          onNavigateToSettings={handleNavigateToSettings}
+        />
+
+        {/* CART MODAL */}
+        <Modal visible={showCartModal} transparent animationType="slide">
+          <View style={styles.cartModalOverlay}>
+            <View
               style={[
-                styles.pinInput,
-                { 
-                  color: theme.text, 
-                  borderColor: theme.border,
-                  backgroundColor: theme.background,
-                },
+                styles.cartModalContent,
+                { backgroundColor: theme.surface },
               ]}
-              secureTextEntry
-              keyboardType="numeric"
-              maxLength={4}
-              value={adminPin}
-              onChangeText={setAdminPin}
-              placeholder="Enter PIN"
-              placeholderTextColor={theme.subtext}
-              autoFocus
-            />
-            <View style={styles.modalActions}>
-              <Pressable
-                style={[styles.modalBtn, { backgroundColor: "#444" }]}
-                onPress={handlePinCancel}
-              >
-                <ThemedText style={{ color: "#FFF" }}>Cancel</ThemedText>
-              </Pressable>
-              <Pressable
-                style={[styles.modalBtn, { backgroundColor: theme.primary }]}
-                onPress={handlePinSubmit}
-              >
-                <ThemedText style={{ color: "#FFF", }}>
-                  Confirm
-                </ThemedText>
-              </Pressable>
-            </View>
-          </View>
-          <ModalToast toast={modalToast} />
-        </View>
-      </Modal>
+            >
+              {/* Handle bar */}
+              <View
+                style={[styles.cartHandle, { backgroundColor: theme.border }]}
+              />
 
-      {/* SECURITY PIN WARNING MODAL */}
-      <AdminSecurityPINWarning
-        visible={securityPINWarningVisible}
-        onClose={handleSecurityPINWarningClose}
-        onNavigateToSettings={handleNavigateToSettings}
-      />
-
-      {/* CART MODAL */}
-      <Modal visible={showCartModal} transparent animationType="slide">
-        <View style={styles.cartModalOverlay}>
-          <View style={[styles.cartModalContent, { backgroundColor: theme.surface }]}>
-
-            {/* Handle bar */}
-            <View style={[styles.cartHandle, { backgroundColor: theme.border }]} />
-
-            {/* Header */}
-            <View style={styles.cartModalHeader}>
-              <View>
-                <ThemedText style={[styles.cartModalTitle, { color: theme.text }]}>
-                  Cart
-                </ThemedText>
-                <ThemedText style={[styles.cartModalSubtitle, { color: theme.subtext }]}>
-                  {cart.length} {cart.length === 1 ? "product" : "products"} · {getTotalItems()} units
-                </ThemedText>
+              {/* Header */}
+              <View style={styles.cartModalHeader}>
+                <View>
+                  <ThemedText
+                    style={[styles.cartModalTitle, { color: theme.text }]}
+                  >
+                    Cart
+                  </ThemedText>
+                  <ThemedText
+                    style={[styles.cartModalSubtitle, { color: theme.subtext }]}
+                  >
+                    {cart.length} {cart.length === 1 ? "product" : "products"} ·{" "}
+                    {getTotalItems()} units
+                  </ThemedText>
+                </View>
+                <Pressable
+                  onPress={() => setShowCartModal(false)}
+                  style={[
+                    styles.cartCloseBtn,
+                    { backgroundColor: theme.background },
+                  ]}
+                >
+                  <Ionicons name="close" size={20} color={theme.text} />
+                </Pressable>
               </View>
-              <Pressable
-                onPress={() => setShowCartModal(false)}
-                style={[styles.cartCloseBtn, { backgroundColor: theme.background }]}
-              >
-                <Ionicons name="close" size={20} color={theme.text} />
-              </Pressable>
-            </View>
 
-            {/* Items */}
-            {cart.length === 0 ? (
-              <View style={styles.emptyCart}>
-                <Ionicons name="cart-outline" size={64} color={theme.subtext + "40"} />
-                <ThemedText style={[styles.emptyCartText, { color: theme.subtext }]}>Cart is empty</ThemedText>
-                <ThemedText style={[styles.emptyCartHint, { color: theme.subtext }]}>Scan products to add them</ThemedText>
-              </View>
-            ) : (
-              <FlatList
-                data={cart}
-                keyExtractor={(item: CartItem) => item._id}
-                style={styles.cartList}
-                contentContainerStyle={styles.cartListContent}
-                showsVerticalScrollIndicator={false}
-                renderItem={({ item }: { item: CartItem }) => (
-                  <View style={[styles.cartItem, { backgroundColor: theme.background, borderColor: theme.border }]}>
-                    {/* Image */}
-                    <View style={[styles.cartItemImage, { backgroundColor: theme.surface }]}>
-                      {item.imageUrl && item.imageUrl !== "cube" ? (
-                        <Image source={{ uri: item.imageUrl }} style={styles.cartProductImage} resizeMode="contain" />
-                      ) : (
-                        <Ionicons name="cube-outline" size={26} color={theme.subtext} />
-                      )}
-                    </View>
+              {/* Items */}
+              {cart.length === 0 ?
+                <View style={styles.emptyCart}>
+                  <Ionicons
+                    name="cart-outline"
+                    size={64}
+                    color={theme.subtext + "40"}
+                  />
+                  <ThemedText
+                    style={[styles.emptyCartText, { color: theme.subtext }]}
+                  >
+                    Cart is empty
+                  </ThemedText>
+                  <ThemedText
+                    style={[styles.emptyCartHint, { color: theme.subtext }]}
+                  >
+                    Scan products to add them
+                  </ThemedText>
+                </View>
+              : <FlatList
+                  data={cart}
+                  keyExtractor={(item: CartItem) => item._id}
+                  style={styles.cartList}
+                  contentContainerStyle={styles.cartListContent}
+                  showsVerticalScrollIndicator={false}
+                  renderItem={({ item }: { item: CartItem }) => (
+                    <View
+                      style={[
+                        styles.cartItem,
+                        {
+                          backgroundColor: theme.background,
+                          borderColor: theme.border,
+                        },
+                      ]}
+                    >
+                      {/* Image */}
+                      <View
+                        style={[
+                          styles.cartItemImage,
+                          { backgroundColor: theme.surface },
+                        ]}
+                      >
+                        {item.imageUrl && item.imageUrl !== "cube" ?
+                          <Image
+                            source={{ uri: item.imageUrl }}
+                            style={styles.cartProductImage}
+                            resizeMode="contain"
+                          />
+                        : <Ionicons
+                            name="cube-outline"
+                            size={26}
+                            color={theme.subtext}
+                          />
+                        }
+                      </View>
 
-                    {/* Name + stock */}
-                    <View style={styles.cartItemInfo}>
-                      <ThemedText style={[styles.cartItemName, { color: theme.text }]} numberOfLines={2}>
-                        {item.name}
-                      </ThemedText>
-                      <ThemedText style={[styles.cartItemMeta, { color: theme.subtext }]}>
-                        {item.totalQuantity} in stock
-                      </ThemedText>
-                    </View>
-
-                    {/* Right side: qty + delete */}
-                    <View style={styles.cartItemRight}>
-                      <View style={[styles.cartQtyControls, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-                        <Pressable
-                          style={styles.cartQtyBtn}
-                          onPress={() => updateCartQuantity(item._id, -1)}
-                          hitSlop={8}
+                      {/* Name + stock */}
+                      <View style={styles.cartItemInfo}>
+                        <ThemedText
+                          style={[styles.cartItemName, { color: theme.text }]}
+                          numberOfLines={2}
                         >
-                          <Ionicons name="remove" size={16} color={theme.text} />
-                        </Pressable>
-                        <ThemedText style={[styles.cartQtyText, { color: theme.text }]}>
-                          {item.quantity}
+                          {item.name}
                         </ThemedText>
+                        <ThemedText
+                          style={[
+                            styles.cartItemMeta,
+                            { color: theme.subtext },
+                          ]}
+                        >
+                          {item.totalQuantity} in stock
+                        </ThemedText>
+                      </View>
+
+                      {/* Right side: qty + delete */}
+                      <View style={styles.cartItemRight}>
+                        <View
+                          style={[
+                            styles.cartQtyControls,
+                            {
+                              backgroundColor: theme.surface,
+                              borderColor: theme.border,
+                            },
+                          ]}
+                        >
+                          <Pressable
+                            style={styles.cartQtyBtn}
+                            onPress={() => updateCartQuantity(item._id, -1)}
+                            hitSlop={8}
+                          >
+                            <Ionicons
+                              name="remove"
+                              size={16}
+                              color={theme.text}
+                            />
+                          </Pressable>
+                          <ThemedText
+                            style={[styles.cartQtyText, { color: theme.text }]}
+                          >
+                            {item.quantity}
+                          </ThemedText>
+                          <Pressable
+                            style={styles.cartQtyBtn}
+                            onPress={() => updateCartQuantity(item._id, 1)}
+                            hitSlop={8}
+                          >
+                            <Ionicons name="add" size={16} color={theme.text} />
+                          </Pressable>
+                        </View>
                         <Pressable
-                          style={styles.cartQtyBtn}
-                          onPress={() => updateCartQuantity(item._id, 1)}
+                          style={styles.cartRemoveBtn}
+                          onPress={() => removeFromCart(item._id)}
                           hitSlop={8}
                         >
-                          <Ionicons name="add" size={16} color={theme.text} />
+                          <Ionicons
+                            name="trash-outline"
+                            size={18}
+                            color="#FF3B30"
+                          />
                         </Pressable>
                       </View>
-                      <Pressable
-                        style={styles.cartRemoveBtn}
-                        onPress={() => removeFromCart(item._id)}
-                        hitSlop={8}
-                      >
-                        <Ionicons name="trash-outline" size={18} color="#FF3B30" />
-                      </Pressable>
                     </View>
-                  </View>
-                )}
-              />
-            )}
+                  )}
+                />
+              }
 
-            {/* Checkout button */}
-            {cart.length > 0 && (
-              <Pressable
-                style={[styles.cartDoneButton, { backgroundColor: theme.primary }]}
-                onPress={handleCartDone}
-                disabled={loading}
-              >
-                {loading ? (
-                  <ActivityIndicator size="small" color="#FFF" />
-                ) : (
-                  <>
-                    <Ionicons name="checkmark-circle" size={22} color="#FFF" />
-                    <ThemedText style={styles.cartDoneButtonText}>
-                      Complete Sale · {getTotalItems()} {getTotalItems() === 1 ? "unit" : "units"}
-                    </ThemedText>
-                  </>
-                )}
-              </Pressable>
-            )}
+              {/* Checkout button */}
+              {cart.length > 0 && (
+                <Pressable
+                  style={[
+                    styles.cartDoneButton,
+                    { backgroundColor: theme.primary },
+                  ]}
+                  onPress={handleCartDone}
+                  disabled={loading}
+                >
+                  {loading ?
+                    <ActivityIndicator size="small" color="#FFF" />
+                  : <>
+                      <Ionicons
+                        name="checkmark-circle"
+                        size={22}
+                        color="#FFF"
+                      />
+                      <ThemedText style={styles.cartDoneButtonText}>
+                        Complete Sale · {getTotalItems()}{" "}
+                        {getTotalItems() === 1 ? "unit" : "units"}
+                      </ThemedText>
+                    </>
+                  }
+                </Pressable>
+              )}
+            </View>
+            <ModalToast toast={modalToast} />
           </View>
-          <ModalToast toast={modalToast} />
-        </View>
-      </Modal>
+        </Modal>
 
-      {/* REGISTER PERMISSION MODAL */}
-      <Modal visible={showRegisterPermissionModal} transparent animationType="fade">
-        <View style={styles.modalOverlay}>
-          <View style={[styles.modalContent, { backgroundColor: theme.surface }]}>
-            <View style={[styles.iconBox, { backgroundColor: '#FF3B30' + '15' }]}>
-              <Ionicons name="lock-closed" size={32} color="#FF3B30" />
-            </View>
-            <ThemedText style={[styles.modalTitle, { color: theme.text }]}>
-              Permission Denied
-            </ThemedText>
-            <ThemedText style={[styles.modalDesc, { color: theme.subtext }]}>
-              You do not have permission to register products. Contact your administrator to enable this permission.
-            </ThemedText>
-            <View style={styles.modalActions}>
-              <Pressable
-                style={[styles.modalBtn, { backgroundColor: theme.primary }]}
-                onPress={() => setShowRegisterPermissionModal(false)}
+        {/* REGISTER PERMISSION MODAL */}
+        <Modal
+          visible={showRegisterPermissionModal}
+          transparent
+          animationType="fade"
+        >
+          <View style={styles.modalOverlay}>
+            <View
+              style={[styles.modalContent, { backgroundColor: theme.surface }]}
+            >
+              <View
+                style={[styles.iconBox, { backgroundColor: "#FF3B30" + "15" }]}
               >
-                <ThemedText style={{ color: '#FFF', }}>OK</ThemedText>
-              </Pressable>
+                <Ionicons name="lock-closed" size={32} color="#FF3B30" />
+              </View>
+              <ThemedText style={[styles.modalTitle, { color: theme.text }]}>
+                Permission Denied
+              </ThemedText>
+              <ThemedText style={[styles.modalDesc, { color: theme.subtext }]}>
+                You do not have permission to register products. Contact your
+                administrator to enable this permission.
+              </ThemedText>
+              <View style={styles.modalActions}>
+                <Pressable
+                  style={[styles.modalBtn, { backgroundColor: theme.primary }]}
+                  onPress={() => setShowRegisterPermissionModal(false)}
+                >
+                  <ThemedText style={{ color: "#FFF" }}>OK</ThemedText>
+                </Pressable>
+              </View>
             </View>
+            <ModalToast toast={modalToast} />
           </View>
-          <ModalToast toast={modalToast} />
-        </View>
-      </Modal>
+        </Modal>
 
-      {/* ADD PERMISSION MODAL */}
-      <Modal visible={showAddPermissionModal} transparent animationType="fade">
-        <View style={styles.modalOverlay}>
-          <View style={[styles.modalContent, { backgroundColor: theme.surface }]}>
-            <View style={[styles.iconBox, { backgroundColor: '#FF3B30' + '15' }]}>
-              <Ionicons name="lock-closed" size={32} color="#FF3B30" />
-            </View>
-            <ThemedText style={[styles.modalTitle, { color: theme.text }]}>
-              Permission Denied
-            </ThemedText>
-            <ThemedText style={[styles.modalDesc, { color: theme.subtext }]}>
-              You do not have permission to add inventory. Contact your administrator to enable this permission.
-            </ThemedText>
-            <View style={styles.modalActions}>
-              <Pressable
-                style={[styles.modalBtn, { backgroundColor: theme.primary }]}
-                onPress={() => setShowAddPermissionModal(false)}
+        {/* ADD PERMISSION MODAL */}
+        <Modal
+          visible={showAddPermissionModal}
+          transparent
+          animationType="fade"
+        >
+          <View style={styles.modalOverlay}>
+            <View
+              style={[styles.modalContent, { backgroundColor: theme.surface }]}
+            >
+              <View
+                style={[styles.iconBox, { backgroundColor: "#FF3B30" + "15" }]}
               >
-                <ThemedText style={{ color: '#FFF', }}>OK</ThemedText>
-              </Pressable>
+                <Ionicons name="lock-closed" size={32} color="#FF3B30" />
+              </View>
+              <ThemedText style={[styles.modalTitle, { color: theme.text }]}>
+                Permission Denied
+              </ThemedText>
+              <ThemedText style={[styles.modalDesc, { color: theme.subtext }]}>
+                You do not have permission to add inventory. Contact your
+                administrator to enable this permission.
+              </ThemedText>
+              <View style={styles.modalActions}>
+                <Pressable
+                  style={[styles.modalBtn, { backgroundColor: theme.primary }]}
+                  onPress={() => setShowAddPermissionModal(false)}
+                >
+                  <ThemedText style={{ color: "#FFF" }}>OK</ThemedText>
+                </Pressable>
+              </View>
             </View>
+            <ModalToast toast={modalToast} />
           </View>
-          <ModalToast toast={modalToast} />
-        </View>
-      </Modal>
+        </Modal>
 
-      {/* PRODUCT PICKER MODAL */}
-      <AddProductModal
-        visible={showProductPicker}
-        products={products}
-        onClose={() => setShowProductPicker(false)}
-        onSelectProduct={handleProductSelect}
-        emptyMessage="No products available in inventory"
-      />
-
-    </View>
+        {/* PRODUCT PICKER MODAL */}
+        <AddProductModal
+          visible={showProductPicker}
+          products={products}
+          onClose={() => setShowProductPicker(false)}
+          onSelectProduct={handleProductSelect}
+          emptyMessage="No products available in inventory"
+        />
+      </View>
     </ErrorBoundary>
   );
 }
@@ -1519,7 +1809,7 @@ const styles = StyleSheet.create({
   headerTitleLarge: {
     fontSize: 25,
     fontWeight: 500,
-    letterSpacing: -1
+    letterSpacing: -1,
   },
   headerIcons: {
     flexDirection: "row",
@@ -1564,7 +1854,7 @@ const styles = StyleSheet.create({
   tabText: {
     color: "rgba(255,255,255,0.5)",
     fontSize: 11,
-    },
+  },
   iconCircle: {
     width: 45,
     height: 45,
@@ -1628,7 +1918,7 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 20,
   },
   loadingOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: "rgba(0,0,0,0.7)",
     justifyContent: "center",
     alignItems: "center",
@@ -1636,7 +1926,7 @@ const styles = StyleSheet.create({
   loadingText: {
     color: "#FFF",
     fontSize: 16,
-    },
+  },
   bottomBar: {
     paddingBottom: 60,
     alignItems: "center",
@@ -1697,11 +1987,11 @@ const styles = StyleSheet.create({
     marginTop: 10,
     width: "100%",
   },
-  modalBtn: { 
-    padding: 16, 
-    borderRadius: 15, 
-    flex: 1, 
-    alignItems: "center" 
+  modalBtn: {
+    padding: 16,
+    borderRadius: 15,
+    flex: 1,
+    alignItems: "center",
   },
   pinInput: {
     width: "100%",
@@ -1732,43 +2022,43 @@ const styles = StyleSheet.create({
   permissionBtnText: {
     color: "#FFF",
     fontSize: 16,
-    },
+  },
   restrictedContainer: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     padding: 40,
   },
   restrictedIcon: {
     width: 100,
     height: 100,
     borderRadius: 50,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     marginBottom: 24,
   },
   restrictedTitle: {
     fontSize: 20,
     marginBottom: 12,
-    textAlign: 'center',
+    textAlign: "center",
   },
   restrictedMessage: {
     fontSize: 15,
-    textAlign: 'center',
+    textAlign: "center",
     lineHeight: 22,
     marginBottom: 16,
   },
   restrictedNote: {
     fontSize: 13,
-    textAlign: 'center',
+    textAlign: "center",
     lineHeight: 18,
   },
   viewOnlyBlock: {
     padding: 40,
     borderRadius: 24,
     borderWidth: 2,
-    alignItems: 'center',
-    width: '90%',
+    alignItems: "center",
+    width: "90%",
   },
   viewOnlyTitle: {
     fontSize: 22,
@@ -1777,22 +2067,22 @@ const styles = StyleSheet.create({
   },
   viewOnlyText: {
     fontSize: 15,
-    textAlign: 'center',
+    textAlign: "center",
     lineHeight: 22,
     marginBottom: 24,
   },
   goBackBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 10,
     paddingVertical: 14,
     paddingHorizontal: 24,
     borderRadius: 16,
   },
   goBackText: {
-    color: '#FFF',
+    color: "#FFF",
     fontSize: 16,
-    },
+  },
 
   // Cart Button Styles
   manualSalesBtn: {
@@ -1844,7 +2134,7 @@ const styles = StyleSheet.create({
   cartBadgeText: {
     color: "#FFF",
     fontSize: 11,
-    },
+  },
 
   // Cart Modal Styles
   cartModalContent: {
@@ -1977,12 +2267,12 @@ const styles = StyleSheet.create({
   cartDoneButtonText: {
     color: "#FFF",
     fontSize: 16,
-    },
+  },
 
   // Missing styles for restricted access and modals
   modalDesc: {
     fontSize: 14,
-    textAlign: 'center',
+    textAlign: "center",
     marginVertical: 15,
     lineHeight: 20,
   },
@@ -1990,14 +2280,14 @@ const styles = StyleSheet.create({
     width: 70,
     height: 70,
     borderRadius: 35,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     marginBottom: 20,
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     paddingHorizontal: 20,
     paddingTop: 60,
     paddingBottom: 20,
@@ -2006,11 +2296,10 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
   headerTitle: {
     fontSize: 20,
-    },
+  },
 });
-

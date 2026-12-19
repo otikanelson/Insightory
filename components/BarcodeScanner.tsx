@@ -1,11 +1,6 @@
 import { CameraView } from "expo-camera";
 import React, { useEffect, useRef } from "react";
-import {
-    ActivityIndicator,
-    Animated,
-    StyleSheet,
-    View
-} from "react-native";
+import { ActivityIndicator, Animated, StyleSheet, View } from "react-native";
 
 interface ScannerProps {
   onScan: (data: any) => void;
@@ -30,11 +25,14 @@ export const BarcodeScanner = ({
   cameraKey = 0,
   onCameraError,
 }: ScannerProps) => {
-  console.log('🎥 [BarcodeScanner] Component rendering with cameraKey:', cameraKey);
+  console.log(
+    "🎥 [BarcodeScanner] Component rendering with cameraKey:",
+    cameraKey,
+  );
   const scanAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    console.log('🎥 [BarcodeScanner] Mounted with cameraKey:', cameraKey);
+    console.log("🎥 [BarcodeScanner] Mounted with cameraKey:", cameraKey);
     try {
       const animation = Animated.loop(
         Animated.sequence([
@@ -51,13 +49,13 @@ export const BarcodeScanner = ({
         ]),
       );
       animation.start();
-      
+
       return () => {
-        console.log('🛑 [BarcodeScanner] Unmounting - stopping animation');
+        console.log("🛑 [BarcodeScanner] Unmounting - stopping animation");
         animation.stop();
       };
     } catch (err) {
-      console.error('❌ [BarcodeScanner] Animation error:', err);
+      console.error("❌ [BarcodeScanner] Animation error:", err);
     }
   }, [cameraKey]);
 
@@ -69,9 +67,11 @@ export const BarcodeScanner = ({
         facing="back"
         enableTorch={torch}
         onBarcodeScanned={loading ? undefined : onScan}
-        barcodeScannerSettings={{ barcodeTypes: ["ean13", "upc_a", "code128", "qr"] }}
+        barcodeScannerSettings={{
+          barcodeTypes: ["ean13", "upc_a", "code128", "qr"],
+        }}
         onMountError={(error) => {
-          console.error('❌ [BarcodeScanner] Camera mount error:', error);
+          console.error("❌ [BarcodeScanner] Camera mount error:", error);
           if (onCameraError) {
             onCameraError();
           }
@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
     elevation: 5,
   },
   loadingInner: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: "rgba(0,0,0,0.7)",
     justifyContent: "center",
     alignItems: "center",

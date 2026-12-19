@@ -1,10 +1,10 @@
-﻿import { ProductCard } from "@/components/ProductCard";
+import { ProductCard } from "@/components/ProductCard";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
 import { useFeatureAccess } from "@/hooks/useFeatureAccess";
 import { Product, useProducts } from "@/hooks/useProducts";
 import { Ionicons } from "@expo/vector-icons";
-import { useFocusEffect } from "@react-navigation/native";
+import { useFocusEffect } from "expo-router";
 import axios from "axios";
 import { Href, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -287,7 +287,7 @@ export default function InventoryScreen() {
               return <ProductCard item={item} prediction={prediction as any} sortField={sortField as any} />;
             }
 
-            // Card mode — horizontal layout
+            // Card mode � horizontal layout
             return (
               <Pressable
                 onPress={() => router.push(`/product/${item._id}` as Href)}

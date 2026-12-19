@@ -1,6 +1,5 @@
-﻿import { Ionicons } from "@expo/vector-icons";
-import { useFocusEffect } from "@react-navigation/native";
-import { useRouter } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
+import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -8,10 +7,10 @@ import {
   Pressable,
   RefreshControl,
   StyleSheet,
-  View
+  View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ThemedText } from '../../components/ThemedText';
+import { ThemedText } from "../../components/ThemedText";
 import { useTheme } from "../../context/ThemeContext";
 import { useAIPredictions } from "../../hooks/useAIPredictions";
 import { useProducts } from "../../hooks/useProducts";
@@ -20,46 +19,51 @@ import { Prediction } from "../../types/ai-predictions";
 export default function FEFOScreen() {
   const { theme } = useTheme();
   const { products, loading, refresh } = useProducts();
-  const { fetchBatchPredictions } = useAIPredictions({ enableWebSocket: false, autoFetch: false });
+  const { fetchBatchPredictions } = useAIPredictions({
+    enableWebSocket: false,
+    autoFetch: false,
+  });
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  
+
   // Note: Staff can always view the FEFO page, but some features may be disabled based on permissions
 
   // State to toggle view mode and sort mode
   const [viewByProduct, setViewByProduct] = useState(false);
   const [sortByAI, setSortByAI] = useState(false);
-  const [predictions, setPredictions] = useState<Record<string, Prediction>>({});
+  const [predictions, setPredictions] = useState<Record<string, Prediction>>(
+    {},
+  );
   const [loadingPredictions, setLoadingPredictions] = useState(false);
 
   // Refresh data when screen comes into focus
   useFocusEffect(
     useCallback(() => {
       refresh();
-    }, [refresh])
+    }, [refresh]),
   );
 
   // Helper function to format time remaining in a readable way
   const formatTimeRemaining = (days: number): string => {
-    if (days < 0) return 'EXPIRED';
-    
+    if (days < 0) return "EXPIRED";
+
     // Less than 14 days: show in days
     if (days < 14) {
       return `${days}d_REMAINING`;
     }
-    
+
     // Less than 60 days: show in weeks
     if (days < 60) {
       const weeks = Math.floor(days / 7);
       return `${weeks}w_REMAINING`;
     }
-    
+
     // Less than 365 days: show in months
     if (days < 365) {
       const months = Math.floor(days / 30);
       return `${months}mo_REMAINING`;
     }
-    
+
     // 365 days or more: show in years
     const years = Math.floor(days / 365);
     const remainingMonths = Math.floor((days % 365) / 30);
@@ -74,9 +78,9 @@ export default function FEFOScreen() {
     const fetchPredictions = async () => {
       if (sortByAI && products.length > 0) {
         setLoadingPredictions(true);
-        const perishableProducts = products.filter(p => p.isPerishable);
-        const productIds = perishableProducts.map(p => p._id);
-        
+        const perishableProducts = products.filter((p) => p.isPerishable);
+        const productIds = perishableProducts.map((p) => p._id);
+
         if (productIds.length > 0) {
           try {
             const batchPredictions = await fetchBatchPredictions(productIds);
@@ -88,7 +92,7 @@ export default function FEFOScreen() {
             });
             setPredictions(predictionsMap);
           } catch (error) {
-            console.error('Error fetching predictions:', error);
+            console.error("Error fetching predictions:", error);
           }
         }
         setLoadingPredictions(false);
@@ -97,7 +101,7 @@ export default function FEFOScreen() {
     fetchPredictions();
   }, [sortByAI, products, fetchBatchPredictions]);
 
-  /** 
+  /**
    * FEFO Technical Logic: Flattening Batches into a Priority Queue
    *
    * EXPIRY mode: pure FEFO — soonest expiry date first.
@@ -130,21 +134,27 @@ export default function FEFOScreen() {
           );
 
           // Days to sell out this batch at current velocity
-          const daysToSellOut = velocity > 0 ? batch.quantity / velocity : Infinity;
+          const daysToSellOut =
+            velocity > 0 ? batch.quantity / velocity : Infinity;
 
           // Sell-through pressure: how far behind velocity is vs expiry
           // Positive = will expire before selling out, negative = fine
           let sellThroughPressure = 0;
           if (daysLeft > 0 && velocity > 0) {
             const gap = daysToSellOut - daysLeft; // positive = problem
-            sellThroughPressure = Math.min(Math.max((gap / Math.max(daysLeft, 1)) * 100, 0), 100);
+            sellThroughPressure = Math.min(
+              Math.max((gap / Math.max(daysLeft, 1)) * 100, 0),
+              100,
+            );
           } else if (daysLeft > 0 && velocity === 0) {
             // No sales at all — maximum pressure if expiring within 30 days
             sellThroughPressure = daysLeft < 30 ? 100 : 60;
           }
 
           // Composite urgency score (0-100)
-          const urgencyScore = Math.round((riskScore * 0.5) + (sellThroughPressure * 0.5));
+          const urgencyScore = Math.round(
+            riskScore * 0.5 + sellThroughPressure * 0.5,
+          );
 
           return {
             ...batch,
@@ -155,7 +165,8 @@ export default function FEFOScreen() {
             totalStock: product.totalQuantity,
             riskScore,
             velocity,
-            daysToSellOut: isFinite(daysToSellOut) ? Math.round(daysToSellOut) : null,
+            daysToSellOut:
+              isFinite(daysToSellOut) ? Math.round(daysToSellOut) : null,
             sellThroughPressure: Math.round(sellThroughPressure),
             urgencyScore,
             prediction,
@@ -165,9 +176,12 @@ export default function FEFOScreen() {
         if (viewByProduct) {
           // Pick the batch with the worst urgency (AI) or earliest expiry (FEFO)
           const worstBatch = productBatches.reduce((prev, curr) =>
-            sortByAI
-              ? curr.urgencyScore > prev.urgencyScore ? curr : prev
-              : curr.daysLeft < prev.daysLeft ? curr : prev
+            sortByAI ?
+              curr.urgencyScore > prev.urgencyScore ?
+                curr
+              : prev
+            : curr.daysLeft < prev.daysLeft ? curr
+            : prev,
           );
           queue.push(worstBatch);
         } else {
@@ -191,19 +205,28 @@ export default function FEFOScreen() {
   };
 
   const getRiskColor = (riskScore: number) => {
-    if (riskScore >= 70) return '#FF3B30'; // Red
-    if (riskScore >= 50) return '#FF9500'; // Orange
-    if (riskScore >= 30) return '#FFCC00'; // Yellow
-    return '#34C759'; // Green
+    if (riskScore >= 70) return "#FF3B30"; // Red
+    if (riskScore >= 50) return "#FF9500"; // Orange
+    if (riskScore >= 30) return "#FFCC00"; // Yellow
+    return "#34C759"; // Green
   };
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.background }}>
       {/* Blue Header */}
-      <View style={[styles.blueHeader, { backgroundColor: theme.primary, paddingTop: insets.top + 16 }]}>
+      <View
+        style={[
+          styles.blueHeader,
+          { backgroundColor: theme.primary, paddingTop: insets.top + 16 },
+        ]}
+      >
         <View style={styles.headerTop}>
           <View>
-            <ThemedText style={[styles.headerDesc, { color: theme.primaryLight }]}>EXPIRY_MANAGEMENT</ThemedText>
+            <ThemedText
+              style={[styles.headerDesc, { color: theme.primaryLight }]}
+            >
+              EXPIRY_MANAGEMENT
+            </ThemedText>
             <ThemedText style={styles.headerTitle}>Priority Queue</ThemedText>
           </View>
           <View style={styles.headerIcons}>
@@ -212,7 +235,7 @@ export default function FEFOScreen() {
               onPress={() => setSortByAI(!sortByAI)}
             >
               <Ionicons
-                name={sortByAI ? 'sparkles' : 'sparkles-outline'}
+                name={sortByAI ? "sparkles" : "sparkles-outline"}
                 size={20}
                 color="#FFF"
               />
@@ -232,30 +255,32 @@ export default function FEFOScreen() {
       </View>
 
       {/* Filter Section */}
-      <View style={[styles.filterSection, { backgroundColor: theme.background }]}>
+      <View
+        style={[styles.filterSection, { backgroundColor: theme.background }]}
+      >
         <View style={styles.controlsRow}>
           <Pressable
             onPress={() => setSortByAI(!sortByAI)}
             style={[
               styles.filterToggle,
               {
-                borderColor: sortByAI ? '#FF9500' : theme.primary,
-                backgroundColor: sortByAI ? '#FF9500' : 'transparent',
+                borderColor: sortByAI ? "#FF9500" : theme.primary,
+                backgroundColor: sortByAI ? "#FF9500" : "transparent",
               },
             ]}
           >
             <Ionicons
-              name={sortByAI ? 'sparkles' : 'sparkles-outline'}
+              name={sortByAI ? "sparkles" : "sparkles-outline"}
               size={10}
-              color={sortByAI ? '#FFF' : theme.primary}
+              color={sortByAI ? "#FFF" : theme.primary}
             />
             <ThemedText
               style={[
                 styles.filterToggleText,
-                { color: sortByAI ? '#FFF' : theme.text },
+                { color: sortByAI ? "#FFF" : theme.text },
               ]}
             >
-              {sortByAI ? 'AI_RISK' : 'EXPIRY'}
+              {sortByAI ? "AI_RISK" : "EXPIRY"}
             </ThemedText>
           </Pressable>
 
@@ -265,8 +290,7 @@ export default function FEFOScreen() {
               styles.filterToggle,
               {
                 borderColor: theme.primary,
-                backgroundColor:
-                  viewByProduct ? theme.primary : "transparent",
+                backgroundColor: viewByProduct ? theme.primary : "transparent",
               },
             ]}
           >
@@ -289,7 +313,7 @@ export default function FEFOScreen() {
         <View style={[styles.statsStrip, { borderColor: theme.border }]}>
           <ThemedText style={[styles.statsText, { color: theme.subtext }]}>
             MONITORING{" "}
-            <ThemedText style={{ color: theme.text, }}>
+            <ThemedText style={{ color: theme.text }}>
               {priorityQueue.length}
             </ThemedText>{" "}
             {viewByProduct ? "UNIQUE_ITEMS" : "ACTIVE_BATCHES"}
@@ -309,15 +333,20 @@ export default function FEFOScreen() {
         }
         contentContainerStyle={styles.list}
         renderItem={({ item, index }) => {
-          const statusColor = sortByAI ? getRiskColor(item.urgencyScore) : getStatusColor(item.daysLeft);
+          const statusColor =
+            sortByAI ?
+              getRiskColor(item.urgencyScore)
+            : getStatusColor(item.daysLeft);
 
           return (
             <Pressable
-              onPress={() => router.push(`/(tabs)/product-stats/${item.parentId}` as any)}
+              onPress={() =>
+                router.push(`/(tabs)/product-stats/${item.parentId}` as any)
+              }
               style={[
                 styles.technicalRow,
-                { 
-                  backgroundColor: theme.surface, 
+                {
+                  backgroundColor: theme.surface,
                   borderColor: theme.border,
                 },
               ]}
@@ -329,7 +358,9 @@ export default function FEFOScreen() {
               <View style={styles.mainInfo}>
                 <View style={styles.topLine}>
                   <View style={styles.batchIdContainer}>
-                    <ThemedText style={[styles.batchId, { color: theme.subtext }]}>
+                    <ThemedText
+                      style={[styles.batchId, { color: theme.subtext }]}
+                    >
                       {viewByProduct ?
                         "SOONEST_EXPIRY"
                       : `BATCH_#${item.batchNumber?.slice(-7).toUpperCase() || "MANUAL"}`
@@ -337,20 +368,28 @@ export default function FEFOScreen() {
                     </ThemedText>
                   </View>
                   <View style={styles.rightInfo}>
-                    {sortByAI && item.urgencyScore > 0 ? (
+                    {sortByAI && item.urgencyScore > 0 ?
                       <>
-                        <ThemedText style={[styles.daysCounter, { color: statusColor }]}>
+                        <ThemedText
+                          style={[styles.daysCounter, { color: statusColor }]}
+                        >
                           URGENCY_{item.urgencyScore}/100
                         </ThemedText>
-                        <ThemedText style={[styles.priorityScore, { color: theme.subtext }]}>
+                        <ThemedText
+                          style={[
+                            styles.priorityScore,
+                            { color: theme.subtext },
+                          ]}
+                        >
                           {formatTimeRemaining(item.daysLeft)}
                         </ThemedText>
                       </>
-                    ) : (
-                      <ThemedText style={[styles.daysCounter, { color: statusColor }]}>
+                    : <ThemedText
+                        style={[styles.daysCounter, { color: statusColor }]}
+                      >
                         {formatTimeRemaining(item.daysLeft)}
                       </ThemedText>
-                    )}
+                    }
                   </View>
                 </View>
 
@@ -363,37 +402,101 @@ export default function FEFOScreen() {
 
                 <View style={styles.bottomLine}>
                   <View style={styles.tag}>
-                    <Ionicons name="cube-outline" size={10} color={theme.primary} />
-                    <ThemedText style={[styles.tagText, { color: theme.subtext }]}>
+                    <Ionicons
+                      name="cube-outline"
+                      size={10}
+                      color={theme.primary}
+                    />
+                    <ThemedText
+                      style={[styles.tagText, { color: theme.subtext }]}
+                    >
                       {viewByProduct ? "Multi-Batch" : `${item.quantity} units`}
                     </ThemedText>
                   </View>
                   <View style={styles.tag}>
-                    <Ionicons name="calendar-outline" size={10} color={theme.primary} />
-                    <ThemedText style={[styles.tagText, { color: theme.subtext }]}>
+                    <Ionicons
+                      name="calendar-outline"
+                      size={10}
+                      color={theme.primary}
+                    />
+                    <ThemedText
+                      style={[styles.tagText, { color: theme.subtext }]}
+                    >
                       {new Date(item.expiryDate).toLocaleDateString()}
                     </ThemedText>
                   </View>
                   {sortByAI && item.velocity > 0 && (
-                    <View style={[styles.tag, { backgroundColor: item.daysToSellOut !== null && item.daysToSellOut > item.daysLeft ? "#FF3B3015" : "#34C75915" }]}>
-                      <Ionicons name="speedometer-outline" size={10} color={item.daysToSellOut !== null && item.daysToSellOut > item.daysLeft ? "#FF3B30" : "#34C759"} />
-                      <ThemedText style={[styles.tagText, { color: item.daysToSellOut !== null && item.daysToSellOut > item.daysLeft ? "#FF3B30" : "#34C759" }]}>
-                        {item.daysToSellOut !== null
-                          ? item.daysToSellOut > item.daysLeft
-                            ? `EXPIRES_FIRST`
-                            : `SELLS_OUT_${item.daysToSellOut}d`
-                          : `${item.velocity.toFixed(1)}/day`}
+                    <View
+                      style={[
+                        styles.tag,
+                        {
+                          backgroundColor:
+                            (
+                              item.daysToSellOut !== null &&
+                              item.daysToSellOut > item.daysLeft
+                            ) ?
+                              "#FF3B3015"
+                            : "#34C75915",
+                        },
+                      ]}
+                    >
+                      <Ionicons
+                        name="speedometer-outline"
+                        size={10}
+                        color={
+                          (
+                            item.daysToSellOut !== null &&
+                            item.daysToSellOut > item.daysLeft
+                          ) ?
+                            "#FF3B30"
+                          : "#34C759"
+                        }
+                      />
+                      <ThemedText
+                        style={[
+                          styles.tagText,
+                          {
+                            color:
+                              (
+                                item.daysToSellOut !== null &&
+                                item.daysToSellOut > item.daysLeft
+                              ) ?
+                                "#FF3B30"
+                              : "#34C759",
+                          },
+                        ]}
+                      >
+                        {item.daysToSellOut !== null ?
+                          item.daysToSellOut > item.daysLeft ?
+                            `EXPIRES_FIRST`
+                          : `SELLS_OUT_${item.daysToSellOut}d`
+                        : `${item.velocity.toFixed(1)}/day`}
                       </ThemedText>
                     </View>
                   )}
                   {sortByAI && item.velocity === 0 && (
-                    <View style={[styles.tag, { backgroundColor: "#FF3B3015" }]}>
-                      <Ionicons name="pause-circle-outline" size={10} color="#FF3B30" />
-                      <ThemedText style={[styles.tagText, { color: "#FF3B30" }]}>NO_SALES</ThemedText>
+                    <View
+                      style={[styles.tag, { backgroundColor: "#FF3B3015" }]}
+                    >
+                      <Ionicons
+                        name="pause-circle-outline"
+                        size={10}
+                        color="#FF3B30"
+                      />
+                      <ThemedText
+                        style={[styles.tagText, { color: "#FF3B30" }]}
+                      >
+                        NO_SALES
+                      </ThemedText>
                     </View>
                   )}
                   {sortByAI && item.prediction?.recommendations?.[0] && (
-                    <View style={[styles.riskBadge, { backgroundColor: statusColor }]}>
+                    <View
+                      style={[
+                        styles.riskBadge,
+                        { backgroundColor: statusColor },
+                      ]}
+                    >
                       <ThemedText style={styles.riskBadgeText}>
                         {item.prediction.recommendations[0].priority.toUpperCase()}
                       </ThemedText>
@@ -407,7 +510,11 @@ export default function FEFOScreen() {
                   {index + 1}
                 </ThemedText>
                 {loadingPredictions && sortByAI && (
-                  <ActivityIndicator size="small" color={theme.primary} style={{ marginTop: 4 }} />
+                  <ActivityIndicator
+                    size="small"
+                    color={theme.primary}
+                    style={{ marginTop: 4 }}
+                  />
                 )}
               </View>
             </Pressable>
@@ -437,9 +544,6 @@ export default function FEFOScreen() {
   );
 }
 
-
-
-
 const styles = StyleSheet.create({
   blueHeader: {
     paddingTop: 55,
@@ -459,7 +563,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 25,
     fontWeight: 500,
-    letterSpacing: -1
+    letterSpacing: -1,
   },
   headerIcons: {
     flexDirection: "row",

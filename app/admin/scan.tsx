@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useFocusEffect } from "@react-navigation/native";
+import { useFocusEffect } from "expo-router";
 import axios from "axios";
 import { useAudioPlayer } from "expo-audio";
 import { useCameraPermissions } from "expo-camera";

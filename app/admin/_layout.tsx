@@ -1,7 +1,7 @@
 import { ModalToast, useModalToast } from "@/components/ModalToast";
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useFocusEffect } from "@react-navigation/native";
+import { useFocusEffect } from "expo-router";
 import { Tabs, useRouter } from "expo-router";
 import React, { useState } from "react";
 import {

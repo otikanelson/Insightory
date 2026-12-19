@@ -34,7 +34,7 @@ export default function Contact() {
           <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
             <Link href="/" className="flex items-center gap-3">
               <NavLogo size={8} />
-              <span className="font-bold text-lg" style={{ color: 'var(--text)' }}>Insight<span className="gradient-text">ory</span></span>
+              <span className="font-bold text-lg" style={{ color: 'var(--text)' }}>Bock<span className="gradient-text">sed</span></span>
             </Link>
             <Link href="/" className="text-sm transition-colors duration-200 flex items-center gap-2" style={{ color: 'var(--subtext)' }}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>

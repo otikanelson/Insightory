@@ -76,7 +76,7 @@ if (process.env.NODE_ENV !== 'production') {
 // Health check route
 app.get('/', (req, res) => {
   res.json({
-    message: 'InventiEase API is running...',
+    message: 'Rotara API is running...',
     status: 'healthy',
     timestamp: new Date().toISOString(),
     environment: process.env.NODE_ENV || 'development',

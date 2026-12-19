@@ -5,8 +5,7 @@ import axios from 'axios';
 axios.defaults.timeout = 15000; // 15 seconds max wait
 axios.defaults.headers.common['Accept'] = 'application/json';
 axios.defaults.headers.common['Content-Type'] = 'application/json';
-axios.defaults.headers.common['User-Agent'] = 'InventiEase-Mobile/1.0';
-
+axios.defaults.headers.common['User-Agent'] = 'Rotara-Mobile/1.0';
 // Add retry configuration for network errors
 axios.defaults.retry = 2;
 axios.defaults.retryDelay = 1000;

@@ -1,6 +1,6 @@
 import { DisabledFeatureOverlay } from "@/components/DisabledFeatureOverlay";
 import { Ionicons } from "@expo/vector-icons";
-import { useFocusEffect } from "@react-navigation/native";
+import { useFocusEffect } from "expo-router";
 import axios from "axios";
 import * as FileSystem from 'expo-file-system/legacy';
 import { useRouter } from "expo-router";

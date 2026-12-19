@@ -21,7 +21,7 @@ export default function Privacy() {
             <Link href="/" className="flex items-center gap-3">
               <NavLogo size={8} />
               <span className="font-bold text-lg" style={{ color: 'var(--text)' }}>
-                Insight<span className="gradient-text">ory</span>
+                Bock<span className="gradient-text">sed</span>
               </span>
             </Link>
             <Link href="/" className="text-sm transition-colors duration-200 flex items-center gap-2"

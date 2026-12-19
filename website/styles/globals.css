@@ -64,7 +64,10 @@
 /* ── Reset ── */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
-html { scroll-behavior: smooth; }
+html { 
+  scroll-behavior: smooth; 
+  font-size: 16px;
+}
 
 body {
   background-color: var(--bg);
@@ -72,13 +75,31 @@ body {
   font-family: 'Qurova', system-ui, sans-serif;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
   transition: background-color 0.3s ease, color 0.3s ease;
+  position: relative;
+}
+
+/* Improved selection colors */
+::selection {
+  background-color: color-mix(in srgb, var(--primary) 30%, transparent);
+  color: var(--text);
 }
 
 /* ── Scrollbar ── */
-::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: var(--bg); }
-::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 3px; }
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { 
+  background: var(--bg); 
+}
+::-webkit-scrollbar-thumb { 
+  background: linear-gradient(180deg, var(--primary), var(--accent2));
+  border-radius: 4px;
+  transition: background 0.3s ease;
+}
+::-webkit-scrollbar-thumb:hover { 
+  background: linear-gradient(180deg, var(--accent2), var(--gradient2));
+}
 
 /* ── God Rays ── */
 .god-rays {
@@ -89,35 +110,69 @@ body {
   z-index: 0;
 }
 
-/* ── Glassmorphism ── */
+/* ── Modern Glassmorphism ── */
 .glass {
-  background: rgba(255, 255, 255, 0.04);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
 }
 
 /* Light mode glass */
 [data-theme="light"] .glass {
-  background: rgba(255, 255, 255, 0.6);
-  border: 1px solid rgba(91, 79, 232, 0.12);
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(91, 79, 232, 0.15);
+  box-shadow: 0 8px 32px rgba(91, 79, 232, 0.08);
 }
 
 .glass-card {
-  background: var(--card);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  transition: background-color 0.3s ease, border-color 0.3s ease;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.05) 0%,
+    rgba(255, 255, 255, 0.02) 100%
+  );
+  backdrop-filter: blur(32px) saturate(180%);
+  -webkit-backdrop-filter: blur(32px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 24px;
+  box-shadow: 
+    0 8px 32px rgba(0, 0, 0, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glass-card:hover {
+  border-color: rgba(255, 255, 255, 0.15);
+  box-shadow: 
+    0 12px 48px rgba(0, 0, 0, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="light"] .glass-card {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(255, 255, 255, 0.7) 100%
+  );
+  box-shadow: 
+    0 8px 32px rgba(91, 79, 232, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
 }
 
 .glass-strong {
-  background: var(--surface);
-  backdrop-filter: blur(32px);
-  -webkit-backdrop-filter: blur(32px);
-  border: 1px solid var(--border);
-  transition: background-color 0.3s ease, border-color 0.3s ease;
+  background: rgba(17, 21, 39, 0.95);
+  backdrop-filter: blur(40px) saturate(180%);
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+[data-theme="light"] .glass-strong {
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(91, 79, 232, 0.15);
+  box-shadow: 0 8px 32px rgba(91, 79, 232, 0.1);
 }
 
 /* ── Gradient text ── */
@@ -135,13 +190,17 @@ body {
   100% { background-position: 200% center; }
 }
 
-/* ── Glow button ── */
+/* ── Modern Glow Button ── */
 .btn-glow {
   position: relative;
   overflow: hidden;
   background: linear-gradient(135deg, var(--gradient1), var(--gradient2));
-  transition: all 0.3s ease;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   color: #fff;
+  font-weight: 600;
+  box-shadow: 
+    0 4px 16px color-mix(in srgb, var(--primary) 30%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
 .btn-glow::before {
@@ -149,17 +208,29 @@ body {
   position: absolute;
   inset: -2px;
   background: linear-gradient(135deg, var(--gradient1), var(--gradient2), var(--gradient1));
+  background-size: 200% 200%;
   border-radius: inherit;
   z-index: -1;
-  filter: blur(12px);
+  filter: blur(20px);
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.4s ease;
+  animation: shimmer 4s linear infinite;
 }
 
-.btn-glow:hover::before { opacity: 0.8; }
 .btn-glow:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 20px 40px color-mix(in srgb, var(--primary) 30%, transparent);
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 
+    0 20px 48px color-mix(in srgb, var(--primary) 40%, transparent),
+    0 8px 16px color-mix(in srgb, var(--accent2) 20%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.btn-glow:hover::before { 
+  opacity: 1; 
+}
+
+.btn-glow:active {
+  transform: translateY(-1px) scale(0.98);
 }
 
 /* ── Orb glow ── */
@@ -172,56 +243,125 @@ body {
 
 /* ── Phone mockup ── */
 .phone-frame {
-  border-radius: 40px;
+  border-radius: 44px;
   border: 1px solid #3a3a3a00;
-  padding: 6px;
+  padding: 8px;
   box-shadow:
-    0 0 0 1px rgba(255,255,255,0.06),
-    inset 0 0 0 1px rgba(255,255,255,0.10),
-    0 40px 80px rgba(0,0,0,0.55),
-    0 8px 24px rgba(0,0,0,0.4);
+    0 0 0 1px rgba(255,255,255,0.08),
+    inset 0 0 0 1px rgba(255,255,255,0.12),
+    0 48px 96px rgba(0,0,0,0.6),
+    0 12px 32px rgba(0,0,0,0.45);
   overflow: hidden;
   z-index: 5;
-  background: #111111;
+  background: linear-gradient(135deg, #1a1a1a, #0f0f0f);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.phone-frame:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,0.12),
+    inset 0 0 0 1px rgba(255,255,255,0.15),
+    0 56px 112px rgba(124, 111, 247, 0.15),
+    0 20px 48px rgba(227, 43, 216, 0.1);
 }
 
 
 /* ── Feature card hover ── */
 .feature-card {
-  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.feature-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(124, 111, 247, 0.08) 0%,
+    rgba(227, 43, 216, 0.06) 50%,
+    rgba(167, 139, 250, 0.08) 100%
+  );
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  border-radius: inherit;
+  pointer-events: none;
 }
 
 .feature-card:hover {
-  transform: translateY(-6px);
-  border-color: color-mix(in srgb, var(--accent2) 50%, transparent);
-  box-shadow: 0 20px 60px color-mix(in srgb, var(--accent2) 12%, transparent);
+  transform: translateY(-8px) scale(1.02);
+  border-color: color-mix(in srgb, var(--accent2) 60%, transparent);
+  box-shadow: 
+    0 24px 64px color-mix(in srgb, var(--accent2) 18%, transparent),
+    0 8px 24px color-mix(in srgb, var(--primary) 12%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.feature-card:hover::after {
+  opacity: 1;
 }
 
 /* ── Nav link underline ── */
-.nav-link { position: relative; }
+.nav-link { 
+  position: relative;
+  padding-bottom: 4px;
+}
+
 .nav-link::after {
   content: '';
   position: absolute;
-  bottom: -2px; left: 0;
-  width: 0; height: 1px;
-  background: linear-gradient(90deg, var(--accent2), var(--gradient2));
-  transition: width 0.3s ease;
+  bottom: 0; 
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0; 
+  height: 2px;
+  background: linear-gradient(90deg, var(--primary), var(--accent2), var(--gradient2));
+  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: 2px;
 }
-.nav-link:hover::after { width: 100%; }
+
+.nav-link:hover::after { 
+  width: 100%; 
+}
 
 /* ── Stat card ── */
 .stat-card {
   background: linear-gradient(135deg,
-    color-mix(in srgb, var(--primary) 6%, transparent),
-    color-mix(in srgb, var(--gradient2) 6%, transparent)
+    color-mix(in srgb, var(--primary) 8%, transparent),
+    color-mix(in srgb, var(--gradient2) 8%, transparent)
   );
-  border: 1px solid color-mix(in srgb, var(--primary) 12%, transparent);
-  border-radius: 16px;
-  transition: border-color 0.3s ease, background 0.3s ease;
+  border: 1px solid color-mix(in srgb, var(--primary) 15%, transparent);
+  border-radius: 20px;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
 }
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(124, 111, 247, 0.1) 0%,
+    rgba(227, 43, 216, 0.08) 100%
+  );
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
 .stat-card:hover {
-  border-color: color-mix(in srgb, var(--accent2) 50%, transparent);
-  box-shadow: 0 8px 32px color-mix(in srgb, var(--accent2) 10%, transparent);
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--accent2) 60%, transparent);
+  box-shadow: 
+    0 12px 40px color-mix(in srgb, var(--accent2) 15%, transparent),
+    0 4px 16px color-mix(in srgb, var(--primary) 10%, transparent);
+}
+
+.stat-card:hover::before {
+  opacity: 1;
 }
 
 /* ── Divider ── */
@@ -237,12 +377,15 @@ body {
 
 /* ── Store badge ── */
 .store-badge {
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
+
 .store-badge:hover {
-  transform: scale(1.05);
-  border-color: color-mix(in srgb, var(--accent2) 50%, transparent) !important;
-  box-shadow: 0 12px 32px color-mix(in srgb, var(--accent2) 20%, transparent);
+  transform: translateY(-4px) scale(1.05);
+  border-color: color-mix(in srgb, var(--accent2) 60%, transparent) !important;
+  box-shadow: 
+    0 16px 40px color-mix(in srgb, var(--accent2) 25%, transparent),
+    0 4px 16px color-mix(in srgb, var(--primary) 15%, transparent);
 }
 
 /* ── Aurora card shimmer (applied to every other glass card) ── */
@@ -329,14 +472,32 @@ body {
 }
 
 [data-theme="light"] .glass-card {
-  box-shadow: 0 2px 16px rgba(91, 79, 232, 0.06);
+  box-shadow: 
+    0 4px 24px rgba(91, 79, 232, 0.08),
+    0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+[data-theme="light"] .glass-card:hover {
+  box-shadow: 
+    0 12px 48px rgba(91, 79, 232, 0.15),
+    0 4px 16px rgba(0, 0, 0, 0.06);
 }
 
 [data-theme="light"] .phone-frame {
   box-shadow:
-    0 0 0 1px rgba(91,79,232,0.1),
-    0 40px 80px rgba(91,79,232,0.12),
-    inset 0 1px 0 rgba(255,255,255,0.8);
+    0 0 0 1px rgba(91,79,232,0.12),
+    0 48px 96px rgba(91,79,232,0.15),
+    0 12px 32px rgba(0, 0, 0, 0.08),
+    inset 0 1px 0 rgba(255,255,255,0.9);
+  background: linear-gradient(135deg, #f8f8f8, #ffffff);
+}
+
+[data-theme="light"] .phone-frame:hover {
+  box-shadow:
+    0 0 0 1px rgba(91,79,232,0.18),
+    0 56px 112px rgba(91,79,232,0.2),
+    0 20px 48px rgba(124, 111, 247, 0.12),
+    inset 0 1px 0 rgba(255,255,255,1);
 }
 
 /* ── Theme toggle button ── */
@@ -370,4 +531,78 @@ input:focus, textarea:focus, select:focus {
   border-color: color-mix(in srgb, var(--primary) 50%, transparent) !important;
   outline: none;
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 12%, transparent);
+}
+
+/* ── Smooth page entrance ── */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+main {
+  animation: fadeInUp 0.6s ease-out;
+}
+
+/* ── Enhanced focus states for accessibility ── */
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ── Smooth hover transitions on interactive elements ── */
+a, button, .nav-link, .store-badge, .feature-card {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ── Performance optimization ── */
+.glass, .glass-card, .glass-strong,
+.btn-glow, .feature-card, .phone-frame {
+  will-change: transform, box-shadow;
+}
+
+/* Remove will-change after transition */
+.glass:not(:hover), .glass-card:not(:hover), 
+.btn-glow:not(:hover), .feature-card:not(:hover), 
+.phone-frame:not(:hover) {
+  will-change: auto;
+}
+
+/* ── Responsive typography improvements ── */
+@media (max-width: 768px) {
+  html {
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 480px) {
+  html {
+    font-size: 14px;
+  }
+}
+
+/* ── Improved reduced motion support ── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  
+  .animate-float,
+  .animate-float-slow,
+  .animate-pulse-slow,
+  .animate-shimmer {
+    animation: none !important;
+  }
 }

@@ -1,24 +1,25 @@
-import { Ionicons } from '@expo/vector-icons';
-import React, { useEffect, useRef } from 'react';
+import { Ionicons } from "@expo/vector-icons";
+import React, { useEffect, useRef } from "react";
 import {
-    Animated,
-    Dimensions,
-    Pressable,
-    StyleSheet,
-    View
-} from 'react-native';
-import { ThemedText } from '../components/ThemedText';
-import { useTheme } from '../context/ThemeContext';
-import { tourSteps, useTour } from '../context/TourContext';
+  Animated,
+  Dimensions,
+  Pressable,
+  StyleSheet,
+  View,
+} from "react-native";
+import { ThemedText } from "../components/ThemedText";
+import { useTheme } from "../context/ThemeContext";
+import { tourSteps, useTour } from "../context/TourContext";
 
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
+const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 const BUBBLE_WIDTH = 250;
 const BUBBLE_PADDING = 16;
 
 export const TourOverlay: React.FC = () => {
   const { theme } = useTheme();
-  const { isTourActive, currentStep, nextStep, previousStep, skipTour } = useTour();
-  
+  const { isTourActive, currentStep, nextStep, previousStep, skipTour } =
+    useTour();
+
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const floatAnim = useRef(new Animated.Value(0)).current;
 
@@ -42,7 +43,7 @@ export const TourOverlay: React.FC = () => {
             duration: 1500,
             useNativeDriver: true,
           }),
-        ])
+        ]),
       ).start();
     }
   }, [isTourActive]);
@@ -53,8 +54,8 @@ export const TourOverlay: React.FC = () => {
   const highlight = step.highlight || { x: 0, y: 0, width: 0, height: 0 };
 
   // Calculate the center point of the highlighted area
-  const targetCenterX = highlight.x + (highlight.width / 2);
-  const targetCenterY = highlight.y + (highlight.height / 2);
+  const targetCenterX = highlight.x + highlight.width / 2;
+  const targetCenterY = highlight.y + highlight.height / 2;
 
   // Bubble dimensions
   const BUBBLE_HEIGHT = 160; // Approximate height
@@ -63,7 +64,7 @@ export const TourOverlay: React.FC = () => {
   // Determine bubble position based on available space
   let bubbleTop = 0;
   let bubbleLeft = 0;
-  let arrowDirection: 'up' | 'down' = 'up';
+  let arrowDirection: "up" | "down" = "up";
   let arrowLeft = 0;
 
   // Always try to position below first, then above if not enough space
@@ -72,33 +73,39 @@ export const TourOverlay: React.FC = () => {
 
   if (spaceBelow >= BUBBLE_HEIGHT + 40) {
     // Position below target - arrow points UP
-    arrowDirection = 'up';
+    arrowDirection = "up";
     bubbleTop = highlight.y + highlight.height + 25;
-    
+
     // Center bubble horizontally on target, but keep it on screen
-    const idealLeft = targetCenterX - (BUBBLE_WIDTH / 2);
-    bubbleLeft = Math.max(BUBBLE_PADDING, Math.min(idealLeft, SCREEN_WIDTH - BUBBLE_WIDTH - BUBBLE_PADDING));
-    
+    const idealLeft = targetCenterX - BUBBLE_WIDTH / 2;
+    bubbleLeft = Math.max(
+      BUBBLE_PADDING,
+      Math.min(idealLeft, SCREEN_WIDTH - BUBBLE_WIDTH - BUBBLE_PADDING),
+    );
+
     // Arrow points to center of target
     arrowLeft = targetCenterX - bubbleLeft - ARROW_SIZE;
-    
+
     // Clamp arrow position to stay within bubble bounds
     arrowLeft = Math.max(20, Math.min(arrowLeft, BUBBLE_WIDTH - 40));
   } else {
     // Position above target - arrow points DOWN
-    arrowDirection = 'down';
+    arrowDirection = "down";
     bubbleTop = highlight.y - BUBBLE_HEIGHT - 25;
-    
+
     // Ensure bubble doesn't go above screen
     bubbleTop = Math.max(80, bubbleTop);
-    
+
     // Center bubble horizontally on target, but keep it on screen
-    const idealLeft = targetCenterX - (BUBBLE_WIDTH / 2);
-    bubbleLeft = Math.max(BUBBLE_PADDING, Math.min(idealLeft, SCREEN_WIDTH - BUBBLE_WIDTH - BUBBLE_PADDING));
-    
+    const idealLeft = targetCenterX - BUBBLE_WIDTH / 2;
+    bubbleLeft = Math.max(
+      BUBBLE_PADDING,
+      Math.min(idealLeft, SCREEN_WIDTH - BUBBLE_WIDTH - BUBBLE_PADDING),
+    );
+
     // Arrow points to center of target
     arrowLeft = targetCenterX - bubbleLeft - ARROW_SIZE;
-    
+
     // Clamp arrow position to stay within bubble bounds
     arrowLeft = Math.max(20, Math.min(arrowLeft, BUBBLE_WIDTH - 40));
   }
@@ -109,7 +116,7 @@ export const TourOverlay: React.FC = () => {
         styles.overlay,
         {
           opacity: fadeAnim,
-          pointerEvents: isTourActive ? 'auto' : 'none',
+          pointerEvents: isTourActive ? "auto" : "none",
         },
       ]}
     >
@@ -122,12 +129,12 @@ export const TourOverlay: React.FC = () => {
             left: bubbleLeft,
             width: BUBBLE_WIDTH,
             backgroundColor: theme.surface,
-            borderColor: '#FFD700',
+            borderColor: "#FFD700",
           },
         ]}
       >
         {/* Arrow pointing to target */}
-        {arrowDirection === 'up' && (
+        {arrowDirection === "up" && (
           <>
             <View
               style={[
@@ -143,13 +150,13 @@ export const TourOverlay: React.FC = () => {
                 styles.arrowUpBorder,
                 {
                   left: arrowLeft,
-                  borderBottomColor: '#FFD700',
+                  borderBottomColor: "#FFD700",
                 },
               ]}
             />
           </>
         )}
-        {arrowDirection === 'down' && (
+        {arrowDirection === "down" && (
           <>
             <View
               style={[
@@ -165,7 +172,7 @@ export const TourOverlay: React.FC = () => {
                 styles.arrowDownBorder,
                 {
                   left: arrowLeft,
-                  borderTopColor: '#FFD700',
+                  borderTopColor: "#FFD700",
                 },
               ]}
             />
@@ -186,21 +193,29 @@ export const TourOverlay: React.FC = () => {
 
         <View style={styles.bubbleContent}>
           <View style={styles.header}>
-            <ThemedText style={[styles.title, { color: theme.text }]} numberOfLines={1}>
+            <ThemedText
+              style={[styles.title, { color: theme.text }]}
+              numberOfLines={1}
+            >
               {step.title}
             </ThemedText>
-            <ThemedText style={[styles.counter, { color: '#FFD700' }]}>
+            <ThemedText style={[styles.counter, { color: "#FFD700" }]}>
               {currentStep + 1}/{tourSteps.length}
             </ThemedText>
           </View>
-          
-          <ThemedText style={[styles.description, { color: theme.subtext }]} numberOfLines={3}>
+
+          <ThemedText
+            style={[styles.description, { color: theme.subtext }]}
+            numberOfLines={3}
+          >
             {step.description}
           </ThemedText>
 
           <View style={styles.controls}>
             <Pressable onPress={skipTour}>
-              <ThemedText style={[styles.skipText, { color: theme.subtext }]}>Skip</ThemedText>
+              <ThemedText style={[styles.skipText, { color: theme.subtext }]}>
+                Skip
+              </ThemedText>
             </Pressable>
 
             <View style={styles.navButtons}>
@@ -215,13 +230,11 @@ export const TourOverlay: React.FC = () => {
 
               <Pressable
                 onPress={nextStep}
-                style={[styles.nextBtn, { backgroundColor: '#FFD700' }]}
+                style={[styles.nextBtn, { backgroundColor: "#FFD700" }]}
               >
-                {currentStep === tourSteps.length - 1 ? (
+                {currentStep === tourSteps.length - 1 ?
                   <ThemedText style={styles.btnText}>Done</ThemedText>
-                ) : (
-                  <Ionicons name="chevron-forward" size={14} color="#000" />
-                )}
+                : <Ionicons name="chevron-forward" size={14} color="#000" />}
               </Pressable>
             </View>
           </View>
@@ -233,14 +246,14 @@ export const TourOverlay: React.FC = () => {
 
 const styles = StyleSheet.create({
   overlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     zIndex: 9999,
   },
   speechBubble: {
-    position: 'absolute',
+    position: "absolute",
     borderRadius: 14,
     borderWidth: 2,
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
@@ -248,67 +261,67 @@ const styles = StyleSheet.create({
   },
   // Arrow pointing up
   arrowUp: {
-    position: 'absolute',
+    position: "absolute",
     top: -16,
     width: 0,
     height: 0,
     borderLeftWidth: 18,
     borderRightWidth: 18,
     borderBottomWidth: 18,
-    borderLeftColor: 'transparent',
-    borderRightColor: 'transparent',
+    borderLeftColor: "transparent",
+    borderRightColor: "transparent",
     zIndex: 1,
   },
   arrowUpBorder: {
-    position: 'absolute',
+    position: "absolute",
     top: -20,
     width: 0,
     height: 0,
     borderLeftWidth: 20,
     borderRightWidth: 20,
     borderBottomWidth: 20,
-    borderLeftColor: 'transparent',
-    borderRightColor: 'transparent',
+    borderLeftColor: "transparent",
+    borderRightColor: "transparent",
     zIndex: 0,
   },
   // Arrow pointing down
   arrowDown: {
-    position: 'absolute',
+    position: "absolute",
     bottom: -16,
     width: 0,
     height: 0,
     borderLeftWidth: 18,
     borderRightWidth: 18,
     borderTopWidth: 18,
-    borderLeftColor: 'transparent',
-    borderRightColor: 'transparent',
+    borderLeftColor: "transparent",
+    borderRightColor: "transparent",
     zIndex: 1,
   },
   arrowDownBorder: {
-    position: 'absolute',
+    position: "absolute",
     bottom: -20,
     width: 0,
     height: 0,
     borderLeftWidth: 20,
     borderRightWidth: 20,
     borderTopWidth: 20,
-    borderLeftColor: 'transparent',
-    borderRightColor: 'transparent',
+    borderLeftColor: "transparent",
+    borderRightColor: "transparent",
     zIndex: 0,
   },
   aiIcon: {
-    position: 'absolute',
+    position: "absolute",
     top: -16,
     left: 10,
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#1a1a1a',
-    justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: "#1a1a1a",
+    justifyContent: "center",
+    alignItems: "center",
     borderWidth: 2,
-    borderColor: '#FFD700',
-    shadowColor: '#FFD700',
+    borderColor: "#FFD700",
+    shadowColor: "#FFD700",
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.6,
     shadowRadius: 6,
@@ -320,9 +333,9 @@ const styles = StyleSheet.create({
     paddingTop: 22,
   },
   header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     marginBottom: 4,
   },
   title: {
@@ -339,35 +352,34 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   controls: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
   },
   skipText: {
     fontSize: 11,
-    },
+  },
   navButtons: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 6,
   },
   navBtn: {
     width: 28,
     height: 28,
     borderRadius: 14,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
   nextBtn: {
     paddingHorizontal: 12,
     height: 28,
     borderRadius: 14,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     minWidth: 28,
   },
   btnText: {
-    color: '#000',
+    color: "#000",
     fontSize: 12,
-    },
+  },
 });
-

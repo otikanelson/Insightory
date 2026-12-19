@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useFocusEffect } from "@react-navigation/native";
+import { useFocusEffect } from "expo-router";
 import axios from 'axios';
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";

@@ -1,24 +1,24 @@
-import { Ionicons } from '@expo/vector-icons';
-import React, { useEffect, useRef, useState } from 'react';
+import { Ionicons } from "@expo/vector-icons";
+import React, { useEffect, useRef, useState } from "react";
 import {
-    Animated,
-    Dimensions,
-    Modal,
-    Pressable,
-    StyleSheet,
-    View
-} from 'react-native';
-import { ThemedText } from '../components/ThemedText';
-import { useTheme } from '../context/ThemeContext';
+  Animated,
+  Dimensions,
+  Modal,
+  Pressable,
+  StyleSheet,
+  View,
+} from "react-native";
+import { ThemedText } from "../components/ThemedText";
+import { useTheme } from "../context/ThemeContext";
 
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
+const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 
 interface TourStep {
   id: string;
   title: string;
   description: string;
   targetPosition: { x: number; y: number; width: number; height: number };
-  tooltipPosition: 'top' | 'bottom' | 'left' | 'right';
+  tooltipPosition: "top" | "bottom" | "left" | "right";
   icon?: keyof typeof Ionicons.glyphMap;
 }
 
@@ -36,7 +36,7 @@ export const OnboardingTour: React.FC<OnboardingTourProps> = ({
   const { theme } = useTheme();
   const [currentStep, setCurrentStep] = useState(0);
   const [isVisible, setIsVisible] = useState(visible);
-  
+
   // Animations
   const pulseAnim = useRef(new Animated.Value(1)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -77,7 +77,7 @@ export const OnboardingTour: React.FC<OnboardingTourProps> = ({
           duration: 800,
           useNativeDriver: true,
         }),
-      ])
+      ]),
     ).start();
   };
 
@@ -90,7 +90,7 @@ export const OnboardingTour: React.FC<OnboardingTourProps> = ({
         duration: 400,
         useNativeDriver: true,
       }).start();
-      
+
       setCurrentStep(currentStep + 1);
     } else {
       handleComplete();
@@ -105,7 +105,7 @@ export const OnboardingTour: React.FC<OnboardingTourProps> = ({
         duration: 400,
         useNativeDriver: true,
       }).start();
-      
+
       setCurrentStep(currentStep - 1);
     }
   };
@@ -131,37 +131,40 @@ export const OnboardingTour: React.FC<OnboardingTourProps> = ({
   const { targetPosition, tooltipPosition } = step;
 
   // Calculate spotlight position
-  const spotlightSize = Math.max(targetPosition.width, targetPosition.height) + 40;
-  const spotlightX = targetPosition.x + targetPosition.width / 2 - spotlightSize / 2;
-  const spotlightY = targetPosition.y + targetPosition.height / 2 - spotlightSize / 2;
+  const spotlightSize =
+    Math.max(targetPosition.width, targetPosition.height) + 40;
+  const spotlightX =
+    targetPosition.x + targetPosition.width / 2 - spotlightSize / 2;
+  const spotlightY =
+    targetPosition.y + targetPosition.height / 2 - spotlightSize / 2;
 
   // Calculate tooltip position
   let tooltipStyle: any = {};
   const tooltipMargin = 20;
 
   switch (tooltipPosition) {
-    case 'top':
+    case "top":
       tooltipStyle = {
         bottom: SCREEN_HEIGHT - targetPosition.y + tooltipMargin,
         left: 20,
         right: 20,
       };
       break;
-    case 'bottom':
+    case "bottom":
       tooltipStyle = {
         top: targetPosition.y + targetPosition.height + tooltipMargin,
         left: 20,
         right: 20,
       };
       break;
-    case 'left':
+    case "left":
       tooltipStyle = {
         right: SCREEN_WIDTH - targetPosition.x + tooltipMargin,
         top: targetPosition.y,
         maxWidth: SCREEN_WIDTH * 0.6,
       };
       break;
-    case 'right':
+    case "right":
       tooltipStyle = {
         left: targetPosition.x + targetPosition.width + tooltipMargin,
         top: targetPosition.y,
@@ -198,9 +201,7 @@ export const OnboardingTour: React.FC<OnboardingTourProps> = ({
               width: spotlightSize,
               height: spotlightSize,
               borderRadius: spotlightSize / 2,
-              transform: [
-                { scale: spotlightAnim },
-              ],
+              transform: [{ scale: spotlightAnim }],
             },
           ]}
         />
@@ -233,7 +234,12 @@ export const OnboardingTour: React.FC<OnboardingTourProps> = ({
         >
           {/* Icon */}
           {step.icon && (
-            <View style={[styles.iconContainer, { backgroundColor: theme.primary + '20' }]}>
+            <View
+              style={[
+                styles.iconContainer,
+                { backgroundColor: theme.primary + "20" },
+              ]}
+            >
               <Ionicons name={step.icon} size={24} color={theme.primary} />
             </View>
           )}
@@ -242,7 +248,9 @@ export const OnboardingTour: React.FC<OnboardingTourProps> = ({
           <ThemedText style={[styles.tooltipTitle, { color: theme.text }]}>
             {step.title}
           </ThemedText>
-          <ThemedText style={[styles.tooltipDescription, { color: theme.subtext }]}>
+          <ThemedText
+            style={[styles.tooltipDescription, { color: theme.subtext }]}
+          >
             {step.description}
           </ThemedText>
 
@@ -274,10 +282,7 @@ export const OnboardingTour: React.FC<OnboardingTourProps> = ({
               {currentStep > 0 && (
                 <Pressable
                   onPress={handlePrevious}
-                  style={[
-                    styles.navButton,
-                    { backgroundColor: theme.border },
-                  ]}
+                  style={[styles.navButton, { backgroundColor: theme.border }]}
                 >
                   <Ionicons name="chevron-back" size={20} color={theme.text} />
                 </Pressable>
@@ -291,11 +296,9 @@ export const OnboardingTour: React.FC<OnboardingTourProps> = ({
                   { backgroundColor: theme.primary },
                 ]}
               >
-                {currentStep === steps.length - 1 ? (
+                {currentStep === steps.length - 1 ?
                   <ThemedText style={styles.doneText}>Done</ThemedText>
-                ) : (
-                  <Ionicons name="chevron-forward" size={20} color="#FFF" />
-                )}
+                : <Ionicons name="chevron-forward" size={20} color="#FFF" />}
               </Pressable>
             </View>
           </View>
@@ -313,32 +316,32 @@ export const OnboardingTour: React.FC<OnboardingTourProps> = ({
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    position: 'relative',
+    position: "relative",
   },
   darkOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0, 0, 0, 0.85)',
+    ...StyleSheet.absoluteFill,
+    backgroundColor: "rgba(0, 0, 0, 0.85)",
   },
   spotlight: {
-    position: 'absolute',
-    backgroundColor: 'transparent',
+    position: "absolute",
+    backgroundColor: "transparent",
     borderWidth: 3,
-    borderColor: '#FFD700',
-    shadowColor: '#FFD700',
+    borderColor: "#FFD700",
+    shadowColor: "#FFD700",
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.8,
     shadowRadius: 20,
     elevation: 10,
   },
   pulsingDot: {
-    position: 'absolute',
+    position: "absolute",
     width: 16,
     height: 16,
     borderRadius: 8,
-    backgroundColor: '#FFD700',
-    justifyContent: 'center',
-    alignItems: 'center',
-    shadowColor: '#FFD700',
+    backgroundColor: "#FFD700",
+    justifyContent: "center",
+    alignItems: "center",
+    shadowColor: "#FFD700",
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 1,
     shadowRadius: 10,
@@ -348,14 +351,14 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#FFF',
+    backgroundColor: "#FFF",
   },
   tooltip: {
-    position: 'absolute',
+    position: "absolute",
     padding: 20,
     borderRadius: 20,
     borderWidth: 1,
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
@@ -365,8 +368,8 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     marginBottom: 12,
   },
   tooltipTitle: {
@@ -379,7 +382,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   progressContainer: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 6,
     marginBottom: 16,
   },
@@ -389,9 +392,9 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   buttonContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     marginBottom: 8,
   },
   skipButton: {
@@ -399,30 +402,29 @@ const styles = StyleSheet.create({
   },
   skipText: {
     fontSize: 14,
-    },
+  },
   navButtons: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 10,
   },
   navButton: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
   nextButton: {
     paddingHorizontal: 20,
-    width: 'auto',
+    width: "auto",
     minWidth: 44,
   },
   doneText: {
-    color: '#FFF',
+    color: "#FFF",
     fontSize: 14,
-    },
+  },
   stepCounter: {
     fontSize: 12,
-    textAlign: 'center',
-    },
+    textAlign: "center",
+  },
 });
-
