@@ -1,3 +1,4 @@
+import { API_URL } from '@/config/api';
 import { DisabledFeatureOverlay } from "@/components/DisabledFeatureOverlay";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "expo-router";
@@ -23,7 +24,7 @@ import { useAIPredictions } from "../../hooks/useAIPredictions";
 import { useAnalytics } from "../../hooks/useAnalytics";
 import { useFeatureAccess } from "../../hooks/useFeatureAccess";
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:8000/api';
+
 
 export default function AdminStats() {
   const { theme } = useTheme();

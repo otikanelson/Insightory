@@ -1,3 +1,4 @@
+import { API_URL } from '@/config/api';
 import { ProductCard } from "@/components/ProductCard";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "expo-router";

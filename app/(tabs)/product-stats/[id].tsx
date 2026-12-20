@@ -1,7 +1,7 @@
+import { API_URL } from '@/config/api';
 import { Ionicons } from "@expo/vector-icons";
-import { useFocusEffect } from "expo-router";
 import axios from "axios";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
     ActivityIndicator,
@@ -16,8 +16,6 @@ import { ThemedText } from "../../../components/ThemedText";
 import { useTheme } from "../../../context/ThemeContext";
 import { useAIPredictions } from "../../../hooks/useAIPredictions";
 import { useProducts } from "../../../hooks/useProducts";
-
-const API_URL = process.env.EXPO_PUBLIC_API_URL || "http://localhost:8000/api";
 
 interface SaleRecord {
   _id: string;
@@ -126,6 +124,30 @@ export default function ProductStatsScreen() {
   const riskScore = prediction?.metrics?.riskScore ?? 0;
   const velocity = prediction?.metrics?.velocity ?? 0;
 
+  // Calculate days left from soonest batch with quantity > 0
+  const daysLeftUntilExpiry = useMemo(() => {
+    if (!product?.batches || !Array.isArray(product.batches) || product.batches.length === 0) {
+      return null;
+    }
+    
+    const now = new Date();
+    let minExpiryTime: number | null = null;
+    
+    for (const batch of product.batches) {
+      if (typeof batch === 'object' && batch !== null && batch.quantity > 0) {
+        const expiryTime = new Date(batch.expiryDate).getTime();
+        if (minExpiryTime === null || expiryTime < minExpiryTime) {
+          minExpiryTime = expiryTime;
+        }
+      }
+    }
+    
+    if (minExpiryTime === null) return null;
+    
+    const daysLeft = Math.ceil((minExpiryTime - now.getTime()) / 86400000);
+    return daysLeft;
+  }, [product?.batches]);
+
   const getRiskColor = (score: number) => {
     if (score >= 70) return "#FF3B30";
     if (score >= 50) return "#FF9500";
@@ -207,7 +229,7 @@ export default function ProductStatsScreen() {
           {[
             { label: "Risk Score", value: `${riskScore}`, unit: "/100", color: riskColor, icon: "alert-circle" as const },
             { label: "Velocity", value: velocity.toFixed(1), unit: "/day", color: theme.primary, icon: "speedometer" as const },
-            { label: "Days Left", value: prediction?.metrics?.daysUntilExpiry != null ? `${prediction.metrics.daysUntilExpiry}` : "—", unit: "days", color: "#F59E0B", icon: "time" as const },
+            { label: "Days Left", value: daysLeftUntilExpiry != null ? `${daysLeftUntilExpiry}` : "—", unit: "days", color: "#F59E0B", icon: "time" as const },
           ].map((m, i) => (
             <View key={i} style={[styles.metricCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
               <View style={[styles.metricIcon, { backgroundColor: m.color + "18" }]}>

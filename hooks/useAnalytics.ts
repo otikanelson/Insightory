@@ -1,3 +1,4 @@
+import { API_URL } from '@/config/api';
 import axios from 'axios';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -38,13 +39,11 @@ export const useAnalytics = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const API_URL = `${process.env.EXPO_PUBLIC_API_URL}/analytics`;
-
   /** Fetch Dashboard Analytics */
   const fetchDashboard = useCallback(async () => {
     try {
       setLoading(true);
-      const response = await axios.get(`${API_URL}/dashboard`);
+      const response = await axios.get(`${API_URL}/analytics/dashboard`);
       setDashboardData(response.data.data);
       setError(null);
     } catch (err: any) {
@@ -55,7 +54,7 @@ export const useAnalytics = () => {
     } finally {
       setLoading(false);
     }
-  }, [API_URL]);
+  }, []);
 
   /** Fetch Sales Trends */
   const fetchSalesTrends = useCallback(async (days: number = 30) => {
@@ -67,7 +66,7 @@ export const useAnalytics = () => {
       // Set empty data instead of crashing
       setSalesTrends(null);
     }
-  }, [API_URL]);
+  }, []);
 
   /** Fetch Velocity-based Predictions */
   const fetchVelocityPredictions = useCallback(async () => {
@@ -80,7 +79,7 @@ export const useAnalytics = () => {
       console.error("Velocity Predictions Error:", err);
       setVelocityPredictions(null);
     }
-  }, [API_URL]);
+  }, []);
 
   /** Get Product-Specific Analytics */
   const getProductAnalytics = async (productId: string) => {

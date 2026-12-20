@@ -3,6 +3,7 @@
  * Handles fetching predictions, quick insights, and real-time WebSocket updates
  */
 
+import { API_URL, WEBSOCKET_AVAILABLE, WS_URL } from '@/config/api';
 import axios from 'axios';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { io, Socket } from 'socket.io-client';
@@ -13,9 +14,6 @@ import {
     PredictionUpdatePayload,
     QuickInsights
 } from '../types/ai-predictions';
-
-const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:8000/api';
-const WS_URL = API_URL.replace('/api', '').replace('http', 'ws');
 
 interface UseAIPredictionsOptions {
   productId?: string;
@@ -152,14 +150,7 @@ export const useAIPredictions = (options: UseAIPredictionsOptions = {}) => {
    * Initialize WebSocket connection
    */
   useEffect(() => {
-    if (!enableWebSocket) return;
-
-    // Skip WebSocket in production if backend doesn't support it
-    const isProduction = process.env.NODE_ENV === 'production';
-    if (isProduction && !WS_URL.includes('wss://')) {
-      console.log('WebSocket disabled in production (no secure connection available)');
-      return;
-    }
+    if (!enableWebSocket || !WEBSOCKET_AVAILABLE) return;
 
     let socket: Socket | null = null;
 

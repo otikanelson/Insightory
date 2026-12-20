@@ -1,3 +1,4 @@
+import { API_URL } from '@/config/api';
 import { ProductCard } from "@/components/ProductCard";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";

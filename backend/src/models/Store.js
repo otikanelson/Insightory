@@ -18,6 +18,14 @@ const storeSchema = new mongoose.Schema(
     isActive: {
       type: Boolean,
       default: true
+    },
+    // Short code people scan or type to find this shop (see services/shopCode.js)
+    joinCode: {
+      type: String,
+      unique: true,
+      sparse: true,
+      uppercase: true,
+      trim: true
     }
   },
   {

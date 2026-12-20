@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
+import { API_URL } from '@/config/api';
 
 /**
  * Checks if the Admin Security PIN is set

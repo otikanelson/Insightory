@@ -1,5 +1,6 @@
 import axios from "axios";
 import { useCallback, useEffect, useState } from "react";
+import { API_URL } from '@/config/api';
 
 export interface AlertAction {
   type: string;

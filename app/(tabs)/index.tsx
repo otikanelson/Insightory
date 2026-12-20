@@ -1,3 +1,4 @@
+import { API_URL } from '@/config/api';
 import { useFeatureAccess } from "@/hooks/useFeatureAccess";
 import { Ionicons } from "@expo/vector-icons";
 import axios from "axios";

@@ -1,3 +1,4 @@
+import { API_URL } from '@/config/api';
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
@@ -21,7 +22,7 @@ import { ThemedText } from '../../../components/ThemedText';
 import { useTheme } from "../../../context/ThemeContext";
 import { useFeatureAccess } from "../../../hooks/useFeatureAccess";
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:8000/api';
+
 
 export default function DataSettingsScreen() {
   const { theme, isDark } = useTheme();

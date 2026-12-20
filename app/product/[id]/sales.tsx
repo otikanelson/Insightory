@@ -1,3 +1,4 @@
+import { API_URL } from '@/config/api';
 import { Ionicons } from "@expo/vector-icons";
 import axios from "axios";
 import { useLocalSearchParams, useRouter } from "expo-router";

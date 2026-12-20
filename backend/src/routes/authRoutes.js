@@ -71,4 +71,16 @@ router.post('/admin/reset-security-pin', authenticate, authController.resetSecur
 router.delete('/admin/account', authenticate, authController.deleteAdminAccount);
 router.delete('/staff/account', authenticate, authController.deleteStaffAccount);
 
+// Shop codes: find a shop, pick yourself, ask to join (public)
+const shopAccess = require('../controllers/shopAccessController');
+router.get('/shops/:code', shopAccess.getShopByCode);
+router.post('/shops/:code/join', shopAccess.requestToJoin);
+
+// Shop codes: owner only
+router.get('/shop/code', authenticate, tenantFilter, shopAccess.getMyShopCode);
+router.post('/shop/code/reset', authenticate, tenantFilter, shopAccess.resetMyShopCode);
+router.get('/shop/pending', authenticate, tenantFilter, shopAccess.getPending);
+router.post('/shop/pending/:id/approve', authenticate, tenantFilter, shopAccess.approve);
+router.delete('/shop/pending/:id', authenticate, tenantFilter, shopAccess.decline);
+
 module.exports = router;

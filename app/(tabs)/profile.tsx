@@ -1,17 +1,18 @@
 import { ConfirmationModal } from '@/components/ConfirmationModal';
 import { ModalToast, useModalToast } from '@/components/ModalToast';
+import { API_URL } from '@/config/api';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
-  Modal,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  TextInput,
-  View
+    Modal,
+    Pressable,
+    ScrollView,
+    StyleSheet,
+    TextInput,
+    View
 } from "react-native";
 import { ThemedText } from '../../components/ThemedText';
 import { useAuth } from '../../context/AuthContext';
@@ -54,7 +55,6 @@ export default function ProfileScreen() {
         return;
       }
 
-      const API_URL = process.env.EXPO_PUBLIC_API_URL;
       const token = await AsyncStorage.getItem('auth_session_token');
       
       const response = await fetch(`${API_URL}/auth/staff/account`, {
@@ -105,7 +105,6 @@ export default function ProfileScreen() {
       }
 
       const token = await AsyncStorage.getItem('auth_session_token');
-      const API_URL = process.env.EXPO_PUBLIC_API_URL;
 
       if (role === 'admin') {
         // Admin: use dedicated PIN update endpoint

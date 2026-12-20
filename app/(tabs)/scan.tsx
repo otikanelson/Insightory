@@ -1,3 +1,4 @@
+import { API_URL } from '@/config/api';
 import { AddProductModal } from "@/components/AddProductModal";
 import AdminSecurityPINWarning from "@/components/AdminSecurityPINWarning";
 import { ErrorBoundary } from "@/components/ErrorBoundary";

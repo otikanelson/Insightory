@@ -1,30 +1,31 @@
-﻿import { useAuth } from "@/context/AuthContext";
+import { API_URL } from '@/config/api';
+import { useAuth } from "@/context/AuthContext";
 import { useFeatureAccess } from "@/hooks/useFeatureAccess";
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
 import * as ImagePicker from "expo-image-picker";
 import {
-  useFocusEffect,
-  useLocalSearchParams,
-  useNavigation,
-  useRouter,
+    useFocusEffect,
+    useLocalSearchParams,
+    useNavigation,
+    useRouter,
 } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  ActivityIndicator,
-  BackHandler,
-  FlatList,
-  Image,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Switch,
-  TextInput,
-  View,
+    ActivityIndicator,
+    BackHandler,
+    FlatList,
+    Image,
+    KeyboardAvoidingView,
+    Modal,
+    Platform,
+    Pressable,
+    ScrollView,
+    StyleSheet,
+    Switch,
+    TextInput,
+    View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Toast from "react-native-toast-message";
@@ -32,10 +33,10 @@ import AdminSecurityPINWarning from "../../components/AdminSecurityPINWarning";
 import { HelpTooltip } from "../../components/HelpTooltip";
 import { ThemedText } from "../../components/ThemedText";
 import {
-  lineHeight,
-  margin,
-  padding,
-  touchTarget,
+    lineHeight,
+    margin,
+    padding,
+    touchTarget,
 } from "../../constants/spacing";
 import { useTheme } from "../../context/ThemeContext";
 import { useProducts } from "../../hooks/useProducts";
@@ -48,8 +49,6 @@ export default function AddProducts() {
   const params = useLocalSearchParams();
   const { products } = useProducts();
   const insets = useSafeAreaInsets();
-
-  const API_URL = `${process.env.EXPO_PUBLIC_API_URL}/products`;
 
   // Check feature access
   const featureAccess = useFeatureAccess("addProducts");
@@ -137,7 +136,7 @@ export default function AddProducts() {
         try {
           const token = await AsyncStorage.getItem("auth_session_token");
           const response = await fetch(
-            `${process.env.EXPO_PUBLIC_API_URL}/categories`,
+            `${API_URL}/categories`,
             {
               headers: {
                 Authorization: `Bearer ${token}`,
@@ -972,11 +971,11 @@ export default function AddProducts() {
           // Upload to backend using the correct endpoint
           console.log(
             "Sending upload request to:",
-            `${process.env.EXPO_PUBLIC_API_URL}/upload/image`,
+            `${API_URL}/upload/image`,
           );
 
           const uploadResponse = await axios.post(
-            `${process.env.EXPO_PUBLIC_API_URL}/upload/image`,
+            `${API_URL}/upload/image`,
             {
               image: base64Data,
               folder: "inventiease",

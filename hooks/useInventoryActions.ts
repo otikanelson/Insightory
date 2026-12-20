@@ -9,6 +9,7 @@
 import axios from 'axios';
 import { useState } from 'react';
 import { Batch, Product } from './useProducts';
+import { API_URL } from '@/config/api';
 
 // Properly typed product data for creation
 interface ProductCreateData {

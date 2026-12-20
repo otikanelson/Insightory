@@ -44,7 +44,7 @@ export default function Layout({ title, description = SITE.description, dark = f
       <footer className="site-footer">
         <div className="wrap">
           <p>
-            Designed and built by <a href={SITE.authorUrl}>{SITE.author}</a>, {SITE.authorRole.toLowerCase()}.
+            Designed and built by <a href={'https://nelsonotika.vercel.app/'}>{SITE.author}</a>, {SITE.authorRole.toLowerCase()}.
           </p>
           <nav aria-label="Footer">
             <a href={SITE.githubUrl}>GitHub</a>

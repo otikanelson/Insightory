@@ -1,3 +1,4 @@
+import { API_URL } from '@/config/api';
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "expo-router";
 import axios from 'axios';
@@ -22,7 +23,7 @@ import { useTheme } from "../../../context/ThemeContext";
 import { useAlerts } from "../../../hooks/useAlerts";
 import { useFeatureAccess } from "../../../hooks/useFeatureAccess";
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:8000/api';
+
 
 export default function AlertSettingsScreen() {
   const { theme, isDark } = useTheme();

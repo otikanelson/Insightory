@@ -1,263 +1,202 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AuthorLogin } from '@/components/AuthorLogin';
-import { Ionicons } from '@expo/vector-icons';
+import { DevResetButton } from '@/components/DevResetButton';
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
-import {
-    KeyboardAvoidingView,
-    Platform,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    View
-} from "react-native";
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { ChoiceCard } from '../../components/onboarding/ChoiceCard';
+import { StepScreen } from '../../components/onboarding/StepScreen';
 import { PinInput } from '../../components/PinInput';
 import { ThemedText } from '../../components/ThemedText';
-import { useAuth } from '../../context/AuthContext';
+import { firstName } from '../../constants/onboarding';
+import { LAST_ACCOUNT_KEY, LastAccount, useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 
+type Mode = 'loading' | 'returning' | 'choose' | 'pin';
+type Role = 'admin' | 'staff';
+
+const ROLE_LABEL: Record<Role, string> = { admin: 'Owner', staff: 'Staff' };
+
+/**
+ * Sign in. If someone has signed in on this phone before, greet them by name and
+ * go straight to their PIN. Otherwise ask who's signing in, then the PIN.
+ */
 export default function LoginScreen() {
   const { theme, isDark } = useTheme();
   const { login, isAuthenticated, role: userRole } = useAuth();
   const router = useRouter();
-  const params = useLocalSearchParams();
-  const [selectedRole, setSelectedRole] = useState<'admin' | 'staff' | null>(null);
-  const [pinError, setPinError] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [showAuthorLogin, setShowAuthorLogin] = useState(false);
+  const params = useLocalSearchParams<{ role?: string }>();
+
+  const [mode, setMode] = useState<Mode>('loading');
+  const [last, setLast] = useState<LastAccount | null>(null);
+  const [role, setRole] = useState<Role | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
   const [pinKey, setPinKey] = useState(0);
+  const [showAuthorLogin, setShowAuthorLogin] = useState(false);
 
-  useEffect(() => {
-    if (params.role === 'admin' || params.role === 'staff') {
-      setSelectedRole(params.role);
-    }
-  }, [params.role]);
-
+  // Already signed in (e.g. came back to this screen): go to the app.
   useEffect(() => {
     if (isAuthenticated && userRole) {
-      if (userRole === 'admin') router.replace('/admin/sales' as any);
-      else router.replace('/(tabs)');
+      router.replace(userRole === 'admin' ? ('/admin/sales' as any) : '/(tabs)');
     }
   }, [isAuthenticated, userRole]);
 
-  const handlePinComplete = async (pin: string) => {
-    if (!selectedRole) return;
-    setIsLoading(true);
-    setPinError(false);
-    const success = await login(pin, selectedRole);
-    if (success) {
-      if (selectedRole === 'admin') router.replace('/admin/sales' as any);
-      else router.replace('/(tabs)');
-    } else {
-      setPinError(true);
-      setIsLoading(false);
-      setPinKey(prev => prev + 1);
-    }
+  // Decide what to show first.
+  useEffect(() => {
+    (async () => {
+      if (params.role === 'admin' || params.role === 'staff') {
+        setRole(params.role);
+        setMode('pin');
+        return;
+      }
+      try {
+        const raw = await AsyncStorage.getItem(LAST_ACCOUNT_KEY);
+        const saved: LastAccount | null = raw ? JSON.parse(raw) : null;
+        if (saved?.name && (saved.role === 'admin' || saved.role === 'staff')) {
+          setLast(saved);
+          setRole(saved.role);
+          setMode('returning');
+          return;
+        }
+      } catch {}
+      setMode('choose');
+    })();
+  }, [params.role]);
+
+  const signIn = useCallback(
+    async (pin: string) => {
+      if (!role || busyRef.current) return;
+      busyRef.current = true;
+      setBusy(true);
+      setError(null);
+      const storeName = mode === 'returning' && role === 'admin' ? last?.storeName : undefined;
+      const ok = await login(pin, role, { storeName, quiet: true });
+      busyRef.current = false;
+      setBusy(false);
+      if (ok) {
+        router.replace(role === 'admin' ? ('/admin/sales' as any) : '/(tabs)');
+      } else {
+        setError('We couldn’t sign you in. Check your PIN and your internet connection, then try again.');
+        setPinKey((k) => k + 1);
+      }
+    },
+    [role, mode, last]
+  );
+
+  const useAnotherAccount = () => {
+    setRole(null);
+    setError(null);
+    setMode('choose');
   };
 
-  const handleRoleSelect = (role: 'admin' | 'staff') => {
-    setSelectedRole(role);
-    setPinError(false);
-    setPinKey(prev => prev + 1);
+  const pick = (r: Role) => {
+    setRole(r);
+    setError(null);
+    setPinKey((k) => k + 1);
+    setMode('pin');
   };
 
-  const handleBack = () => {
-    setSelectedRole(null);
-    setPinError(false);
-    setPinKey(prev => prev + 1);
-  };
+  const logo = (
+    <Image
+      source={isDark ? require('../../assets/images/mark_dark.png') : require('../../assets/images/mark.png')}
+      style={styles.mark}
+      contentFit="contain"
+      accessibilityIgnoresInvertColors
+    />
+  );
+
+  const newHere = (
+    <View style={styles.newHere}>
+      <ThemedText style={[styles.small, { color: theme.subtext }]}>New to Rotara?</ThemedText>
+      <View style={styles.links}>
+        <Pressable onPress={() => router.push('/onboarding/shop' as any)} hitSlop={8} accessibilityRole="button">
+          <ThemedText style={[styles.link, { color: theme.primary }]}>Set up a shop</ThemedText>
+        </Pressable>
+        <Pressable onPress={() => router.push('/onboarding/join' as any)} hitSlop={8} accessibilityRole="button">
+          <ThemedText style={[styles.link, { color: theme.primary }]}>Join a shop</ThemedText>
+        </Pressable>
+      </View>
+      <View style={styles.extras}>
+        <Pressable onPress={() => setShowAuthorLogin(true)} hitSlop={8} accessibilityRole="button">
+          <ThemedText style={[styles.author, { color: theme.subtext }]}>Author</ThemedText>
+        </Pressable>
+      </View>
+      <DevResetButton />
+      <AuthorLogin visible={showAuthorLogin} onClose={() => setShowAuthorLogin(false)} />
+    </View>
+  );
+
+  const pinBlock = (
+    <>
+      <PinInput key={`pin-${pinKey}`} onComplete={signIn} error={!!error} disabled={busy} />
+      {busy && (
+        <View style={styles.busy} accessibilityLiveRegion="polite">
+          <ActivityIndicator color={theme.primary} />
+          <ThemedText style={[styles.small, { color: theme.subtext }]}>Signing in…</ThemedText>
+        </View>
+      )}
+    </>
+  );
+
+  if (mode === 'loading') {
+    return <View style={[styles.fill, { backgroundColor: theme.background }]} />;
+  }
+
+  if (mode === 'returning' && last) {
+    const first = firstName(last.name);
+    return (
+      <StepScreen
+        stepKey="returning"
+        lead={logo}
+        title={`Welcome back, ${first}`}
+        subtitle={`${ROLE_LABEL[last.role]} at ${last.storeName || 'your shop'}. Enter your PIN.`}
+        error={error}
+        footer={newHere}
+      >
+        {pinBlock}
+        <Pressable onPress={useAnotherAccount} style={styles.switch} accessibilityRole="button">
+          <ThemedText style={[styles.small, { color: theme.subtext }]}>
+            Not {first}? <ThemedText style={[styles.small, { color: theme.primary, fontWeight: '600' }]}>Use another account</ThemedText>
+          </ThemedText>
+        </Pressable>
+      </StepScreen>
+    );
+  }
+
+  if (mode === 'pin' && role) {
+    return (
+      <StepScreen
+        stepKey={`pin-${role}`}
+        title="Enter your PIN"
+        subtitle={role === 'admin' ? 'The 4-digit PIN you chose when you set up your shop.' : 'The 4-digit PIN you chose when you joined your shop.'}
+        error={error}
+        onBack={useAnotherAccount}
+      >
+        {pinBlock}
+      </StepScreen>
+    );
+  }
 
   return (
-    <View style={[styles.root, { backgroundColor: theme.background }]}>
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
-      >
-        <ScrollView
-          contentContainerStyle={{ flexGrow: 1 }}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
-          <View style={[styles.topBar, { backgroundColor: theme.primary }]} />
-
-          <View style={styles.content}>
-            {!selectedRole ? (
-              <>
-                <Image 
-                  source={isDark ? require('../../assets/images/Logo.png') : require('../../assets/images/Logo_Light.png')} 
-                  style={[styles.logoMark, { width: 120, height: 120}]} 
-                  contentFit="contain" 
-                />
-                <ThemedText style={[styles.title, { color: theme.text }]}>Welcome back</ThemedText>
-                <ThemedText style={[styles.subtitle, { color: theme.subtext }]}>
-                  Choose your role to continue
-                </ThemedText>
-
-                <View style={styles.roleButtons}>
-                  <Pressable
-                    style={({ pressed }) => [
-                      styles.roleCard,
-                      { backgroundColor: theme.surface, borderColor: theme.border, opacity: pressed ? 0.85 : 1 },
-                    ]}
-                    onPress={() => handleRoleSelect('admin')}
-                  >
-                    <View style={[styles.roleIconWrap, { backgroundColor: theme.primaryLight }]}>
-                      <Ionicons name="shield-checkmark" size={26} color={theme.primary} />
-                    </View>
-                    <View style={styles.roleTextWrap}>
-                      <ThemedText style={[styles.roleTitle, { color: theme.text }]}>Admin</ThemedText>
-                      <ThemedText style={[styles.roleDesc, { color: theme.subtext }]}>Full access to all features</ThemedText>
-                    </View>
-                    <Ionicons name="chevron-forward" size={18} color={theme.subtext} />
-                  </Pressable>
-
-                  <Pressable
-                    style={({ pressed }) => [
-                      styles.roleCard,
-                      { backgroundColor: theme.surface, borderColor: theme.border, opacity: pressed ? 0.85 : 1 },
-                    ]}
-                    onPress={() => handleRoleSelect('staff')}
-                  >
-                    <View style={[styles.roleIconWrap, { backgroundColor: '#F59E0B18' }]}>
-                      <Ionicons name="people" size={26} color="#F59E0B" />
-                    </View>
-                    <View style={styles.roleTextWrap}>
-                      <ThemedText style={[styles.roleTitle, { color: theme.text }]}>Staff</ThemedText>
-                      <ThemedText style={[styles.roleDesc, { color: theme.subtext }]}>Manage inventory and sales</ThemedText>
-                    </View>
-                    <Ionicons name="chevron-forward" size={18} color={theme.subtext} />
-                  </Pressable>
-                </View>
-
-                <Pressable style={styles.setupRow} onPress={() => router.push('/auth/setup' as any)}>
-                  <ThemedText style={[styles.setupText, { color: theme.subtext }]}>First time? </ThemedText>
-                  <ThemedText style={[styles.setupLink, { color: theme.primary }]}>Set up your account</ThemedText>
-                </Pressable>
-
-                <Pressable style={styles.setupRow} onPress={() => router.push('/auth/staff-register' as any)}>
-                  <ThemedText style={[styles.setupText, { color: theme.subtext }]}>Staff member? </ThemedText>
-                  <ThemedText style={[styles.setupLink, { color: theme.primary }]}>Join a store</ThemedText>
-                </Pressable>
-              </>
-            ) : (
-              <>
-                <Pressable style={styles.backBtn} onPress={handleBack}>
-                  <View style={[styles.backBtnInner, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-                    <Ionicons name="arrow-back" size={20} color={theme.text} />
-                  </View>
-                </Pressable>
-
-                <View style={[styles.roleIconLarge, {
-                  backgroundColor: selectedRole === 'admin' ? theme.primaryLight : '#F59E0B18'
-                }]}>
-                  <Ionicons
-                    name={selectedRole === 'admin' ? 'shield-checkmark' : 'people'}
-                    size={44}
-                    color={selectedRole === 'admin' ? theme.primary : '#F59E0B'}
-                  />
-                </View>
-
-                <ThemedText style={[styles.title, { color: theme.text }]}>
-                  {selectedRole === 'admin' ? 'Admin Login' : 'Staff Login'}
-                </ThemedText>
-                <ThemedText style={[styles.subtitle, { color: theme.subtext }]}>Enter your 4-digit PIN</ThemedText>
-
-                <View style={styles.pinContainer}>
-                  <PinInput
-                    key={pinKey}
-                    onComplete={handlePinComplete}
-                    error={pinError}
-                    disabled={isLoading}
-                    onClear={() => { setPinError(false); setPinKey(prev => prev + 1); }}
-                  />
-                  {pinError && (
-                    <ThemedText style={[styles.errorText, { color: theme.notification }]}>
-                      Incorrect PIN. Please try again.
-                    </ThemedText>
-                  )}
-                </View>
-              </>
-            )}
-          </View>
-
-          {!selectedRole && (
-            <View style={styles.footer}>
-              <Pressable onPress={() => setShowAuthorLogin(true)}>
-                <ThemedText style={[styles.authorText, { color: theme.subtext }]}>Author</ThemedText>
-              </Pressable>
-            </View>
-          )}
-
-          <AuthorLogin visible={showAuthorLogin} onClose={() => setShowAuthorLogin(false)} />
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </View>
+    <StepScreen stepKey="choose" lead={logo} title="Sign in" subtitle="Who’s signing in on this phone?" footer={newHere}>
+      <ChoiceCard icon="storefront-outline" title="I own or manage a shop" onPress={() => pick('admin')} />
+      <ChoiceCard icon="people-outline" title="I work at a shop" onPress={() => pick('staff')} />
+    </StepScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1 },
-  topBar: { height: 5 },
-  content: {
-    flex: 1,
-    alignItems: 'center',
-    paddingHorizontal: 28,
-    paddingTop: 100,
-    paddingBottom: 40,
-    minHeight: 520,
-  },
-  logoMark: {
-    width: 72,
-    height: 72,
-    borderRadius: 22,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  title: { fontSize: 28, marginBottom: 8, letterSpacing: -0.5 },
-  subtitle: { fontSize: 15, marginBottom: 36, textAlign: 'center' },
-  roleButtons: { width: '100%', gap: 12, marginBottom: 28 },
-  roleCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 18,
-    borderRadius: 20,
-    borderWidth: 1.5,
-    gap: 14,
-  },
-  roleIconWrap: {
-    width: 52,
-    height: 52,
-    borderRadius: 16,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  roleTextWrap: { flex: 1 },
-  roleTitle: { fontSize: 17, marginBottom: 3 },
-  roleDesc: { fontSize: 13 },
-  setupRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12 },
-  setupText: { fontSize: 14 },
-  setupLink: { fontSize: 14, },
-  backBtn: { alignSelf: 'flex-start', marginBottom: 32 },
-  backBtnInner: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    borderWidth: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  roleIconLarge: {
-    width: 96,
-    height: 96,
-    borderRadius: 28,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 24,
-  },
-  pinContainer: { alignItems: 'center', gap: 16, marginTop: 8 },
-  errorText: { fontSize: 14, textAlign: 'center' },
-  footer: { alignItems: 'center', paddingBottom: 32 },
-  authorText: { fontSize: 12, opacity: 0.5 },
+  fill: { flex: 1 },
+  mark: { width: 44, height: 44, marginBottom: 24 },
+  busy: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, marginTop: 24 },
+  switch: { alignItems: 'center', marginTop: 28, paddingVertical: 8 },
+  newHere: { alignItems: 'center', paddingTop: 8, paddingBottom: 4 },
+  links: { flexDirection: 'row', gap: 24, marginTop: 6 },
+  link: { fontSize: 15, fontWeight: '600' },
+  extras: { marginTop: 14 },
+  author: { fontSize: 13 },
+  small: { fontSize: 14 },
 });

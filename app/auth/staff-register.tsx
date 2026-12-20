@@ -1,9 +1,10 @@
+import { API_URL } from '@/config/api';
 import { useSetupGuide } from '@/context/SetupGuideContext';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import {
     BackHandler,
     KeyboardAvoidingView,
@@ -39,16 +40,18 @@ export default function StaffRegisterScreen() {
   
   const [step, setStep] = useState<RegistrationStep>('store-verify');
 
-  // Auto-start guide when component mounts
-  useEffect(() => {
-    // Small delay to ensure layout is ready
-    const timer = setTimeout(() => {
-      console.log('[GUIDE] Staff-register page - starting staff guide, current role:', role);
-      startGuide('staff');
-      showStep('store-verify');
-    }, 300);
-    return () => clearTimeout(timer);
-  }, []);
+  // Start the staff guide when this screen is showing its first step.
+  // Runs on focus, so it never fights with the setup screen underneath.
+  useFocusEffect(
+    useCallback(() => {
+      if (step !== 'store-verify') return;
+      const timer = setTimeout(() => {
+        startGuide('staff');
+        showStep('store-verify');
+      }, 300);
+      return () => clearTimeout(timer);
+    }, [step])
+  );
 
   // Ensure guide is in staff mode when on this page
   useEffect(() => {
@@ -62,22 +65,24 @@ export default function StaffRegisterScreen() {
     }
   }, [role, step]);
 
-  // Handle Android back button
-  useEffect(() => {
-    const backHandler = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (step === 'store-verify') {
-        // Go back to setup page
-        router.back();
-        return true;
-      } else {
-        // Navigate back through steps
-        handleBack();
-        return true;
-      }
-    });
+  // Handle Android back button, only while this screen is the one showing
+  useFocusEffect(
+    useCallback(() => {
+      const backHandler = BackHandler.addEventListener('hardwareBackPress', () => {
+        if (step === 'store-verify') {
+          // Go back to setup page
+          router.back();
+          return true;
+        } else {
+          // Navigate back through steps
+          handleBack();
+          return true;
+        }
+      });
 
-    return () => backHandler.remove();
-  }, [step]);
+      return () => backHandler.remove();
+    }, [step])
+  );
 
   const goToStep = (s: RegistrationStep) => {
     setStep(s);
@@ -126,7 +131,7 @@ export default function StaffRegisterScreen() {
         }
 
         try {
-          const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:8000/api';
+          
           
           const requestData = {
             name: staffName,
@@ -232,7 +237,7 @@ export default function StaffRegisterScreen() {
     }
     setVerifyingStore(true);
     try {
-      const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:8000/api';
+      
       // Verify store + admin PIN combo exists
       const response = await axios.post(`${API_URL}/auth/staff/verify-store`, {
         storeName: storeName.trim(),

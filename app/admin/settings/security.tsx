@@ -1,3 +1,4 @@
+import { API_URL } from '@/config/api';
 import { ModalToast, useModalToast } from "@/components/ModalToast";
 import { PinResetModal } from "@/components/PinResetModal";
 import { Ionicons } from "@expo/vector-icons";
@@ -19,7 +20,7 @@ import Toast from "react-native-toast-message";
 import { ThemedText } from '../../../components/ThemedText';
 import { useTheme } from "../../../context/ThemeContext";
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:8000/api';
+
 
 export default function SecuritySettingsScreen() {
   const { theme, isDark } = useTheme();

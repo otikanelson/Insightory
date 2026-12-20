@@ -23,12 +23,23 @@ interface User {
   };
 }
 
+export type LoginOptions = {
+  /** Narrows an admin sign-in to one shop when several share a PIN. */
+  storeName?: string;
+  /** Skip the "Welcome back" toast, e.g. right after setting up a shop. */
+  quiet?: boolean;
+};
+
+/** Who last signed in on this phone, so the sign-in screen can greet them. Kept after logout. */
+export const LAST_ACCOUNT_KEY = 'last_account';
+export type LastAccount = { name: string; role: 'admin' | 'staff'; storeName: string };
+
 interface AuthContextType {
   user: User | null;
   role: UserRole;
   isAuthenticated: boolean;
   loading: boolean;
-  login: (pin: string, userRole: 'admin' | 'staff') => Promise<boolean>;
+  login: (pin: string, userRole: 'admin' | 'staff', options?: LoginOptions) => Promise<boolean>;
   logout: () => Promise<void>;
   hasPermission: (action: string) => boolean;
   checkAuth: () => Promise<void>;
@@ -122,7 +133,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   // Login function - now uses backend API with comprehensive error handling
-  const login = async (pin: string, userRole: 'admin' | 'staff'): Promise<boolean> => {
+  const login = async (pin: string, userRole: 'admin' | 'staff', options: LoginOptions = {}): Promise<boolean> => {
     try {
       // Try backend API first
       try {
@@ -131,7 +142,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         
         const response = await axios.post(`${API_URL}/auth/login`, {
           pin,
-          role: userRole
+          role: userRole,
+          ...(options.storeName ? { storeName: options.storeName } : {}),
         }, {
           timeout: 30000 // Increased to 30 seconds for Vercel cold starts
         });
@@ -151,6 +163,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             ['auth_store_id', userData.storeId || ''],
             ['auth_store_name', userData.storeName || ''],
             ['onboarding_complete', 'true'], // Mark onboarding as complete on successful login
+            [LAST_ACCOUNT_KEY, JSON.stringify({ name: userData.name, role: userData.role, storeName: userData.storeName || '' })],
           ];
 
           // Store Security PIN for admin users if provided
@@ -185,11 +198,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           setRole(userData.role);
           setIsAuthenticated(true);
 
-          Toast.show({
-            type: 'success',
-            text1: 'Welcome Back!',
-            text2: `Logged in as ${userData.name}`,
-          });
+          if (!options.quiet) {
+            Toast.show({
+              type: 'success',
+              text1: 'Welcome back!',
+              text2: `Signed in as ${userData.name}`,
+            });
+          }
 
           return true;
         } else {
@@ -313,11 +328,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
 
         // If we get here, authentication failed
-        Toast.show({
-          type: 'error',
-          text1: 'Access Denied',
-          text2: errorMessage,
-        });
+        if (!options.quiet) {
+          Toast.show({
+            type: 'error',
+            text1: 'Access Denied',
+            text2: errorMessage,
+          });
+        }
         return false;
       }
     } catch (error: any) {

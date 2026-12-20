@@ -1,10 +1,11 @@
 import { AuthorLogin } from '@/components/AuthorLogin';
+import { API_URL } from '@/config/api';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import { Image } from 'expo-image';
-import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import {
     BackHandler,
     KeyboardAvoidingView,
@@ -22,8 +23,6 @@ import { ThemedText } from '../../components/ThemedText';
 import { useSetupGuide } from '../../context/SetupGuideContext';
 import { useTheme } from '../../context/ThemeContext';
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL;
-
 type SetupStep = 'welcome' | 'store-name' | 'admin-name' | 'login-pin' | 'security-pin' | 'complete';
 
 export default function SetupScreen() {
@@ -35,18 +34,19 @@ export default function SetupScreen() {
   // Start on welcome screen
   const [step, setStep] = useState<SetupStep>('welcome');
 
-  // Auto-start guide when component mounts or when returning to welcome screen
-  useEffect(() => {
-    if (step === 'welcome') {
-      // Small delay to ensure layout is ready
+  // Start the admin guide when this screen is showing its welcome step.
+  // Runs on focus, not on mount: the staff-register screen opens on top of this one
+  // and this screen stays mounted underneath, so it must not react while it's covered.
+  useFocusEffect(
+    useCallback(() => {
+      if (step !== 'welcome') return;
       const timer = setTimeout(() => {
-        console.log('[GUIDE] Setup page - starting admin guide, current role:', role);
-        startGuide('admin'); // Start in admin mode by default
+        startGuide('admin');
         showStep('welcome');
       }, 300);
       return () => clearTimeout(timer);
-    }
-  }, [step]); // Added step as dependency to restart when returning to welcome
+    }, [step])
+  );
 
   // Ensure guide is in admin mode when on this page
   useEffect(() => {
@@ -60,22 +60,24 @@ export default function SetupScreen() {
     }
   }, [role, step]);
 
-  // Handle Android back button
-  useEffect(() => {
-    const backHandler = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (step === 'welcome') {
-        // Exit app on welcome screen
-        BackHandler.exitApp();
-        return true;
-      } else {
-        // Navigate back through steps
-        handleBack();
-        return true;
-      }
-    });
+  // Handle Android back button, only while this screen is the one showing
+  useFocusEffect(
+    useCallback(() => {
+      const backHandler = BackHandler.addEventListener('hardwareBackPress', () => {
+        if (step === 'welcome') {
+          // Exit app on welcome screen
+          BackHandler.exitApp();
+          return true;
+        } else {
+          // Navigate back through steps
+          handleBack();
+          return true;
+        }
+      });
 
-    return () => backHandler.remove();
-  }, [step]);
+      return () => backHandler.remove();
+    }, [step])
+  );
 
   const goToStep = (s: SetupStep) => {
     setStep(s);

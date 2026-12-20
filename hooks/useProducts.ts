@@ -8,6 +8,7 @@
 // - Detail Fetching: Provide a method to retrieve a single product's full history for the View page.
 // - State Management: Export loading, error, and manual refresh functions for UI control.
 
+import { API_URL } from '@/config/api';
 import { useCallback, useEffect, useMemo, useState } from "react";
 import axios from "../utils/axiosConfig";
 
@@ -39,16 +40,13 @@ export const useProducts = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const API_URL = `${process.env.EXPO_PUBLIC_API_URL}/products`;
-  const ANALYTICS_URL = `${process.env.EXPO_PUBLIC_API_URL}/analytics`;
-
   /** Fetch & Transform Data **/
   const fetchProducts = useCallback(async () => {
     try {
       setLoading(true);
       
       // Use shorter timeout for product list (10 seconds)
-      const response = await axios.get(API_URL, { timeout: 10000 });
+      const response = await axios.get(`${API_URL}/products`, { timeout: 10000 });
       
       // Handle different response structures
       let rawData = [];
@@ -101,7 +99,7 @@ export const useProducts = () => {
   const fetchRecentlySold = useCallback(async () => {
     try {
       // Use shorter timeout and don't block on failure
-      const response = await axios.get(`${ANALYTICS_URL}/recently-sold?limit=10`, { 
+      const response = await axios.get(`${API_URL}/recently-sold?limit=10`, { 
         timeout: 5000 
       });
       
@@ -115,7 +113,7 @@ export const useProducts = () => {
       // Silently fail - recently sold is not critical
       setRecentlySold([]);
     }
-  }, [ANALYTICS_URL]);
+  }, []);
 
   /** Real-Time Analytics (Memoized for performance) **/
   const inventoryStats = useMemo(() => {
@@ -145,7 +143,7 @@ export const useProducts = () => {
   ): Promise<Product | null> => {
     try {
       // Use shorter timeout for single product fetch
-      const response = await axios.get(`${API_URL}/${identifier}`, { 
+      const response = await axios.get(`${API_URL}/products/${identifier}`, { 
         timeout: 8000 
       });
       

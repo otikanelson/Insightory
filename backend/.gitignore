@@ -44,3 +44,5 @@ jspm_packages/
 # Uploads (if you want to exclude uploaded files)
 uploads/*
 !uploads/.gitkeep
+.vercel
+.env*.local

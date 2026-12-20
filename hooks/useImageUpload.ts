@@ -2,6 +2,7 @@ import { useState } from 'react';
 import * as ImagePicker from 'expo-image-picker';
 import * as FileSystem from 'expo-file-system';
 import axios from 'axios';
+import { API_URL } from '@/config/api';
 
 interface UseImageUploadReturn {
   image: string | null;

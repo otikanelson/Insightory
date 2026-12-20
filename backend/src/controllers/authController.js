@@ -1,5 +1,7 @@
 const User = require('../models/User');
 const Store = require('../models/Store');
+const shopAccess = require('./shopAccessController');
+const { ensureShopCode } = require('../services/shopCode');
 const jwt = require('jsonwebtoken');
 const mongoose = require('mongoose');
 
@@ -58,6 +60,10 @@ exports.authorLogin = async (req, res) => {
 
 // Login user
 exports.login = async (req, res) => {
+  // Newer app versions sign in a specific person picked from the shop's team.
+  if (req.body && req.body.userId) {
+    return shopAccess.loginAsPerson(req, res);
+  }
   try {
     console.log('🔐 Login attempt received');
     const { pin, role, storeName } = req.body;
@@ -117,6 +123,7 @@ exports.login = async (req, res) => {
         role: user.role,
         storeId: user.storeId,
         storeName: user.storeName,
+        shopCode: await ensureShopCode(user.storeId),
         permissions: user.permissions || {}
       },
       sessionToken
@@ -739,8 +746,7 @@ exports.joinStore = async (req, res) => {
 exports.getStaff = async (req, res) => {
   try {
     // Build query based on user role
-    let query = { role: 'staff' };
-    
+    let query = { role: 'staff', approvalStatus: { $ne: 'pending' } };    
     // If not author, filter by store
     if (!req.user.isAuthor) {
       query.storeId = req.user.storeId;

@@ -1,11 +1,11 @@
 import { ConfirmationModal } from '@/components/ConfirmationModal';
 import { ModalToast, useModalToast } from '@/components/ModalToast';
 import { PinResetModal } from '@/components/PinResetModal';
+import { API_URL } from '@/config/api';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useFocusEffect } from "expo-router";
 import axios from 'axios';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from 'react';
 import {
     ActivityIndicator,
@@ -197,7 +197,6 @@ export default function AdminProfileScreen() {
         modalToast.show({ type: 'error', title: 'Incorrect PIN', message: 'Incorrect Security PIN' });
         setIsDeleting(false); return;
       }
-      const API_URL = process.env.EXPO_PUBLIC_API_URL;
       const token = await AsyncStorage.getItem('auth_session_token');
       const response = await fetch(`${API_URL}/auth/admin/account`, {
         method: 'DELETE',
