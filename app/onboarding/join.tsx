@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { Redirect, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, BackHandler, StyleSheet, View } from 'react-native';
 import { StepScreen } from '../../components/onboarding/StepScreen';
@@ -9,46 +9,50 @@ import { PinInput } from '../../components/PinInput';
 import { ThemedText } from '../../components/ThemedText';
 import { API_BASE } from '../../config/api';
 import { firstName } from '../../constants/onboarding';
-import { useAuth } from '../../context/AuthContext';
+import { LAST_ACCOUNT_KEY, LastAccount, useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
+import { askToJoin, cleanCode, describeError, isCompleteCode } from '../../utils/shopAccess';
 
-type Step = 'shop' | 'manager' | 'name' | 'pin' | 'pinConfirm' | 'done';
+type Step = 'name' | 'pin' | 'pinConfirm' | 'adminPin' | 'waiting' | 'added';
 
 /**
- * Staff path. Two ways in:
- * - A new staff member on their own phone: find the shop, the manager confirms with their PIN, then name and PIN.
- * - An admin adding someone from their own phone (from "Add your staff" or Settings): just name and PIN.
+ * Adding a person to a shop. Two ways in:
+ * - Someone new, after finding their shop by its code and tapping "I'm new here":
+ *   name, PIN, then they wait for the owner to approve them.
+ * - The owner adding someone from their own phone (Settings or "Invite your staff"):
+ *   name and PIN, and they can sign in straight away.
  */
 export default function JoinShop() {
   const { theme } = useTheme();
   const router = useRouter();
   const { login, isAuthenticated, role } = useAuth();
-  const adminAdding = isAuthenticated && role === 'admin';
+  const params = useLocalSearchParams<{ code?: string; shop?: string; owner?: string }>();
 
-  const flow: Step[] = adminAdding ? ['name', 'pin', 'pinConfirm', 'manager'] : ['shop', 'manager', 'name', 'pin', 'pinConfirm'];
-  const [step, setStep] = useState<Step>(flow[0]);
+  const adminAdding = isAuthenticated && role === 'admin';
+  const code = cleanCode(params.code || '');
+  const shopName = params.shop || 'your shop';
+  const ownerName = params.owner || 'the owner';
+
+  const [step, setStep] = useState<Step>('name');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
-
-  const [shopName, setShopName] = useState('');
-  const [verifiedShop, setVerifiedShop] = useState('');
-  const [managerPin, setManagerPin] = useState(''); // kept in memory only, never saved
   const [name, setName] = useState('');
   const [pin, setPin] = useState('');
   const [pinKey, setPinKey] = useState(0);
-  const [signedIn, setSignedIn] = useState(false);
+  const [requestId, setRequestId] = useState('');
 
-  // An admin adding staff already has their shop and PIN on this phone.
+  // Owner adding staff: their shop and PIN are already on this phone.
+  const [ownerShop, setOwnerShop] = useState('');
+  const [ownerPin, setOwnerPin] = useState('');
   useEffect(() => {
     if (!adminAdding) return;
-    AsyncStorage.multiGet(['auth_store_name', 'admin_login_pin']).then(([[, store], [, adminPin]]) => {
-      if (store) setVerifiedShop(store);
-      if (adminPin) setManagerPin(adminPin);
+    AsyncStorage.multiGet(['auth_store_name', 'admin_login_pin']).then(([[, store], [, p]]) => {
+      if (store) setOwnerShop(store);
+      if (p) setOwnerPin(p);
     });
   }, [adminAdding]);
 
-  const shop = verifiedShop || shopName.trim();
   const first = firstName(name);
 
   const go = (next: Step, message: string | null = null) => {
@@ -58,16 +62,14 @@ export default function JoinShop() {
   };
 
   const back = useCallback(() => {
-    if (busyRef.current || step === 'done') return true;
-    const order: Step[] = adminAdding ? ['name', 'pin', 'pinConfirm', 'manager'] : ['shop', 'manager', 'name', 'pin', 'pinConfirm'];
-    const i = order.indexOf(step);
-    if (i > 0) {
-      const prev = step === 'pinConfirm' ? 'pin' : order[i - 1];
-      if (prev === 'pin') setPin('');
-      go(prev);
+    if (busyRef.current) return true;
+    if (step === 'pin') go('name');
+    else if (step === 'pinConfirm' || step === 'adminPin') {
+      setPin('');
+      go('pin');
     } else router.back();
     return true;
-  }, [step, adminAdding]);
+  }, [step]);
 
   useFocusEffect(
     useCallback(() => {
@@ -76,138 +78,117 @@ export default function JoinShop() {
     }, [back])
   );
 
-  const run = async (task: () => Promise<void>) => {
+  const run = async (fn: () => Promise<void>) => {
     if (busyRef.current) return;
     busyRef.current = true;
     setBusy(true);
     try {
-      await task();
+      await fn();
     } finally {
       busyRef.current = false;
       setBusy(false);
     }
   };
 
-  const offline = 'Couldn’t reach Rotara. Check your internet connection and try again.';
-
-  // New staff: the manager's PIN proves they're allowed to join this shop.
-  const verify = (adminPin: string) =>
+  // Someone new asks to join; the owner approves them later.
+  const request = (staffPin: string) =>
     run(async () => {
       try {
-        const res = await axios.post(`${API_BASE}/auth/staff/verify-store`, { storeName: shopName.trim(), adminLoginPin: adminPin }, { timeout: 30000 });
-        setVerifiedShop(res.data?.data?.storeName || shopName.trim());
-        setManagerPin(adminPin);
-        go('name');
+        const res = await askToJoin(code, name.trim(), staffPin);
+        setRequestId(res.id);
+        // Remember them on this phone, so next time it's "Welcome back" and their PIN.
+        const account: LastAccount = { name: res.name, role: 'staff', storeName: res.storeName, userId: res.id, shopCode: code };
+        await AsyncStorage.setItem(LAST_ACCOUNT_KEY, JSON.stringify(account));
+        go('waiting');
       } catch (e: any) {
-        const status = e?.response?.status;
-        if (status === 404) go('shop', `We couldn’t find a shop called “${shopName.trim()}”. Check the spelling with your manager.`);
-        else if (status === 401) go('manager', `That isn’t the manager’s PIN for ${shopName.trim()}. Try again.`);
-        else go('manager', e?.response?.data?.error || offline);
+        const c = e?.response?.data?.code;
+        if (c === 'PIN_IN_USE') {
+          setPin('');
+          go('pin', `Someone at ${shopName} already uses that PIN. Choose a different one.`);
+        } else if (c === 'SHOP_NOT_FOUND') {
+          go('pinConfirm', 'That shop code no longer works. Ask your manager for the new one.');
+        } else go('pinConfirm', describeError(e, 'Couldn’t send your request. Try again.'));
       }
     });
 
-  const join = (staffPin: string, adminPin: string) =>
+  // The owner adds someone directly.
+  const add = (staffPin: string, adminPin: string) =>
     run(async () => {
       try {
         await axios.post(
           `${API_BASE}/auth/staff/join`,
-          { name: name.trim(), pin: staffPin, storeName: shop, adminLoginPin: adminPin },
+          { name: name.trim(), pin: staffPin, storeName: ownerShop, adminLoginPin: adminPin },
           { timeout: 30000 }
         );
-        if (!adminAdding) {
-          setSignedIn(await login(staffPin, 'staff', { quiet: true }));
-        }
-        go('done');
+        go('added');
       } catch (e: any) {
         const status = e?.response?.status;
         const msg: string = e?.response?.data?.error || '';
         if (status === 400 && /pin/i.test(msg) && /use/i.test(msg)) {
           setPin('');
-          go('pin', `Someone at ${shop} already uses that PIN. Choose a different one.`);
+          go('pin', `Someone at ${ownerShop} already uses that PIN. Choose a different one.`);
         } else if (status === 401) {
-          setManagerPin('');
-          go('manager', adminAdding ? 'That PIN didn’t match. Enter your sign-in PIN again.' : 'The manager’s PIN has changed. Ask them to type it again.');
-        } else {
-          go('pinConfirm', msg || offline);
-        }
+          setOwnerPin('');
+          go('adminPin', 'That PIN didn’t match. Enter your sign-in PIN again.');
+        } else go('pinConfirm', describeError(e, 'Couldn’t add them. Try again.'));
       }
+    });
+
+  const checkAgain = () =>
+    run(async () => {
+      let pending = false;
+      const ok = await login(pin, 'staff', {
+        userId: requestId,
+        quiet: true,
+        onFailure: (f) => {
+          pending = f.code === 'PENDING_APPROVAL';
+        },
+      });
+      if (ok) router.replace('/(tabs)');
+      else setError(pending ? `Not approved yet. Ask ${ownerName} to open Rotara and approve you.` : 'Couldn’t check right now. Try again in a moment.');
     });
 
   const onPin = (entered: string) => {
     if (busyRef.current) return;
-    if (step === 'manager') {
-      if (adminAdding) join(pin, entered);
-      else verify(entered);
-    } else if (step === 'pin') {
+    if (step === 'pin') {
       setPin(entered);
       go('pinConfirm');
     } else if (step === 'pinConfirm') {
       if (entered !== pin) {
         setPin('');
         go('pin', 'Those PINs didn’t match. Let’s try that again.');
-      } else if (adminAdding && !managerPin) go('manager');
-      else join(entered, managerPin);
+      } else if (!adminAdding) request(entered);
+      else if (ownerPin) add(entered, ownerPin);
+      else go('adminPin');
+    } else if (step === 'adminPin') {
+      add(pin, entered);
     }
   };
 
-  const visible: Step[] = adminAdding ? ['name', 'pin'] : ['shop', 'manager', 'name', 'pin'];
-  const slot = visible.indexOf(step === 'pinConfirm' ? 'pin' : step === 'manager' && adminAdding ? 'pin' : step);
-  const progress = step === 'done' || slot < 0 ? undefined : { step: slot + 1, total: visible.length };
-  const common = { stepKey: step, progress, error, onBack: step === 'done' ? undefined : back };
-  const spinner = (label: string) =>
-    busy ? (
-      <View style={styles.busy} accessibilityLiveRegion="polite">
-        <ActivityIndicator color={theme.primary} />
-        <ThemedText style={[styles.busyText, { color: theme.subtext }]}>{label}</ThemedText>
-      </View>
-    ) : null;
+  // Someone new must come here from their shop's team list (which carries the code).
+  if (!adminAdding && !isCompleteCode(code)) return <Redirect href={'/auth/login?start=code' as any} />;
 
-  if (step === 'shop') {
-    return (
-      <StepScreen
-        {...common}
-        title="Which shop do you work at?"
-        subtitle="Type the name exactly as your manager set it up."
-        primary={{ label: 'Next', disabled: shopName.trim().length < 2, onPress: () => go('manager') }}
-      >
-        <TextField
-          value={shopName}
-          onChangeText={(t) => {
-            setShopName(t);
-            if (error) setError(null);
-          }}
-          placeholder="Shop name"
-          autoCapitalize="words"
-          maxLength={60}
-          onSubmitEditing={() => shopName.trim().length >= 2 && go('manager')}
-        />
-      </StepScreen>
-    );
-  }
-
-  if (step === 'manager') {
-    return (
-      <StepScreen
-        {...common}
-        title={adminAdding ? 'Enter your sign-in PIN' : 'Hand your phone to your manager'}
-        subtitle={
-          adminAdding
-            ? `This confirms you’re adding ${first} to ${shop}.`
-            : `They type their sign-in PIN for ${shopName.trim()} to let you join. It isn’t saved on this phone.`
-        }
-      >
-        <PinInput key={`${step}-${pinKey}`} onComplete={onPin} error={!!error} disabled={busy} />
-        {spinner(adminAdding ? `Adding ${first}…` : 'Checking…')}
-      </StepScreen>
-    );
-  }
+  const total = 2;
+  const slot = step === 'name' ? 1 : step === 'waiting' || step === 'added' ? 0 : 2;
+  const common = {
+    stepKey: step,
+    progress: slot ? { step: slot, total } : undefined,
+    error,
+    onBack: step === 'waiting' || step === 'added' ? undefined : back,
+  };
+  const spinner = busy ? (
+    <View style={styles.busy} accessibilityLiveRegion="polite">
+      <ActivityIndicator color={theme.primary} />
+      <ThemedText style={[styles.busyText, { color: theme.subtext }]}>{adminAdding ? `Adding ${first}…` : 'Sending your request…'}</ThemedText>
+    </View>
+  ) : null;
 
   if (step === 'name') {
     return (
       <StepScreen
         {...common}
         title={adminAdding ? 'Who are you adding?' : 'What’s your name?'}
-        subtitle={adminAdding ? 'Their name, as the team knows them.' : `Your manager and the rest of the team at ${shop} will see it.`}
+        subtitle={adminAdding ? 'Their name, as the team knows them.' : `${ownerName} and the team at ${shopName} will see it.`}
         primary={{ label: 'Next', disabled: name.trim().length < 2, onPress: () => go('pin') }}
       >
         <TextField
@@ -231,24 +212,32 @@ export default function JoinShop() {
         subtitle={
           choosing
             ? adminAdding
-              ? `4 digits. ${first} will use it to sign in. Tell it to them privately.`
+              ? `4 digits. ${first} will use it to sign in, so tell it to them privately.`
               : '4 digits. You’ll use it to sign in every time you open Rotara.'
             : 'Just to make sure it’s right.'
         }
       >
         <PinInput key={`${step}-${pinKey}`} onComplete={onPin} error={!!error} disabled={busy} />
-        {spinner(adminAdding ? `Adding ${first}…` : `Joining ${shop}…`)}
+        {spinner}
       </StepScreen>
     );
   }
 
-  // Done
-  if (adminAdding) {
+  if (step === 'adminPin') {
+    return (
+      <StepScreen {...common} title="Enter your sign-in PIN" subtitle={`This confirms you’re adding ${first} to ${ownerShop}.`}>
+        <PinInput key={`${step}-${pinKey}`} onComplete={onPin} error={!!error} disabled={busy} />
+        {spinner}
+      </StepScreen>
+    );
+  }
+
+  if (step === 'added') {
     return (
       <StepScreen
-        stepKey="done"
+        stepKey="added"
         title={`${first} can sign in now`}
-        subtitle={`On their phone, they open Rotara, choose “I work at a shop” and enter their PIN.`}
+        subtitle={`On their phone, they open Rotara, find ${ownerShop} with the shop code, tap their name and enter their PIN.`}
         primary={{ label: 'Done', onPress: () => router.back() }}
         secondary={{
           label: 'Add someone else',
@@ -262,20 +251,15 @@ export default function JoinShop() {
     );
   }
 
+  // Waiting for approval
   return (
     <StepScreen
-      stepKey="done"
-      title={`Welcome to ${shop}, ${first}.`}
-      subtitle={
-        signedIn
-          ? 'You’re signed in. Next time, just open Rotara and enter your PIN.'
-          : 'Your account is ready. Sign in with your PIN to start.'
-      }
-      primary={
-        signedIn
-          ? { label: 'Start', onPress: () => router.replace('/(tabs)') }
-          : { label: 'Sign in', onPress: () => router.replace('/auth/login' as any) }
-      }
+      stepKey="waiting"
+      title={`Ask ${ownerName} to approve you`}
+      subtitle={`${ownerName} will see your request in Rotara. As soon as they approve it, you can sign in with your PIN.`}
+      error={error}
+      primary={{ label: 'Check again', loading: busy, onPress: checkAgain }}
+      secondary={{ label: 'Done for now', onPress: () => router.replace('/auth/login' as any) }}
     />
   );
 }

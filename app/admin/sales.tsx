@@ -3,7 +3,7 @@ import { Ionicons } from "@expo/vector-icons";
 import axios from "axios";
 import { useAudioPlayer } from "expo-audio";
 import { ThemedText } from "../../components/ThemedText";
-
+import { PendingJoinBanner } from "../../components/PendingJoinBanner";
 import { useAuth } from "@/context/AuthContext";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
@@ -1269,6 +1269,8 @@ export default function AdminSales() {
               </View>
             </View>
           </View>
+
+          <PendingJoinBanner />
 
           {/* Tab Bar */}
           <View

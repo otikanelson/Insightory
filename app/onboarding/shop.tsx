@@ -4,6 +4,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, BackHandler, StyleSheet, View } from 'react-native';
 import { ChoiceCard } from '../../components/onboarding/ChoiceCard';
+import { ShopCodeCard } from '../../components/onboarding/ShopCodeCard';
 import { DemoShelf } from '../../components/onboarding/DemoShelf';
 import { StepScreen } from '../../components/onboarding/StepScreen';
 import { TextField } from '../../components/onboarding/TextField';
@@ -13,6 +14,7 @@ import { API_BASE } from '../../config/api';
 import { SHOP_KINDS, ShopKind, demoItemsFor, firstName, thresholdsFor } from '../../constants/onboarding';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
+import { getMyShopCode } from '../../utils/shopAccess';
 
 type Step = 'shop' | 'sells' | 'how' | 'name' | 'pin' | 'pinConfirm' | 'security' | 'securityConfirm' | 'done';
 
@@ -45,6 +47,7 @@ export default function SetUpShop() {
   const [pinKey, setPinKey] = useState(0);
   const [createdStore, setCreatedStore] = useState('');
   const [signedIn, setSignedIn] = useState(false);
+  const [shopCode, setShopCode] = useState('');
 
   const shop = shopName.trim();
   const first = firstName(name);
@@ -104,6 +107,8 @@ export default function SetUpShop() {
       if (ok) {
         // Alert timing based on what they sell. Not essential, so a failure here is ignored.
         axios.put(`${API_BASE}/alerts/settings`, { thresholds }).catch(() => {});
+        // The code staff use to find this shop.
+        getMyShopCode().then(setShopCode).catch(() => {});
       }
       setCreatedStore(storeName);
       setSignedIn(ok);
@@ -273,7 +278,7 @@ export default function SetUpShop() {
       title={`You’re all set, ${first}.`}
       subtitle={
         signedIn
-          ? `${createdStore} is ready. Here’s a good place to start:`
+          ? `${createdStore} is ready. Staff find it with this code:`
           : `${createdStore} is ready. Sign in with your PIN to start using it.`
       }
       primary={
@@ -284,6 +289,8 @@ export default function SetUpShop() {
     >
       {signedIn && (
         <>
+          {shopCode ? <ShopCodeCard code={shopCode} storeName={createdStore} /> : null}
+          <ThemedText style={[styles.next, { color: theme.subtext }]}>A good place to start:</ThemedText>
           <ChoiceCard
             icon="scan-outline"
             title="Scan your first product"
@@ -292,9 +299,9 @@ export default function SetUpShop() {
           />
           <ChoiceCard
             icon="person-add-outline"
-            title="Add your staff"
-            description="Give each person their own PIN."
-            onPress={() => router.push('/onboarding/join' as any)}
+            title="Invite your staff"
+            description="Share the code, or add people yourself."
+            onPress={() => router.push('/admin/settings/team-access' as any)}
           />
           <ChoiceCard
             icon="notifications-outline"
@@ -311,4 +318,5 @@ export default function SetUpShop() {
 const styles = StyleSheet.create({
   busy: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, marginTop: 24 },
   busyText: { fontSize: 15 },
+  next: { fontSize: 14, marginTop: 24, marginBottom: 12 },
 });

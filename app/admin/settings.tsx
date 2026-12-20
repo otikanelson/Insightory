@@ -123,6 +123,14 @@ export default function AdminSettingsScreen() {
             </SettingRow>
 
             <SettingRow
+              icon="people"
+              label="Invite staff"
+              description="Shop code, QR and requests to join"
+              onPress={() => router.push('/admin/settings/team-access' as any)}
+            >
+              <Ionicons name="chevron-forward" size={20} color={theme.subtext} />
+            </SettingRow>
+            <SettingRow
               icon="shield-checkmark"
               label="Security"
               description="PIN management and access controls"

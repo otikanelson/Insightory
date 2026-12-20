@@ -387,6 +387,13 @@ export default function AdminLayout() {
             href: null,
           }}
         />
+
+        <Tabs.Screen
+          name="settings/team-access"
+          options={{
+            href: null,
+          }}
+        />
         
         {/* Staff management pages hidden from Tab Bar */}
         <Tabs.Screen
