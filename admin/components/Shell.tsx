@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth";
+import { useTour } from "@/lib/tour";
 import { initials } from "@/lib/format";
 import { Icon } from "./Icon";
 
@@ -27,6 +28,8 @@ export type SideLink = {
   /** A view of this page (filters); pass `active` yourself. */
   onClick?: () => void;
   active?: boolean;
+  /** Lets the guided tour point at this link (data-tour). */
+  tour?: string;
 };
 export type SideConfig = {
   /** Changes whenever the sidebar's context changes, which replays its entrance. */
@@ -53,6 +56,7 @@ export function Shell({
   children: ReactNode;
 }) {
   const { user, signOut } = useAuth();
+  const tour = useTour();
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -150,11 +154,18 @@ export function Shell({
         </nav>
         <div className="topbar-right" ref={menuRef}>
           {user?.shopCode ? (
-            <span className="code-pill" title="Your shop code">
+            <span className="code-pill" title="Your shop code" data-tour="shop-code">
               {user.shopCode}
             </span>
           ) : null}
-          <button className="user-btn" onClick={() => setMenuOpen((v) => !v)} aria-haspopup="menu" aria-expanded={menuOpen}>
+          <button
+            className="user-btn"
+            data-tour="user-menu"
+            onClick={() => setMenuOpen((v) => !v)}
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
+            aria-label="Your account"
+          >
             <span className="avatar">{initials(user?.name)}</span>
           </button>
           {menuOpen ? (
@@ -163,6 +174,15 @@ export function Shell({
                 <strong>{user?.name}</strong>
                 <span>Owner of {user?.storeName || "this shop"}</span>
               </div>
+              <button
+                role="menuitem"
+                onClick={() => {
+                  setMenuOpen(false);
+                  tour.start();
+                }}
+              >
+                Take the tour
+              </button>
               <button role="menuitem" onClick={signOut}>
                 Sign out
               </button>
@@ -202,7 +222,7 @@ export function Shell({
                 if (l.href) {
                   const active = l.active ?? (router.asPath.split(/[?#]/)[0] === l.href);
                   return (
-                    <Link key={l.label} href={l.href} className="side-link" aria-current={active ? "page" : undefined}>
+                    <Link key={l.label} href={l.href} className="side-link" aria-current={active ? "page" : undefined} data-tour={l.tour}>
                       {inner}
                     </Link>
                   );
@@ -247,10 +267,10 @@ export function shopSide(counts: { requests?: number; stockIssues?: number } = {
         label: "Shop",
         links: [
           { label: "Overview", icon: "home", href: "/" },
-          { label: "Analytics", icon: "chart", href: "/analytics" },
-          { label: "Stock", icon: "box", href: "/stock", count: counts.stockIssues || undefined, alert: !!counts.stockIssues },
-          { label: "Team", icon: "people", href: "/team", count: counts.requests || undefined, alert: !!counts.requests },
-          { label: "Activity", icon: "pulse", href: "/activity" },
+          { label: "Analytics", icon: "chart", href: "/analytics", tour: "nav-analytics" },
+          { label: "Stock", icon: "box", href: "/stock", count: counts.stockIssues || undefined, alert: !!counts.stockIssues, tour: "nav-stock" },
+          { label: "Team", icon: "people", href: "/team", count: counts.requests || undefined, alert: !!counts.requests, tour: "nav-team" },
+          { label: "Activity", icon: "pulse", href: "/activity", tour: "nav-activity" },
         ],
       },
     ],

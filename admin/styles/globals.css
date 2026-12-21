@@ -380,3 +380,32 @@ table.table { width: 100%; border-collapse: collapse; font-size: 14px; }
   .stat.hero .stat-label, .stat.hero .stat-foot { color: #c3bdf7; }
 }
 @media (max-width: 640px) { .hide-sm { display: none !important; } }
+
+/* ---------- guided tour ---------- */
+.tour { position: fixed; inset: 0; z-index: 100; }
+.tour-backdrop { position: absolute; inset: 0; }
+.tour-backdrop.is-full { background: rgba(14, 12, 40, 0.6); }
+/* The hole: a clear box whose huge shadow dims everything else. */
+.tour-hole {
+  position: fixed; border-radius: 14px; pointer-events: none;
+  box-shadow: 0 0 0 2px var(--accent), 0 0 0 9999px rgba(14, 12, 40, 0.6);
+  transition: top 0.25s ease, left 0.25s ease, width 0.25s ease, height 0.25s ease;
+}
+.tour-card {
+  position: fixed; background: var(--surface); color: var(--text); border: 1px solid var(--line);
+  border-radius: 16px; padding: 18px 18px 16px; box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
+  animation: tour-in 0.18s ease-out;
+}
+@keyframes tour-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.tour-arrow { position: absolute; width: 14px; height: 14px; background: var(--surface); border: 1px solid var(--line); transform: rotate(45deg); }
+.tour-arrow.up { top: -8px; border-right: 0; border-bottom: 0; }
+.tour-arrow.down { bottom: -8px; border-left: 0; border-top: 0; }
+.tour-arrow.left { left: -8px; border-right: 0; border-top: 0; }
+.tour-count { font-size: 13px; font-weight: 700; color: var(--accent-ink); }
+.tour-title { font: 700 20px/1.25 var(--font-display); margin: 4px 0 0; }
+.tour-body { color: var(--muted); font-size: 15px; line-height: 1.5; margin: 6px 0 0; }
+.tour-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; }
+.tour-buttons { display: flex; gap: 8px; }
+.tour-skip { background: none; border: 0; padding: 6px 0; color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; }
+.tour-skip:hover { color: var(--text); text-decoration: underline; }
+@media (prefers-reduced-motion: reduce) { .tour-hole { transition: none; } .tour-card { animation: none; } }

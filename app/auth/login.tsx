@@ -209,7 +209,7 @@ export default function LoginScreen() {
           <ThemedText style={[styles.link, { color: theme.primary }]}>Set up a shop</ThemedText>
         </Pressable>
       </View>
-      <DevResetButton />
+      {/* <DevResetButton /> */}
     </View>
   );
 

@@ -23,6 +23,8 @@ interface ConfirmationModalProps {
   pinValue?: string;
   pinPlaceholder?: string;
   isLoading?: boolean;
+  /** The screen's own toast, so its messages (e.g. "Wrong PIN") show inside this popup. */
+  toast?: ReturnType<typeof useModalToast>;
 }
 
 export function ConfirmationModal({
@@ -43,9 +45,11 @@ export function ConfirmationModal({
   pinValue = '',
   pinPlaceholder = 'Enter PIN',
   isLoading = false,
+  toast: screenToast,
 }: ConfirmationModalProps) {
   const { theme } = useTheme();
-  const toast = useModalToast();
+  const ownToast = useModalToast();
+  const toast = screenToast ?? ownToast;
 
   const getIconAndColor = () => {
     switch (type) {

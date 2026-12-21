@@ -4,6 +4,7 @@ import { ReactNode } from "react";
 import { Pressable, StyleSheet, View, ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "../context/ThemeContext";
+import { useTourTarget } from "./tour/tourTargets";
 import { ThemedText } from "./ThemedText";
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -16,6 +17,8 @@ export type HeaderAction = {
   /** Small red dot, e.g. for urgent alerts. */
   dot?: boolean;
   disabled?: boolean;
+  /** Lets the app tour point at this button (see components/tour). */
+  tourId?: string;
 };
 
 type Props = {
@@ -89,10 +92,12 @@ export function ScreenHeader({ title, subtitle, back, actions, titleAccessory, r
 }
 
 /** The round icon button used in headers (and on the home screen). */
-export function RoundButton({ icon, label, onPress, dot, disabled }: HeaderAction) {
+export function RoundButton({ icon, label, onPress, dot, disabled, tourId }: HeaderAction) {
   const { theme } = useTheme();
+  const tour = useTourTarget(tourId);
   return (
     <Pressable
+      {...tour}
       onPress={onPress}
       disabled={disabled}
       hitSlop={6}

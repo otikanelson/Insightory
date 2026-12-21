@@ -1293,6 +1293,25 @@ exports.deleteStaffAccount = async (req, res) => {
     // Delete the staff account
     await User.deleteOne({ _id: staff._id });
 
+    // Their sales stay in the shop's records (the shop needs its sales history), but their name is
+    // taken off the activity log, and the owner sees that they left.
+    try {
+      const ActivityLog = require('../models/ActivityLog');
+      await ActivityLog.updateMany(
+        { storeId: staff.storeId, userId: staff._id },
+        { $set: { userName: 'Former staff' }, $unset: { userId: '' } }
+      );
+      await ActivityLog.create({
+        storeId: staff.storeId,
+        userName: 'Former staff',
+        role: 'staff',
+        type: 'staff_removed',
+        summary: 'A staff member deleted their account',
+      });
+    } catch (e) {
+      console.error('Activity log after account deletion:', e.message);
+    }
+
     console.log('✅ Staff account deleted:', staff._id);
 
     res.json({

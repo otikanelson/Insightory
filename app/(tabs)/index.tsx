@@ -7,6 +7,7 @@ import { ReactNode, useCallback, useState } from "react";
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ThemedText } from "../../components/ThemedText";
+import { useTourScroll, useTourTarget } from "../../components/tour/tourTargets";
 import { useAuth } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
 import { useAIPredictions } from "../../hooks/useAIPredictions";
@@ -165,11 +166,17 @@ export default function HomeScreen() {
   const startSale = () => router.push({ pathname: "/(tabs)/scan", params: { initialTab: "sales" } });
   const lookUp = () => router.push({ pathname: "/(tabs)/scan", params: { initialTab: "lookup" } });
 
+  // What the app tour points at (components/tour).
+  const heroTarget = useTourTarget("home.hero", "home");
+  const tourScroll = useTourScroll("home");
+  const iconsTarget = useTourTarget("home.icons", "home");
+
   if (!isAuthenticated) return <View style={{ flex: 1, backgroundColor: theme.background }} />;
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.background }}>
       <ScrollView
+        {...tourScroll}
         contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 12 }]}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={onRefresh} tintColor={theme.primary} />}
@@ -187,7 +194,7 @@ export default function HomeScreen() {
               </ThemedText>
             ) : null}
           </View>
-          <View style={styles.topIcons}>
+          <View {...iconsTarget} style={styles.topIcons}>
             <IconButton theme={theme} icon="notifications-outline" label="Alerts" dot={urgentAlerts > 0} onPress={() => router.push("/alerts")} />
             <IconButton theme={theme} icon="settings-outline" label="Settings" onPress={() => router.push("/settings")} />
             <IconButton theme={theme} icon="person-outline" label="Profile" onPress={() => router.push("/profile")} />
@@ -195,7 +202,7 @@ export default function HomeScreen() {
         </View>
 
         {/* The main job */}
-        <View style={[styles.hero, { backgroundColor: theme.primary }]}>
+        <View {...heroTarget} style={[styles.hero, { backgroundColor: theme.primary }]}>
           {canSell ? (
             <>
               <ThemedText style={styles.heroLabel}>Sold today</ThemedText>
@@ -234,7 +241,7 @@ export default function HomeScreen() {
         </View>
 
         {/* Only what needs doing */}
-        <Section theme={theme} title="Needs attention">
+        <Section theme={theme} title="Needs attention" tourId="home.attention" tourScroller="home">
           {attention.length === 0 ? (
             <View style={styles.allClear}>
               <Ionicons name="checkmark-circle" size={20} color={theme.success} />
@@ -357,13 +364,14 @@ export default function HomeScreen() {
 
 // ---- small pieces ----
 
-function Section({ theme, title, children }: { theme: Theme; title: string; children: ReactNode }) {
+function Section({ theme, title, children, tourId, tourScroller }: { theme: Theme; title: string; children: ReactNode; tourId?: string; tourScroller?: string }) {
+  const tour = useTourTarget(tourId, tourScroller);
   return (
     <View style={styles.section}>
       <ThemedText style={[styles.sectionTitle, { color: theme.text }]} accessibilityRole="header">
         {title}
       </ThemedText>
-      <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>{children}</View>
+      <View {...tour} style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>{children}</View>
     </View>
   );
 }

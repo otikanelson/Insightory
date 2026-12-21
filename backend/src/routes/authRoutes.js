@@ -52,6 +52,9 @@ router.get('/staff', authenticate, tenantFilter, authController.getStaff);
 router.get('/staff/:id', authenticate, tenantFilter, authController.getStaffById);
 router.put('/staff/:id', authenticate, tenantFilter, authController.updateStaff);
 router.patch('/staff/:id/permissions', authenticate, tenantFilter, track('permissions_changed', (req) => ({ summary: 'Changed what a staff member can do', details: { staffId: req.params.id, permissions: req.body.permissions } })), authController.updateStaffPermissions);
+// A staff member deleting their own account. This must come before '/staff/:id', or Express
+// reads "account" as a staff id and sends the request to the owner-only delete instead.
+router.delete('/staff/account', authenticate, authController.deleteStaffAccount);
 router.delete('/staff/:id', authenticate, tenantFilter, track('staff_removed', simple('Removed a staff member')), authController.deleteStaff);
 
 // Admin impersonate staff
@@ -68,7 +71,6 @@ router.post('/admin/reset-security-pin', authenticate, authController.resetSecur
 
 // Delete accounts
 router.delete('/admin/account', authenticate, authController.deleteAdminAccount);
-router.delete('/staff/account', authenticate, authController.deleteStaffAccount);
 
 // Shop codes: find a shop, pick yourself, ask to join (public)
 const shopAccess = require('../controllers/shopAccessController');

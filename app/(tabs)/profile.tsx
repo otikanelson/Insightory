@@ -15,7 +15,8 @@ import {
     View
 } from "react-native";
 import { ThemedText } from '../../components/ThemedText';
-import { useAuth } from '../../context/AuthContext';
+import { LAST_ACCOUNT_KEY, useAuth } from '../../context/AuthContext';
+import Toast from 'react-native-toast-message';
 import { useTheme } from '../../context/ThemeContext';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { ScreenHeader } from "../../components/ScreenHeader";
@@ -41,48 +42,33 @@ export default function ProfileScreen() {
   };
 
   const confirmDeleteAccount = async () => {
+    if (!/^\d{4}$/.test(deletePin)) {
+      modalToast.show({ type: 'error', title: 'Enter your PIN', message: 'Type the 4-digit PIN you sign in with' });
+      return;
+    }
+    setIsDeleting(true);
     try {
-      setIsDeleting(true);
-      
-      if (!deletePin || deletePin.length !== 4) {
-        modalToast.show({ type: 'error', title: 'Invalid PIN', message: 'Please enter your 4-digit PIN' });
-        setIsDeleting(false);
-        return;
-      }
+      // The server checks the PIN, so this works even on a phone that never stored it.
+      const res = await axios.delete(`${API_URL}/auth/staff/account`, { data: { pin: deletePin }, timeout: 20000 });
+      if (!res.data?.success) throw Object.assign(new Error(res.data?.error), { handled: true });
 
-      const storedPin = await AsyncStorage.getItem('staff_login_pin');
-      
-      if (deletePin !== storedPin) {
-        modalToast.show({ type: 'error', title: 'Incorrect PIN', message: 'The PIN you entered is wrong' });
-        setIsDeleting(false);
-        return;
-      }
-
-      const token = await AsyncStorage.getItem('auth_session_token');
-      
-      const response = await fetch(`${API_URL}/auth/staff/account`, {
-        method: 'DELETE',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-        body: JSON.stringify({ pin: deletePin }),
-      });
-
-      const data = await response.json();
-
-      if (data.success) {
-        modalToast.show({ type: 'success', title: 'Account Deleted', message: 'Your account has been permanently deleted' });
-        // Preserve onboarding completion status before clearing
-        const onboardingComplete = await AsyncStorage.getItem('onboarding_complete');
-        await AsyncStorage.clear();
-        if (onboardingComplete) {
-          await AsyncStorage.setItem('onboarding_complete', onboardingComplete);
-        }
-        setTimeout(() => router.replace('/auth/setup' as any), 1500);
+      // Forget this account on the phone: sign out, and don't greet them on the sign-in screen.
+      await AsyncStorage.removeItem(LAST_ACCOUNT_KEY);
+      setShowDeleteModal(false);
+      setDeletePin('');
+      await logout();
+      Toast.show({ type: 'success', text1: 'Account deleted', text2: 'You’ve left the shop' });
+      router.replace('/onboarding' as any);
+    } catch (e: any) {
+      const status = e?.response?.status;
+      const msg: string = e?.response?.data?.error || (e?.handled ? e.message : '');
+      if (status === 401) {
+        modalToast.show({ type: 'error', title: 'Wrong PIN', message: 'That isn’t the PIN you sign in with' });
+      } else if (!e?.response && !e?.handled) {
+        modalToast.show({ type: 'error', title: 'No connection', message: 'Check your internet connection and try again' });
       } else {
-        modalToast.show({ type: 'error', title: 'Delete Failed', message: data.error || 'Could not delete account' });
+        modalToast.show({ type: 'error', title: 'Couldn’t delete your account', message: msg || 'Try again in a moment' });
       }
-    } catch (error) {
-      console.error('Delete account error:', error);
-      modalToast.show({ type: 'error', title: 'Error', message: 'Could not delete account' });
     } finally {
       setIsDeleting(false);
     }
@@ -344,6 +330,7 @@ export default function ProfileScreen() {
           pinValue={deletePin}
           pinPlaceholder="Staff PIN"
           isLoading={isDeleting}
+          toast={modalToast}
         />
       )}
     </View>

@@ -14,6 +14,7 @@ import {
 } from "react-native";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemedText } from "../ThemedText";
+import { useTourTarget } from "../tour/tourTargets";
 
 /*
  * The parts every settings-style page is built from, so they all share one look:
@@ -66,6 +67,8 @@ export function Group({
   children,
   style,
   plain,
+  tourId,
+  tourScroller,
 }: {
   title?: string;
   /** A short note under the card. */
@@ -76,8 +79,13 @@ export function Group({
   style?: ViewStyle;
   /** No card around the content (for custom blocks). */
   plain?: boolean;
+  /** Lets the app tour point at this group's card (see components/tour). */
+  tourId?: string;
+  /** The useTourScroll id of the list this group is in. */
+  tourScroller?: string;
 }) {
   const { theme } = useTheme();
+  const tour = useTourTarget(tourId, tourScroller);
   const items = Children.toArray(children).filter(Boolean);
   return (
     <View style={[styles.group, style]}>
@@ -96,7 +104,7 @@ export function Group({
       {plain ? (
         children
       ) : (
-        <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+        <View {...tour} style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
           {items.map((child, i) => (
             <Fragment key={isValidElement(child) && child.key != null ? child.key : i}>
               {i > 0 ? <View style={[styles.divider, { backgroundColor: theme.border }]} /> : null}

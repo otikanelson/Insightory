@@ -73,7 +73,7 @@ export default function Overview() {
       </div>
 
       <div className="grid grid-4" style={{ marginBottom: 16 }}>
-        <div className="card stat hero">
+        <div className="card stat hero" data-tour="sold-today">
           <div className="stat-label">Sold today</div>
           <div className="stat-value">{sales.loading && !sales.data ? "…" : naira(figures.t)}</div>
           <div className="stat-foot">{figures.tCount === 0 ? "No sales yet today" : count(figures.tCount, "sale")}</div>
@@ -96,7 +96,7 @@ export default function Overview() {
       </div>
 
       <div className="grid grid-main" style={{ marginBottom: 16 }}>
-        <div className="card">
+        <div className="card" data-tour="sales-chart">
           <div className="card-head">
             <h2 className="card-title">Sales, last 30 days</h2>
             <span className="card-note">{naira(figures.monthTotal)}</span>
@@ -107,7 +107,7 @@ export default function Overview() {
           <ColumnChart data={figures.days} format={naira} axisFormat={nairaShort} ariaLabel="Sales per day over the last 30 days" height={256} />
         </div>
 
-        <div className="card">
+        <div className="card" data-tour="attention">
           <div className="card-head">
             <h2 className="card-title">Needs attention</h2>
           </div>

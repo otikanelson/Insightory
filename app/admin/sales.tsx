@@ -32,6 +32,7 @@ import { useProducts } from "../../hooks/useProducts";
 import { useAlerts } from "../../hooks/useAlerts";
 import { Group, Row } from "../../components/settings/SettingsKit";
 import { ScreenHeader } from "../../components/ScreenHeader";
+import { useTourScroll, useTourTarget } from "../../components/tour/tourTargets";
 
 const { width } = Dimensions.get("window");
 
@@ -73,6 +74,9 @@ export default function AdminSales() {
   const [showFefoModal, setShowFefoModal] = useState(false);
   const [showProductPicker, setShowProductPicker] = useState(false);
   const [activeTab, setActiveTab] = useState<"dashboard" | "history">("dashboard");
+  // What the app tour points at (components/tour).
+  const heroTarget = useTourTarget("admin.hero", "admin.home");
+  const tourScroll = useTourScroll("admin.home");
   // Selling is a staff job; the owner can still ring up a sale from a sheet over the overview.
   const [showCheckout, setShowCheckout] = useState(false);
   const sheetToast = useModalToast();
@@ -320,12 +324,13 @@ export default function AdminSales() {
 
     return (
       <ScrollView
+        {...tourScroll}
         contentContainerStyle={styles.dashScroll}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={loadingHistory} onRefresh={fetchSalesHistory} tintColor={theme.primary} />}
       >
         {/* Takings */}
-        <View style={[styles.hero, { backgroundColor: theme.primary }]}>
+        <View {...heroTarget} style={[styles.hero, { backgroundColor: theme.primary }]}>
           <ThemedText style={styles.heroLabel}>Sold today</ThemedText>
           <ThemedText style={styles.heroValue} adjustsFontSizeToFit numberOfLines={1}>
             {formatCurrency(revenueStats.today)}
@@ -375,7 +380,7 @@ export default function AdminSales() {
         </Group>
 
         {/* Needs attention */}
-        <Group title="Needs attention">
+        <Group title="Needs attention" tourId="admin.attention" tourScroller="admin.home">
           {attention.length === 0 ? (
             <Row icon="checkmark-circle" tone="success" title="Nothing needs attention" />
           ) : (
@@ -600,9 +605,9 @@ export default function AdminSales() {
             title={activeTab === "dashboard" ? `Hey, ${firstName}` : "Sales history"}
             subtitle={user?.storeName || "How the shop is selling"}
             actions={[
-              { icon: "cart-outline", label: "Sell", onPress: () => setShowCheckout(true) },
+              { icon: "cart-outline", label: "Sell", onPress: () => setShowCheckout(true), tourId: "admin.sell" },
               { icon: "person-outline", label: "Profile", onPress: () => router.push("/admin/settings/profile") },
-              { icon: "settings-outline", label: "Settings", onPress: () => router.push("/admin/settings") },
+              { icon: "settings-outline", label: "Settings", onPress: () => router.push("/admin/settings"), tourId: "admin.settings" },
             ]}
           />
 
