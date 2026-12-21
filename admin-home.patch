@@ -1,0 +1,409 @@
+diff --git a/app/admin/_layout.tsx b/app/admin/_layout.tsx
+index b4d785b..b44a435 100644
+--- a/app/admin/_layout.tsx
++++ b/app/admin/_layout.tsx
+@@ -263,10 +263,10 @@ export default function AdminLayout() {
+         <Tabs.Screen
+           name="sales"
+           options={{
+-            title: "SALES",
++            title: "HOME",
+             tabBarIcon: ({ color, focused }) => (
+               <Ionicons
+-                name={focused ? "cart" : "cart-outline"}
++                name={focused ? "home" : "home-outline"}
+                 size={22}
+                 color={color}
+               />
+diff --git a/app/admin/sales.tsx b/app/admin/sales.tsx
+index 685ee26..e0f2fad 100644
+--- a/app/admin/sales.tsx
++++ b/app/admin/sales.tsx
+@@ -22,6 +22,8 @@ import {
+ import { useSafeAreaInsets } from "react-native-safe-area-context";
+ import Toast from "react-native-toast-message";
+ import { AddProductModal } from "../../components/AddProductModal";
++import { ModalToast, useModalToast } from "../../components/ModalToast";
++import { markSaleCompleted } from "../../utils/saleHandoff";
+ import { PendingJoinBanner } from "../../components/PendingJoinBanner";
+ import { DisabledFeatureOverlay } from "../../components/DisabledFeatureOverlay";
+ import { useTheme } from "../../context/ThemeContext";
+@@ -66,7 +68,10 @@ export default function AdminSales() {
+   const [isSyncing, setIsSyncing] = useState(false);
+   const [showFefoModal, setShowFefoModal] = useState(false);
+   const [showProductPicker, setShowProductPicker] = useState(false);
+-  const [activeTab, setActiveTab] = useState<"dashboard" | "checkout" | "history">("dashboard");
++  const [activeTab, setActiveTab] = useState<"dashboard" | "history">("dashboard");
++  // Selling is a staff job; the owner can still ring up a sale from a sheet over the overview.
++  const [showCheckout, setShowCheckout] = useState(false);
++  const sheetToast = useModalToast();
+   const { user, role, isAuthenticated, loading: authLoading } = useAuth();
+   const [salesHistory, setSalesHistory] = useState<SaleRecord[]>([]);
+   const [revenueStats, setRevenueStats] = useState<RevenueStats>({
+@@ -134,8 +139,7 @@ export default function AdminSales() {
+       try {
+         const parsedCart = JSON.parse(cartData);
+         setCart(parsedCart);
+-        setActiveTab("checkout");
+-        Toast.show({ type: 'success', text1: 'Cart Loaded', text2: `${parsedCart.length} items ready for checkout` });
++        setShowCheckout(true);
+       } catch (error) {
+         console.error('Error parsing cart data:', error);
+       }
+@@ -163,13 +167,15 @@ export default function AdminSales() {
+       await axios.post(`${API_BASE}/products/process-sale`, { items: saleData });
+       setCart([]);
+       setShowFefoModal(false);
++      setShowCheckout(false);
++      markSaleCompleted();
+       refresh();
+       fetchSalesHistory();
+-      Toast.show({ type: "success", text1: "Transaction Complete", text2: "Inventory updated via FEFO logic" });
+-      router.push({ pathname: "/admin/scan", params: { clearCart: "true" } });
++      Toast.show({ type: "success", text1: "Sale complete", text2: "Stock updated, oldest batches first" });
+     } catch (err) {
+       console.error("Sale Error:", err);
+-      Toast.show({ type: "error", text1: "Transaction Failed", text2: "Could not process sale" });
++      setShowFefoModal(false);
++      sheetToast.show({ type: "error", title: "Sale not saved", message: "Check your connection and try again." });
+     } finally {
+       setIsSyncing(false);
+     }
+@@ -295,15 +301,17 @@ export default function AdminSales() {
+               Hey, {firstName} 👋
+             </ThemedText>
+             <ThemedText style={[styles.greetingSubtitle, { color: theme.subtext }]}>
+-              Here's your sales overview
++              How the shop is selling
+             </ThemedText>
+           </View>
+           <Pressable
+-            style={[styles.newSaleBtn, { backgroundColor: theme.primary }]}
+-            onPress={() => setActiveTab("checkout")}
++            style={[styles.newSaleBtn, { borderColor: theme.border, backgroundColor: theme.surface }]}
++            onPress={() => setShowCheckout(true)}
++            accessibilityRole="button"
++            accessibilityLabel="Sell"
+           >
+-            <Ionicons name="add" size={16} color="#FFF" />
+-            <ThemedText style={styles.newSaleBtnText}>New Sale</ThemedText>
++            <Ionicons name="cart-outline" size={15} color={theme.text} />
++            <ThemedText style={[styles.newSaleBtnText, { color: theme.text }]}>Sell</ThemedText>
+           </Pressable>
+         </View>
+ 
+@@ -415,35 +423,6 @@ export default function AdminSales() {
+         {/* Quick Actions */}
+         <ThemedText style={[styles.sectionTitle, { color: theme.text, marginBottom: 12 }]}>Quick Actions</ThemedText>
+         <View style={styles.actionGrid}>
+-          <Pressable
+-            style={[styles.actionTile, { backgroundColor: theme.primary }]}
+-            onPress={() => router.push("/admin/scan")}
+-          >
+-            <View style={[styles.actionTileIcon, { backgroundColor: "rgba(255,255,255,0.2)" }]}>
+-              <Ionicons name="scan" size={22} color="#FFF" />
+-            </View>
+-            <ThemedText style={styles.actionTileTextWhite}>Scan & Sell</ThemedText>
+-            <ThemedText style={styles.actionTileSubWhite}>Barcode scanner</ThemedText>
+-          </Pressable>
+-
+-          <Pressable
+-            style={[styles.actionTile, { backgroundColor: theme.surface, borderColor: theme.border, borderWidth: 1 }]}
+-            onPress={() => {
+-              if (products.length > 0) {
+-                setShowProductPicker(true);
+-                setActiveTab("checkout");
+-              } else {
+-                Toast.show({ type: 'error', text1: 'No Products', text2: 'Add products to inventory first' });
+-              }
+-            }}
+-          >
+-            <View style={[styles.actionTileIcon, { backgroundColor: "#34C75918" }]}>
+-              <Ionicons name="add-circle-outline" size={22} color="#34C759" />
+-            </View>
+-            <ThemedText style={[styles.actionTileText, { color: theme.text }]}>Manual Sale</ThemedText>
+-            <ThemedText style={[styles.actionTileSub, { color: theme.subtext }]}>Add products</ThemedText>
+-          </Pressable>
+-
+           <Pressable
+             style={[styles.actionTile, { backgroundColor: theme.surface, borderColor: theme.border, borderWidth: 1 }]}
+             onPress={() => setActiveTab("history")}
+@@ -551,18 +530,15 @@ export default function AdminSales() {
+   // ─── Checkout Tab ─────────────────────────────────────────────────────────────
+   const renderCheckout = () => (
+     <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+-      <View style={styles.checkoutHeader}>
+-        <ThemedText style={[styles.checkoutTitle, { color: theme.text }]}>New Transaction</ThemedText>
+-        <ThemedText style={[styles.checkoutSubtitle, { color: theme.subtext }]}>
+-          Add products to complete a sale
+-        </ThemedText>
+-      </View>
+ 
+       {/* Quick Add Buttons */}
+       <View style={styles.checkoutActions}>
+         <Pressable
+           style={[styles.checkoutActionBtn, { backgroundColor: theme.primary }]}
+-          onPress={() => router.push("/admin/scan")}
++          onPress={() => {
++            setShowCheckout(false);
++            router.push({ pathname: "/admin/scan", params: { initialTab: "sales" } });
++          }}
+         >
+           <Ionicons name="scan" size={20} color="#FFF" />
+           <ThemedText style={styles.checkoutActionTextWhite}>Scan Barcode</ThemedText>
+@@ -573,7 +549,7 @@ export default function AdminSales() {
+             if (products.length > 0) {
+               setShowProductPicker(true);
+             } else {
+-              Toast.show({ type: 'error', text1: 'No Products', text2: 'Add products to inventory first' });
++              sheetToast.show({ type: 'error', title: 'No products yet', message: 'Add products to inventory first' });
+             }
+           }}
+         >
+@@ -651,7 +627,7 @@ export default function AdminSales() {
+             if (products.length > 0) {
+               setShowProductPicker(true);
+             } else {
+-              Toast.show({ type: 'error', text1: 'No Products', text2: 'Add products to inventory first' });
++              sheetToast.show({ type: 'error', title: 'No products yet', message: 'Add products to inventory first' });
+             }
+           }}
+         >
+@@ -747,10 +723,10 @@ export default function AdminSales() {
+             <View style={styles.headerTop}>
+               <View>
+                 <ThemedText style={[styles.headerEyebrow, { color: isDark ? "#000" : "rgba(255,255,255,0.75)" }]}>
+-                  SALES DASHBOARD
++                  YOUR SHOP
+                 </ThemedText>
+                 <ThemedText style={[styles.headerTitle, { color: "#000" }]}>
+-                  {activeTab === "dashboard" ? "Overview" : activeTab === "checkout" ? "New Sale" : "History"}
++                  {activeTab === "dashboard" ? "Overview" : "Sales history"}
+                 </ThemedText>
+               </View>
+               <View style={styles.headerIcons}>
+@@ -769,19 +745,19 @@ export default function AdminSales() {
+ 
+           {/* Tab Bar */}
+           <View style={[styles.tabBar, { backgroundColor: theme.background, borderBottomColor: theme.border }]}>
+-            {(["dashboard", "checkout", "history"] as const).map((tab) => (
++            {(["dashboard", "history"] as const).map((tab) => (
+               <Pressable
+                 key={tab}
+                 style={[styles.tabBarItem, activeTab === tab && { borderBottomColor: theme.primary }]}
+                 onPress={() => setActiveTab(tab)}
+               >
+                 <Ionicons
+-                  name={tab === "dashboard" ? "grid-outline" : tab === "checkout" ? "cart-outline" : "time-outline"}
++                  name={tab === "dashboard" ? "grid-outline" : "time-outline"}
+                   size={16}
+                   color={activeTab === tab ? theme.primary : theme.subtext}
+                 />
+                 <ThemedText style={[styles.tabBarText, { color: activeTab === tab ? theme.primary : theme.subtext }]}>
+-                  {tab === "dashboard" ? "Dashboard" : tab === "checkout" ? "Checkout" : "History"}
++                  {tab === "dashboard" ? "Overview" : "History"}
+                 </ThemedText>
+               </Pressable>
+             ))}
+@@ -789,60 +765,72 @@ export default function AdminSales() {
+ 
+           {/* Tab Content */}
+           {activeTab === "dashboard" && renderDashboard()}
+-          {activeTab === "checkout" && renderCheckout()}
+           {activeTab === "history" && renderHistory()}
+ 
+-          {/* FEFO Confirmation Modal */}
+-          <Modal visible={showFefoModal} transparent animationType="fade">
+-            <View style={styles.modalOverlay}>
+-              <View style={[styles.modalContent, { backgroundColor: theme.surface }]}>
+-                <View style={[styles.modalIconBox, { backgroundColor: theme.primary + "18" }]}>
+-                  <Ionicons name="shield-checkmark-outline" size={36} color={theme.primary} />
+-                </View>
+-                <ThemedText style={[styles.modalTitle, { color: theme.text }]}>Confirm Transaction</ThemedText>
+-                <ThemedText style={[styles.modalText, { color: theme.subtext }]}>
+-                  Inventory will be deducted using FEFO logic. This cannot be undone.
+-                </ThemedText>
+-                {isSyncing ? (
+-                  <ActivityIndicator size="large" color={theme.primary} style={{ marginVertical: 20 }} />
+-                ) : (
+-                  <View style={styles.modalActions}>
+-                    <Pressable
+-                      style={[styles.modalButton, { backgroundColor: theme.background, borderColor: theme.border }]}
+-                      onPress={() => setShowFefoModal(false)}
+-                    >
+-                      <ThemedText style={[styles.modalButtonText, { color: theme.text }]}>Cancel</ThemedText>
+-                    </Pressable>
+-                    <Pressable
+-                      style={[styles.modalButton, { backgroundColor: theme.primary }]}
+-                      onPress={finalizeSale}
+-                    >
+-                      <ThemedText style={[styles.modalButtonText, { color: "#FFF" }]}>Complete Sale</ThemedText>
+-                    </Pressable>
++          {/* Sell sheet: the cart, over the overview. Its popups live inside it so they show on iOS. */}
++          <Modal visible={showCheckout} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowCheckout(false)}>
++            <View style={{ flex: 1, backgroundColor: theme.background }}>
++              <View style={[styles.sheetHeader, { borderBottomColor: theme.border }]}>
++                <ThemedText style={[styles.sheetTitle, { color: theme.text }]}>New sale</ThemedText>
++                <Pressable onPress={() => setShowCheckout(false)} hitSlop={12} accessibilityRole="button" accessibilityLabel="Close">
++                  <Ionicons name="close" size={26} color={theme.text} />
++                </Pressable>
++              </View>
++              {renderCheckout()}
++            {/* FEFO Confirmation Modal */}
++            <Modal visible={showFefoModal} transparent animationType="fade">
++              <View style={styles.modalOverlay}>
++                <View style={[styles.modalContent, { backgroundColor: theme.surface }]}>
++                  <View style={[styles.modalIconBox, { backgroundColor: theme.primary + "18" }]}>
++                    <Ionicons name="shield-checkmark-outline" size={36} color={theme.primary} />
+                   </View>
+-                )}
++                  <ThemedText style={[styles.modalTitle, { color: theme.text }]}>Complete this sale?</ThemedText>
++                  <ThemedText style={[styles.modalText, { color: theme.subtext }]}>
++                    Stock is taken from the batches that expire first. This can’t be undone.
++                  </ThemedText>
++                  {isSyncing ? (
++                    <ActivityIndicator size="large" color={theme.primary} style={{ marginVertical: 20 }} />
++                  ) : (
++                    <View style={styles.modalActions}>
++                      <Pressable
++                        style={[styles.modalButton, { backgroundColor: theme.background, borderColor: theme.border }]}
++                        onPress={() => setShowFefoModal(false)}
++                      >
++                        <ThemedText style={[styles.modalButtonText, { color: theme.text }]}>Cancel</ThemedText>
++                      </Pressable>
++                      <Pressable
++                        style={[styles.modalButton, { backgroundColor: theme.primary }]}
++                        onPress={finalizeSale}
++                      >
++                        <ThemedText style={[styles.modalButtonText, { color: "#FFF" }]}>Complete Sale</ThemedText>
++                      </Pressable>
++                    </View>
++                  )}
++                </View>
+               </View>
++            </Modal>
++
++            {/* Product Picker Modal */}
++            <AddProductModal
++              visible={showProductPicker}
++              products={products}
++              onClose={() => setShowProductPicker(false)}
++              onSelectProduct={(item) => {
++                const existingItem = cart.find(c => c._id === item._id);
++                if (existingItem) {
++                  sheetToast.show({ type: 'info', title: 'Already in the cart', message: 'Change the quantity there' });
++                } else {
++                  setCart([...cart, { ...item, quantity: 1 }]);
++                  sheetToast.show({ type: 'success', title: 'Added', message: item.name });
++                }
++                setShowProductPicker(false);
++              }}
++              emptyMessage="No products available"
++            />
++              <ModalToast toast={sheetToast} />
+             </View>
+           </Modal>
+ 
+-          {/* Product Picker Modal */}
+-          <AddProductModal
+-            visible={showProductPicker}
+-            products={products}
+-            onClose={() => setShowProductPicker(false)}
+-            onSelectProduct={(item) => {
+-              const existingItem = cart.find(c => c._id === item._id);
+-              if (existingItem) {
+-                Toast.show({ type: 'info', text1: 'Already in Cart', text2: 'Adjust quantity in cart' });
+-              } else {
+-                setCart([...cart, { ...item, quantity: 1 }]);
+-                Toast.show({ type: 'success', text1: 'Product Added', text2: item.name });
+-              }
+-              setShowProductPicker(false);
+-            }}
+-            emptyMessage="No products available"
+-          />
+-
+           {/* Sale Details Modal */}
+           <Modal visible={showSaleDetails} transparent animationType="slide">
+             <View style={styles.modalOverlay}>
+@@ -963,13 +951,26 @@ const styles = StyleSheet.create({
+     fontSize: 13,
+     marginTop: 2,
+   },
++  sheetHeader: {
++    flexDirection: "row",
++    alignItems: "center",
++    justifyContent: "space-between",
++    paddingHorizontal: 20,
++    paddingVertical: 16,
++    borderBottomWidth: 1,
++  },
++  sheetTitle: {
++    fontSize: 20,
++    fontWeight: "700",
++  },
+   newSaleBtn: {
+     flexDirection: "row",
+     alignItems: "center",
+     gap: 6,
+-    paddingHorizontal: 14,
+-    paddingVertical: 9,
++    paddingHorizontal: 12,
++    paddingVertical: 7,
+     borderRadius: 20,
++    borderWidth: 1,
+   },
+   newSaleBtnText: {
+     color: "#FFF",
+diff --git a/app/admin/scan.tsx b/app/admin/scan.tsx
+index c89d8c3..53f7c9a 100644
+--- a/app/admin/scan.tsx
++++ b/app/admin/scan.tsx
+@@ -28,6 +28,7 @@ import { ThemedText } from '../../components/ThemedText';
+ import { useTheme } from "../../context/ThemeContext";
+ import { hasSecurityPIN } from "../../utils/securityPINCheck";
+ import { ModalToast, useModalToast } from "@/components/ModalToast";
++import { consumeSaleCompleted } from '@/utils/saleHandoff';
+ 
+ const { height, width } = Dimensions.get("window");
+ 
+@@ -49,8 +50,8 @@ export default function AdminScanScreen() {
+   const [permission, requestPermission] = useCameraPermissions();
+   console.log('📷 [ADMIN-SCAN] Camera permission state:', permission?.granted);
+ 
+-  // Initialize mode from params or default to sales
+-  const initialMode = (params.initialTab as "lookup" | "sales" | "register") || "sales";
++  // The owner's scanner is for looking things up; selling is opt-in (the Sell sheet opens it in sales mode).
++  const initialMode = (params.initialTab as "lookup" | "sales" | "register") || "lookup";
+   const [mode, setMode] = useState<"lookup" | "sales" | "register">(initialMode);
+ 
+   // Scanner State
+@@ -130,11 +131,18 @@ export default function AdminScanScreen() {
+         // Only increment camera key if there was an error or if explicitly needed
+         // Don't increment on every focus to prevent unnecessary re-mounting
+         
+-        // Clear cart if clearCart param is set
+-        if (params.clearCart === 'true') {
++        // Clear the cart if the sale was finished on the overview
++        if (params.clearCart === 'true' || consumeSaleCompleted()) {
+           console.log('🛒 [ADMIN-SCAN] Clearing cart...');
+           setCart([]);
+         }
++
++        // Opened for a specific job (e.g. "Scan barcode" in the Sell sheet)
++        const wanted = params.initialTab;
++        if (wanted === 'lookup' || wanted === 'sales' || wanted === 'register') {
++          setMode(wanted);
++          router.setParams({ initialTab: undefined }); // apply once, not on every later visit
++        }
+       } catch (err) {
+         console.error('❌ [ADMIN-SCAN] Error during focus effect:', err);
+       }
+@@ -145,7 +153,7 @@ export default function AdminScanScreen() {
+         setIsMounted(false);
+         setTorch(false);
+       };
+-    }, [params.clearCart])
++    }, [params.clearCart, params.initialTab])
+   );
+ 
+   // Reset when mode changes

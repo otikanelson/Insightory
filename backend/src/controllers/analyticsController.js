@@ -903,14 +903,20 @@ exports.getVelocityPredictions = async (req, res) => {
         },
       },
     ]);
-
     if (productVelocities.length === 0) {
+      // Same shape as the normal answer, so the app can always read `days`.
+      const days = [];
+      for (let i = -3; i <= 3; i++) {
+        const d = new Date();
+        d.setDate(d.getDate() + i);
+        days.push({ date: d.toISOString().split('T')[0], value: 0, isActual: i <= 0 });
+      }
       return res.status(200).json({
         success: true,
         data: {
-          dailyPredictions: Array(7).fill(0),
+          days,
+          totalDailyRevenue: 0,
           confidence: 'low',
-          message: 'No sales data available for predictions',
           productBreakdown: [],
         },
       });

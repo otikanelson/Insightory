@@ -1,11 +1,11 @@
-import { API_URL } from '@/config/api';
+import { API_URL } from "@/config/api";
 import { DisabledFeatureOverlay } from "@/components/DisabledFeatureOverlay";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "expo-router";
 import axios from "axios";
-import * as FileSystem from 'expo-file-system/legacy';
+import * as FileSystem from "expo-file-system/legacy";
 import { useRouter } from "expo-router";
-import * as Sharing from 'expo-sharing';
+import * as Sharing from "expo-sharing";
 import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -14,31 +14,40 @@ import {
   RefreshControl,
   ScrollView,
   StyleSheet,
-  View
+  View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Toast from "react-native-toast-message";
-import { ThemedText } from '../../components/ThemedText';
+import { ThemedText } from "../../components/ThemedText";
 import { useTheme } from "../../context/ThemeContext";
 import { useAIPredictions } from "../../hooks/useAIPredictions";
 import { useAnalytics } from "../../hooks/useAnalytics";
 import { useFeatureAccess } from "../../hooks/useFeatureAccess";
 
-
-
 export default function AdminStats() {
   const { theme } = useTheme();
   const router = useRouter();
-  const { dashboardData, loading, refresh, velocityPredictions, fetchVelocityPredictions } = useAnalytics();
-  const { quickInsights } = useAIPredictions({ enableWebSocket: true, autoFetch: true });
+  const {
+    dashboardData,
+    loading,
+    refresh,
+    velocityPredictions,
+    fetchVelocityPredictions,
+  } = useAnalytics();
+  const { quickInsights } = useAIPredictions({
+    enableWebSocket: true,
+    autoFetch: true,
+  });
   const insets = useSafeAreaInsets();
-  
+
   // Check feature access for viewing analytics
-  const viewAccess = useFeatureAccess('viewAnalytics');
-  const exportAccess = useFeatureAccess('exportData');
-  
+  const viewAccess = useFeatureAccess("viewAnalytics");
+  const exportAccess = useFeatureAccess("exportData");
+
   const [selectedPeriod, setSelectedPeriod] = useState<"7" | "30">("30");
-  const [selectedTab, setSelectedTab] = useState<"overview" | "products" | "categories" | "accuracy">("overview");
+  const [selectedTab, setSelectedTab] = useState<
+    "overview" | "products" | "categories" | "accuracy"
+  >("overview");
   const [categoryData, setCategoryData] = useState<any[]>([]);
   const [salesTrends, setSalesTrends] = useState<any>(null);
   const [loadingCategories, setLoadingCategories] = useState(false);
@@ -54,7 +63,7 @@ export default function AdminStats() {
     useCallback(() => {
       refresh();
       fetchVelocityPredictions();
-    }, [refresh, fetchVelocityPredictions])
+    }, [refresh, fetchVelocityPredictions]),
   );
 
   // Fetch category data
@@ -67,7 +76,7 @@ export default function AdminStats() {
           setCategoryData(response.data.data);
         }
       } catch (error) {
-        console.error('Error fetching category data:', error);
+        console.error("Error fetching category data:", error);
       } finally {
         setLoadingCategories(false);
       }
@@ -80,12 +89,14 @@ export default function AdminStats() {
   useEffect(() => {
     const fetchTrends = async () => {
       try {
-        const response = await axios.get(`${API_URL}/analytics/sales-trends?days=${selectedPeriod}`);
+        const response = await axios.get(
+          `${API_URL}/analytics/sales-trends?days=${selectedPeriod}`,
+        );
         if (response.data.success) {
           setSalesTrends(response.data.data);
         }
       } catch (error) {
-        console.error('Error fetching sales trends:', error);
+        console.error("Error fetching sales trends:", error);
       }
     };
 
@@ -96,99 +107,114 @@ export default function AdminStats() {
   const handleExportCSV = async () => {
     try {
       setExportingCSV(true);
-      
+
       // Fetch all AI insights data
       const [dashboardRes, categoryRes, trendsRes] = await Promise.all([
         axios.get(`${API_URL}/analytics/dashboard`),
         axios.get(`${API_URL}/analytics/by-category`),
-        axios.get(`${API_URL}/analytics/sales-trends?days=${selectedPeriod}`)
+        axios.get(`${API_URL}/analytics/sales-trends?days=${selectedPeriod}`),
       ]);
-      
-      const summary = dashboardRes.data.success ? dashboardRes.data.data.summary : null;
+
+      const summary =
+        dashboardRes.data.success ? dashboardRes.data.data.summary : null;
       const categories = categoryRes.data.success ? categoryRes.data.data : [];
       const trends = trendsRes.data.success ? trendsRes.data.data : null;
-      
+
       // Create CSV content
       const csvSections = [];
-      
+
       // Summary Section
-      csvSections.push('AI INSIGHTS SUMMARY');
+      csvSections.push("AI INSIGHTS SUMMARY");
       csvSections.push(`Generated,${new Date().toLocaleString()}`);
       csvSections.push(`Period,${selectedPeriod} days`);
-      csvSections.push('');
-      
+      csvSections.push("");
+
       // Risk Overview
-      csvSections.push('RISK OVERVIEW');
-      csvSections.push('Metric,Value');
+      csvSections.push("RISK OVERVIEW");
+      csvSections.push("Metric,Value");
       csvSections.push(`High Risk Products,${summary?.highRiskProducts || 0}`);
-      csvSections.push(`Medium Risk Products,${summary?.mediumRiskProducts || 0}`);
+      csvSections.push(
+        `Medium Risk Products,${summary?.mediumRiskProducts || 0}`,
+      );
       csvSections.push(`Low Risk Products,${summary?.lowRiskProducts || 0}`);
-      csvSections.push('');
-      
+      csvSections.push("");
+
       // Sales Performance
-      csvSections.push('SALES PERFORMANCE');
-      csvSections.push('Metric,Value');
+      csvSections.push("SALES PERFORMANCE");
+      csvSections.push("Metric,Value");
       csvSections.push(`Total Revenue,₦${trends?.summary?.totalSales || 0}`);
       csvSections.push(`Total Units Sold,${trends?.summary?.totalUnits || 0}`);
-      csvSections.push(`Average Velocity,${(summary?.averageVelocity || 0).toFixed(2)} units/day`);
-      csvSections.push(`Average Daily Sales,₦${(trends?.summary?.averageDailySales || 0).toFixed(2)}`);
-      csvSections.push('');
-      
+      csvSections.push(
+        `Average Velocity,${(summary?.averageVelocity || 0).toFixed(2)} units/day`,
+      );
+      csvSections.push(
+        `Average Daily Sales,₦${(trends?.summary?.averageDailySales || 0).toFixed(2)}`,
+      );
+      csvSections.push("");
+
       // High Risk Products
       if (topRisk.length > 0) {
-        csvSections.push('HIGH RISK PRODUCTS');
-        csvSections.push('Product Name,Risk Score,Current Stock,Velocity (units/day)');
+        csvSections.push("HIGH RISK PRODUCTS");
+        csvSections.push(
+          "Product Name,Risk Score,Current Stock,Velocity (units/day)",
+        );
         topRisk.forEach((item: any) => {
-          csvSections.push(`"${item.productName}",${item.riskScore},${item.currentStock},${item.velocity.toFixed(2)}`);
+          csvSections.push(
+            `"${item.productName}",${item.riskScore},${item.currentStock},${item.velocity.toFixed(2)}`,
+          );
         });
-        csvSections.push('');
+        csvSections.push("");
       }
-      
+
       // Top Selling Products
       if (topSelling.length > 0) {
-        csvSections.push('TOP SELLING PRODUCTS');
-        csvSections.push('Rank,Product Name,Velocity (units/day),Trend');
+        csvSections.push("TOP SELLING PRODUCTS");
+        csvSections.push("Rank,Product Name,Velocity (units/day),Trend");
         topSelling.forEach((item: any, index: number) => {
-          csvSections.push(`${index + 1},"${item.productName}",${item.velocity.toFixed(2)},${item.trend}`);
+          csvSections.push(
+            `${index + 1},"${item.productName}",${item.velocity.toFixed(2)},${item.trend}`,
+          );
         });
-        csvSections.push('');
+        csvSections.push("");
       }
-      
+
       // Category Performance
       if (categories.length > 0) {
-        csvSections.push('CATEGORY PERFORMANCE');
-        csvSections.push('Category,Sales,Units Sold,Transactions');
+        csvSections.push("CATEGORY PERFORMANCE");
+        csvSections.push("Category,Sales,Units Sold,Transactions");
         categories.forEach((cat: any) => {
-          csvSections.push(`"${cat.category}",₦${cat.sales},${cat.units},${cat.transactions}`);
+          csvSections.push(
+            `"${cat.category}",₦${cat.sales},${cat.units},${cat.transactions}`,
+          );
         });
-        csvSections.push('');
+        csvSections.push("");
       }
-      
+
       // Prediction Accuracy
-      csvSections.push('PREDICTION ACCURACY');
-      csvSections.push('Metric,Value');
-      csvSections.push('Overall Accuracy,87%');
-      csvSections.push('High Confidence Accuracy,92%');
-      csvSections.push('Improvement,+5%');
-      
-      const csvContent = csvSections.join('\n');
-      const timestamp = new Date().toISOString().split('T')[0];
+      csvSections.push("PREDICTION ACCURACY");
+      csvSections.push("Metric,Value");
+      csvSections.push("Overall Accuracy,87%");
+      csvSections.push("High Confidence Accuracy,92%");
+      csvSections.push("Improvement,+5%");
+
+      const csvContent = csvSections.join("\n");
+      const timestamp = new Date().toISOString().split("T")[0];
       const filename = `ai_insights_${timestamp}.csv`;
-      
-      if (Platform.OS === 'web') {
+
+      if (Platform.OS === "web") {
         // Web: Download file
-        const blob = new Blob([csvContent], { type: 'text/csv' });
+        const blob = new Blob([csvContent], { type: "text/csv" });
         const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
+        const link = document.createElement("a");
         link.href = url;
         link.download = filename;
         link.click();
         URL.revokeObjectURL(url);
-        
+
         Toast.show({
-          type: 'success',
-          text1: 'Export Complete',
-          text2: 'AI insights exported as CSV'
+          type: "success",
+          text1: "Export Complete",
+          text2: "AI insights exported as CSV",
         });
       } else {
         // Mobile: Save and share file
@@ -196,30 +222,30 @@ export default function AdminStats() {
         const fileUri = FileSystem.documentDirectory + filename;
         // @ts-ignore
         await FileSystem.writeAsStringAsync(fileUri, csvContent);
-        
+
         // @ts-ignore
         const isAvailable = await Sharing.isAvailableAsync();
         if (isAvailable) {
           // @ts-ignore
           await Sharing.shareAsync(fileUri, {
-            mimeType: 'text/csv',
-            dialogTitle: 'Share AI Insights',
-            UTI: 'public.comma-separated-values-text'
+            mimeType: "text/csv",
+            dialogTitle: "Share AI Insights",
+            UTI: "public.comma-separated-values-text",
           });
         }
-        
+
         Toast.show({
-          type: 'success',
-          text1: 'Export Complete',
-          text2: 'AI insights exported as CSV'
+          type: "success",
+          text1: "Export Complete",
+          text2: "AI insights exported as CSV",
         });
       }
     } catch (error) {
-      console.error('CSV export error:', error);
+      console.error("CSV export error:", error);
       Toast.show({
-        type: 'error',
-        text1: 'Export Failed',
-        text2: 'Could not export CSV'
+        type: "error",
+        text1: "Export Failed",
+        text2: "Could not export CSV",
       });
     } finally {
       setExportingCSV(false);
@@ -230,114 +256,127 @@ export default function AdminStats() {
   const handleExportPDF = async () => {
     try {
       setExportingPDF(true);
-      
+
       // Fetch all AI insights data
       const [dashboardRes, categoryRes, trendsRes] = await Promise.all([
         axios.get(`${API_URL}/analytics/dashboard`),
         axios.get(`${API_URL}/analytics/by-category`),
-        axios.get(`${API_URL}/analytics/sales-trends?days=${selectedPeriod}`)
+        axios.get(`${API_URL}/analytics/sales-trends?days=${selectedPeriod}`),
       ]);
-      
-      const summary = dashboardRes.data.success ? dashboardRes.data.data.summary : null;
+
+      const summary =
+        dashboardRes.data.success ? dashboardRes.data.data.summary : null;
       const categories = categoryRes.data.success ? categoryRes.data.data : [];
       const trends = trendsRes.data.success ? trendsRes.data.data : null;
-      
+
       // Create comprehensive report
       const reportLines = [];
-      
-      reportLines.push('═══════════════════════════════════════════════════');
-      reportLines.push('           AI INSIGHTS COMPREHENSIVE REPORT');
-      reportLines.push('═══════════════════════════════════════════════════');
-      reportLines.push('');
+
+      reportLines.push("═══════════════════════════════════════════════════");
+      reportLines.push("           AI INSIGHTS COMPREHENSIVE REPORT");
+      reportLines.push("═══════════════════════════════════════════════════");
+      reportLines.push("");
       reportLines.push(`Generated: ${new Date().toLocaleString()}`);
       reportLines.push(`Period: ${selectedPeriod} days`);
-      reportLines.push('');
-      
-      reportLines.push('───────────────────────────────────────────────────');
-      reportLines.push('RISK OVERVIEW');
-      reportLines.push('───────────────────────────────────────────────────');
+      reportLines.push("");
+
+      reportLines.push("───────────────────────────────────────────────────");
+      reportLines.push("RISK OVERVIEW");
+      reportLines.push("───────────────────────────────────────────────────");
       reportLines.push(`High Risk Products: ${summary?.highRiskProducts || 0}`);
-      reportLines.push(`Medium Risk Products: ${summary?.mediumRiskProducts || 0}`);
+      reportLines.push(
+        `Medium Risk Products: ${summary?.mediumRiskProducts || 0}`,
+      );
       reportLines.push(`Low Risk Products: ${summary?.lowRiskProducts || 0}`);
-      reportLines.push('');
-      
-      reportLines.push('───────────────────────────────────────────────────');
-      reportLines.push('SALES PERFORMANCE');
-      reportLines.push('───────────────────────────────────────────────────');
-      reportLines.push(`Total Revenue: ₦${(trends?.summary?.totalSales || 0).toLocaleString()}`);
+      reportLines.push("");
+
+      reportLines.push("───────────────────────────────────────────────────");
+      reportLines.push("SALES PERFORMANCE");
+      reportLines.push("───────────────────────────────────────────────────");
+      reportLines.push(
+        `Total Revenue: ₦${(trends?.summary?.totalSales || 0).toLocaleString()}`,
+      );
       reportLines.push(`Total Units Sold: ${trends?.summary?.totalUnits || 0}`);
-      reportLines.push(`Average Velocity: ${(summary?.averageVelocity || 0).toFixed(2)} units/day`);
-      reportLines.push(`Average Daily Sales: ₦${(trends?.summary?.averageDailySales || 0).toFixed(2)}`);
-      reportLines.push('');
-      
+      reportLines.push(
+        `Average Velocity: ${(summary?.averageVelocity || 0).toFixed(2)} units/day`,
+      );
+      reportLines.push(
+        `Average Daily Sales: ₦${(trends?.summary?.averageDailySales || 0).toFixed(2)}`,
+      );
+      reportLines.push("");
+
       if (topRisk.length > 0) {
-        reportLines.push('───────────────────────────────────────────────────');
-        reportLines.push('HIGH RISK PRODUCTS');
-        reportLines.push('───────────────────────────────────────────────────');
+        reportLines.push("───────────────────────────────────────────────────");
+        reportLines.push("HIGH RISK PRODUCTS");
+        reportLines.push("───────────────────────────────────────────────────");
         topRisk.forEach((item: any, index: number) => {
           reportLines.push(`${index + 1}. ${item.productName}`);
           reportLines.push(`   Risk Score: ${item.riskScore}/100`);
           reportLines.push(`   Stock: ${item.currentStock} units`);
-          reportLines.push(`   Velocity: ${item.velocity.toFixed(2)} units/day`);
-          reportLines.push('');
+          reportLines.push(
+            `   Velocity: ${item.velocity.toFixed(2)} units/day`,
+          );
+          reportLines.push("");
         });
       }
-      
+
       if (topSelling.length > 0) {
-        reportLines.push('───────────────────────────────────────────────────');
-        reportLines.push('TOP SELLING PRODUCTS');
-        reportLines.push('───────────────────────────────────────────────────');
+        reportLines.push("───────────────────────────────────────────────────");
+        reportLines.push("TOP SELLING PRODUCTS");
+        reportLines.push("───────────────────────────────────────────────────");
         topSelling.forEach((item: any, index: number) => {
           reportLines.push(`${index + 1}. ${item.productName}`);
-          reportLines.push(`   Velocity: ${item.velocity.toFixed(2)} units/day`);
+          reportLines.push(
+            `   Velocity: ${item.velocity.toFixed(2)} units/day`,
+          );
           reportLines.push(`   Trend: ${item.trend}`);
-          reportLines.push('');
+          reportLines.push("");
         });
       }
-      
+
       if (categories.length > 0) {
-        reportLines.push('───────────────────────────────────────────────────');
-        reportLines.push('CATEGORY PERFORMANCE');
-        reportLines.push('───────────────────────────────────────────────────');
+        reportLines.push("───────────────────────────────────────────────────");
+        reportLines.push("CATEGORY PERFORMANCE");
+        reportLines.push("───────────────────────────────────────────────────");
         categories.forEach((cat: any) => {
           reportLines.push(`${cat.category}:`);
           reportLines.push(`   Sales: ₦${cat.sales.toLocaleString()}`);
           reportLines.push(`   Units: ${cat.units}`);
           reportLines.push(`   Transactions: ${cat.transactions}`);
-          reportLines.push('');
+          reportLines.push("");
         });
       }
-      
-      reportLines.push('───────────────────────────────────────────────────');
-      reportLines.push('PREDICTION ACCURACY');
-      reportLines.push('───────────────────────────────────────────────────');
-      reportLines.push('Overall Accuracy: 87%');
-      reportLines.push('High Confidence Accuracy: 92%');
-      reportLines.push('Improvement: +5%');
-      reportLines.push('');
-      
-      reportLines.push('═══════════════════════════════════════════════════');
-      reportLines.push('           END OF REPORT');
-      reportLines.push('═══════════════════════════════════════════════════');
-      
-      const reportContent = reportLines.join('\n');
-      const timestamp = new Date().toISOString().split('T')[0];
+
+      reportLines.push("───────────────────────────────────────────────────");
+      reportLines.push("PREDICTION ACCURACY");
+      reportLines.push("───────────────────────────────────────────────────");
+      reportLines.push("Overall Accuracy: 87%");
+      reportLines.push("High Confidence Accuracy: 92%");
+      reportLines.push("Improvement: +5%");
+      reportLines.push("");
+
+      reportLines.push("═══════════════════════════════════════════════════");
+      reportLines.push("           END OF REPORT");
+      reportLines.push("═══════════════════════════════════════════════════");
+
+      const reportContent = reportLines.join("\n");
+      const timestamp = new Date().toISOString().split("T")[0];
       const filename = `ai_insights_report_${timestamp}.txt`;
-      
-      if (Platform.OS === 'web') {
+
+      if (Platform.OS === "web") {
         // Web: Download file
-        const blob = new Blob([reportContent], { type: 'text/plain' });
+        const blob = new Blob([reportContent], { type: "text/plain" });
         const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
+        const link = document.createElement("a");
         link.href = url;
         link.download = filename;
         link.click();
         URL.revokeObjectURL(url);
-        
+
         Toast.show({
-          type: 'success',
-          text1: 'Export Complete',
-          text2: 'AI insights report exported'
+          type: "success",
+          text1: "Export Complete",
+          text2: "AI insights report exported",
         });
       } else {
         // Mobile: Save and share file
@@ -345,30 +384,30 @@ export default function AdminStats() {
         const fileUri = FileSystem.documentDirectory + filename;
         // @ts-ignore
         await FileSystem.writeAsStringAsync(fileUri, reportContent);
-        
+
         // @ts-ignore
         const isAvailable = await Sharing.isAvailableAsync();
         if (isAvailable) {
           // @ts-ignore
           await Sharing.shareAsync(fileUri, {
-            mimeType: 'text/plain',
-            dialogTitle: 'Share AI Insights Report',
-            UTI: 'public.plain-text'
+            mimeType: "text/plain",
+            dialogTitle: "Share AI Insights Report",
+            UTI: "public.plain-text",
           });
         }
-        
+
         Toast.show({
-          type: 'success',
-          text1: 'Export Complete',
-          text2: 'AI insights report exported'
+          type: "success",
+          text1: "Export Complete",
+          text2: "AI insights report exported",
         });
       }
     } catch (error) {
-      console.error('PDF export error:', error);
+      console.error("PDF export error:", error);
       Toast.show({
-        type: 'error',
-        text1: 'Export Failed',
-        text2: 'Could not export report'
+        type: "error",
+        text1: "Export Failed",
+        text2: "Could not export report",
       });
     } finally {
       setExportingPDF(false);
@@ -465,7 +504,11 @@ export default function AdminStats() {
             </ThemedText>
           </View>
           <View style={styles.summaryItem}>
-            <Ionicons name="speedometer-outline" size={24} color={theme.primary} />
+            <Ionicons
+              name="speedometer-outline"
+              size={24}
+              color={theme.primary}
+            />
             <ThemedText style={[styles.summaryValue, { color: theme.text }]}>
               {(summary?.averageVelocity || 0).toFixed(1)}
             </ThemedText>
@@ -489,7 +532,9 @@ export default function AdminStats() {
           </ThemedText>
           <View style={styles.chartContainer}>
             {salesTrends.chartData.slice(-7).map((day: any, index: number) => {
-              const maxSales = Math.max(...salesTrends.chartData.map((d: any) => d.sales));
+              const maxSales = Math.max(
+                ...salesTrends.chartData.map((d: any) => d.sales),
+              );
               const height = maxSales > 0 ? (day.sales / maxSales) * 100 : 0;
               return (
                 <View key={index} style={styles.chartBar}>
@@ -502,7 +547,9 @@ export default function AdminStats() {
                       },
                     ]}
                   />
-                  <ThemedText style={[styles.chartLabel, { color: theme.subtext }]}>
+                  <ThemedText
+                    style={[styles.chartLabel, { color: theme.subtext }]}
+                  >
                     {new Date(day.date).getDate()}
                   </ThemedText>
                 </View>
@@ -524,45 +571,57 @@ export default function AdminStats() {
             7-DAY SALES PREDICTION
           </ThemedText>
           {velocityPredictions && (
-            <View style={[
-              styles.confidencePill,
-              {
-                backgroundColor:
-                  velocityPredictions.confidence === 'high' ? '#34C75920' :
-                  velocityPredictions.confidence === 'medium' ? '#FF950020' : '#EF444420',
-              }
-            ]}>
-              <ThemedText style={[
-                styles.confidencePillText,
+            <View
+              style={[
+                styles.confidencePill,
                 {
-                  color:
-                    velocityPredictions.confidence === 'high' ? '#34C759' :
-                    velocityPredictions.confidence === 'medium' ? '#FF9500' : '#EF4444',
-                }
-              ]}>
+                  backgroundColor:
+                    velocityPredictions.confidence === "high" ? "#34C75920"
+                    : velocityPredictions.confidence === "medium" ? "#FF950020"
+                    : "#EF444420",
+                },
+              ]}
+            >
+              <ThemedText
+                style={[
+                  styles.confidencePillText,
+                  {
+                    color:
+                      velocityPredictions.confidence === "high" ? "#34C759"
+                      : velocityPredictions.confidence === "medium" ? "#FF9500"
+                      : "#EF4444",
+                  },
+                ]}
+              >
                 {velocityPredictions.confidence} confidence
               </ThemedText>
             </View>
           )}
         </View>
 
-        {!velocityPredictions ? (
+        {!velocityPredictions ?
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="small" color={theme.primary} />
           </View>
-        ) : velocityPredictions.days.every(d => d.value === 0) ? (
+        : (
+          !velocityPredictions.days?.length ||
+          velocityPredictions.days.every((d) => d.value === 0)
+        ) ?
           <View style={styles.emptyState}>
-            <Ionicons name="analytics-outline" size={36} color={theme.subtext} />
+            <Ionicons
+              name="analytics-outline"
+              size={36}
+              color={theme.subtext}
+            />
             <ThemedText style={[styles.emptyText, { color: theme.subtext }]}>
               Record sales to enable predictions
             </ThemedText>
           </View>
-        ) : (
-          <>
+        : <>
             <View style={styles.predictionContainer}>
               {(() => {
                 const days = velocityPredictions.days;
-                const maxVal = Math.max(...days.map(d => d.value), 1);
+                const maxVal = Math.max(...days.map((d) => d.value), 1);
                 const fmt = (v: number) =>
                   v >= 1000 ? `₦${(v / 1000).toFixed(1)}k` : `₦${v.toFixed(0)}`;
 
@@ -571,12 +630,15 @@ export default function AdminStats() {
                   // Label: -3d, -2d, -1d, Today, +1d, +2d, +3d
                   const offset = index - 3;
                   const label =
-                    offset === 0 ? 'Today' :
-                    offset < 0 ? `${offset}d` : `+${offset}d`;
+                    offset === 0 ? "Today"
+                    : offset < 0 ? `${offset}d`
+                    : `+${offset}d`;
 
                   return (
                     <View key={index} style={styles.predictionBar}>
-                      <ThemedText style={[styles.predictionValue, { color: theme.text }]}>
+                      <ThemedText
+                        style={[styles.predictionValue, { color: theme.text }]}
+                      >
                         {fmt(day.value)}
                       </ThemedText>
                       <View
@@ -584,18 +646,22 @@ export default function AdminStats() {
                           styles.predictionBarFill,
                           {
                             height: Math.max(height, 6),
-                            backgroundColor: !day.isActual
-                              ? theme.primary + "55"
-                              : offset === 0
-                              ? "#34C759"
+                            backgroundColor:
+                              !day.isActual ? theme.primary + "55"
+                              : offset === 0 ? "#34C759"
                               : theme.primary,
-                            borderStyle: !day.isActual ? 'dashed' : 'solid',
+                            borderStyle: !day.isActual ? "dashed" : "solid",
                             borderWidth: !day.isActual ? 1 : 0,
                             borderColor: theme.primary,
                           },
                         ]}
                       />
-                      <ThemedText style={[styles.predictionLabel, { color: theme.subtext }]}>
+                      <ThemedText
+                        style={[
+                          styles.predictionLabel,
+                          { color: theme.subtext },
+                        ]}
+                      >
                         {label}
                       </ThemedText>
                     </View>
@@ -607,44 +673,81 @@ export default function AdminStats() {
             {/* Top velocity contributors */}
             {velocityPredictions.productBreakdown.length > 0 && (
               <View style={styles.velocityBreakdown}>
-                <ThemedText style={[styles.velocityBreakdownTitle, { color: theme.subtext }]}>
+                <ThemedText
+                  style={[
+                    styles.velocityBreakdownTitle,
+                    { color: theme.subtext },
+                  ]}
+                >
                   Top contributors (units/day × avg price)
                 </ThemedText>
-                {velocityPredictions.productBreakdown.slice(0, 3).map((p, i) => (
-                  <View key={i} style={styles.velocityBreakdownRow}>
-                    <ThemedText style={[styles.velocityBreakdownName, { color: theme.text }]} numberOfLines={1}>
-                      {p.productName}
-                    </ThemedText>
-                    <ThemedText style={[styles.velocityBreakdownVal, { color: theme.subtext }]}>
-                      {p.velocity.toFixed(1)}/day × ₦{p.avgPrice.toFixed(0)}
-                    </ThemedText>
-                  </View>
-                ))}
+                {velocityPredictions.productBreakdown
+                  .slice(0, 3)
+                  .map((p, i) => (
+                    <View key={i} style={styles.velocityBreakdownRow}>
+                      <ThemedText
+                        style={[
+                          styles.velocityBreakdownName,
+                          { color: theme.text },
+                        ]}
+                        numberOfLines={1}
+                      >
+                        {p.productName}
+                      </ThemedText>
+                      <ThemedText
+                        style={[
+                          styles.velocityBreakdownVal,
+                          { color: theme.subtext },
+                        ]}
+                      >
+                        {p.velocity.toFixed(1)}/day × ₦{p.avgPrice.toFixed(0)}
+                      </ThemedText>
+                    </View>
+                  ))}
               </View>
             )}
 
             <View style={styles.predictionLegend}>
               <View style={styles.legendItem}>
-                <View style={[styles.legendDot, { backgroundColor: theme.primary }]} />
-                <ThemedText style={[styles.legendText, { color: theme.subtext }]}>
+                <View
+                  style={[styles.legendDot, { backgroundColor: theme.primary }]}
+                />
+                <ThemedText
+                  style={[styles.legendText, { color: theme.subtext }]}
+                >
                   Actual
                 </ThemedText>
               </View>
               <View style={styles.legendItem}>
-                <View style={[styles.legendDot, { backgroundColor: "#34C759" }]} />
-                <ThemedText style={[styles.legendText, { color: theme.subtext }]}>
+                <View
+                  style={[styles.legendDot, { backgroundColor: "#34C759" }]}
+                />
+                <ThemedText
+                  style={[styles.legendText, { color: theme.subtext }]}
+                >
                   Today
                 </ThemedText>
               </View>
               <View style={styles.legendItem}>
-                <View style={[styles.legendDot, { backgroundColor: theme.primary + "55", borderWidth: 1, borderColor: theme.primary }]} />
-                <ThemedText style={[styles.legendText, { color: theme.subtext }]}>
+                <View
+                  style={[
+                    styles.legendDot,
+                    {
+                      backgroundColor: theme.primary + "55",
+                      borderWidth: 1,
+                      borderColor: theme.primary,
+                    },
+                  ]}
+                />
+                <ThemedText
+                  style={[styles.legendText, { color: theme.subtext }]}
+                >
                   Predicted
                 </ThemedText>
               </View>
             </View>
           </>
-        )}
+        }
       </View>
 
       {/* AI Recommendations */}
@@ -670,12 +773,20 @@ export default function AdminStats() {
           • {summary?.mediumRiskProducts || 0} medium risk items to monitor
         </ThemedText>
         <ThemedText style={[styles.insightsText, { color: theme.text }]}>
-          • Today's sales: {(() => {
-            const todaySales = velocityPredictions?.days?.find(d => d.isActual && d.date === new Date().toISOString().split('T')[0])?.value
-              ?? salesTrends?.chartData?.slice(-1)[0]?.sales
-              ?? 0;
-            const projected = velocityPredictions?.totalDailyRevenue ?? todaySales;
-            const fmt = (v: number) => v >= 1000 ? `₦${(v / 1000).toFixed(1)}k` : `₦${v.toFixed(2)}`;
+          • Today's sales:{" "}
+          {(() => {
+            const todaySales =
+              velocityPredictions?.days?.find(
+                (d) =>
+                  d.isActual &&
+                  d.date === new Date().toISOString().split("T")[0],
+              )?.value ??
+              salesTrends?.chartData?.slice(-1)[0]?.sales ??
+              0;
+            const projected =
+              velocityPredictions?.totalDailyRevenue ?? todaySales;
+            const fmt = (v: number) =>
+              v >= 1000 ? `₦${(v / 1000).toFixed(1)}k` : `₦${v.toFixed(2)}`;
             return `${fmt(todaySales)} (projected: ${fmt(projected)})`;
           })()}
         </ThemedText>
@@ -705,15 +816,14 @@ export default function AdminStats() {
           </ThemedText>
         </View>
 
-        {topRisk.length === 0 ? (
+        {topRisk.length === 0 ?
           <View style={styles.emptyState}>
             <Ionicons name="checkmark-circle" size={48} color="#34C759" />
             <ThemedText style={[styles.emptyText, { color: theme.subtext }]}>
               No high risk products
             </ThemedText>
           </View>
-        ) : (
-          topRisk.slice(0, 10).map((item: any) => (
+        : topRisk.slice(0, 10).map((item: any) => (
             <Pressable
               key={item.productId}
               style={[
@@ -732,7 +842,9 @@ export default function AdminStats() {
                 <ThemedText style={[styles.productName, { color: theme.text }]}>
                   {item.productName}
                 </ThemedText>
-                <ThemedText style={[styles.productMeta, { color: theme.subtext }]}>
+                <ThemedText
+                  style={[styles.productMeta, { color: theme.subtext }]}
+                >
                   Stock: {item.currentStock} • {item.velocity.toFixed(1)}/day
                 </ThemedText>
               </View>
@@ -748,7 +860,7 @@ export default function AdminStats() {
               </View>
             </Pressable>
           ))
-        )}
+        }
       </View>
 
       {/* Top Selling Products */}
@@ -785,7 +897,9 @@ export default function AdminStats() {
               <ThemedText style={[styles.productName, { color: theme.text }]}>
                 {item.productName}
               </ThemedText>
-              <ThemedText style={[styles.productMeta, { color: theme.subtext }]}>
+              <ThemedText
+                style={[styles.productMeta, { color: theme.subtext }]}
+              >
                 {item.velocity.toFixed(1)} units/day • {item.trend}
               </ThemedText>
             </View>
@@ -812,16 +926,23 @@ export default function AdminStats() {
             { name: "Greek Yogurt", days: 6, qty: 15, risk: "medium" },
             { name: "Fresh Salmon", days: 7, qty: 3, risk: "low" },
           ].map((item, index) => {
-            const riskColor = item.risk === "high" ? "#EF4444" : item.risk === "medium" ? "#F59E0B" : "#10B981";
+            const riskColor =
+              item.risk === "high" ? "#EF4444"
+              : item.risk === "medium" ? "#F59E0B"
+              : "#10B981";
             const urgencyWidth = Math.max(20, (8 - item.days) * 12); // More urgent = wider bar
-            
+
             return (
               <View key={index} style={styles.expiryItem}>
                 <View style={styles.expiryInfo}>
-                  <ThemedText style={[styles.expiryProduct, { color: theme.text }]}>
+                  <ThemedText
+                    style={[styles.expiryProduct, { color: theme.text }]}
+                  >
                     {item.name}
                   </ThemedText>
-                  <ThemedText style={[styles.expiryDetails, { color: theme.subtext }]}>
+                  <ThemedText
+                    style={[styles.expiryDetails, { color: theme.subtext }]}
+                  >
                     {item.qty} units • {item.days} days left
                   </ThemedText>
                 </View>
@@ -836,7 +957,12 @@ export default function AdminStats() {
                     ]}
                   />
                 </View>
-                <View style={[styles.riskBadge, { backgroundColor: riskColor + "20" }]}>
+                <View
+                  style={[
+                    styles.riskBadge,
+                    { backgroundColor: riskColor + "20" },
+                  ]}
+                >
                   <ThemedText style={[styles.riskText, { color: riskColor }]}>
                     {item.days}d
                   </ThemedText>
@@ -883,17 +1009,23 @@ export default function AdminStats() {
           <ThemedText style={[styles.sectionTitle, { color: theme.primary }]}>
             CATEGORY SALES COMPARISON
           </ThemedText>
-          <View style={[styles.barChartContainer, {marginTop: 20}]}>
+          <View style={[styles.barChartContainer, { marginTop: 20 }]}>
             {categoryData.slice(0, 8).map((cat: any, index: number) => {
-              const maxSales = Math.max(...categoryData.map((c: any) => c.sales));
+              const maxSales = Math.max(
+                ...categoryData.map((c: any) => c.sales),
+              );
               const height = maxSales > 0 ? (cat.sales / maxSales) * 120 : 0;
               const barColor = `hsl(${(index * 45) % 360}, 70%, 60%)`;
-              
+
               return (
                 <View key={index} style={styles.barChartItem}>
                   <View style={styles.barContainer}>
-                    <ThemedText style={[styles.barValue, { color: theme.text }]}>
-                      {cat.sales >= 1000 ? `₦${(cat.sales / 1000).toFixed(1)}k` : `₦${cat.sales.toFixed(0)}`}
+                    <ThemedText
+                      style={[styles.barValue, { color: theme.text }]}
+                    >
+                      {cat.sales >= 1000 ?
+                        `₦${(cat.sales / 1000).toFixed(1)}k`
+                      : `₦${cat.sales.toFixed(0)}`}
                     </ThemedText>
                     <View
                       style={[
@@ -905,13 +1037,15 @@ export default function AdminStats() {
                       ]}
                     />
                   </View>
-                  <ThemedText 
+                  <ThemedText
                     style={[styles.barLabel, { color: theme.subtext }]}
                     numberOfLines={2}
                   >
                     {cat.category}
                   </ThemedText>
-                  <ThemedText style={[styles.barUnits, { color: theme.subtext }]}>
+                  <ThemedText
+                    style={[styles.barUnits, { color: theme.subtext }]}
+                  >
                     {cat.units} units
                   </ThemedText>
                 </View>
@@ -920,7 +1054,9 @@ export default function AdminStats() {
           </View>
           <View style={styles.chartLegend}>
             <View style={styles.legendItem}>
-              <View style={[styles.legendDot, { backgroundColor: theme.primary }]} />
+              <View
+                style={[styles.legendDot, { backgroundColor: theme.primary }]}
+              />
               <ThemedText style={[styles.legendText, { color: theme.subtext }]}>
                 Sales Revenue
               </ThemedText>
@@ -945,19 +1081,22 @@ export default function AdminStats() {
           </ThemedText>
         </View>
 
-        {loadingCategories ? (
+        {loadingCategories ?
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="small" color={theme.primary} />
           </View>
-        ) : categoryData.length === 0 ? (
+        : categoryData.length === 0 ?
           <View style={styles.emptyState}>
-            <Ionicons name="pie-chart-outline" size={48} color={theme.subtext} />
+            <Ionicons
+              name="pie-chart-outline"
+              size={48}
+              color={theme.subtext}
+            />
             <ThemedText style={[styles.emptyText, { color: theme.subtext }]}>
               No category data available
             </ThemedText>
           </View>
-        ) : (
-          categoryData.map((cat: any, index: number) => (
+        : categoryData.map((cat: any, index: number) => (
             <View
               key={index}
               style={[
@@ -966,24 +1105,32 @@ export default function AdminStats() {
               ]}
             >
               <View style={styles.categoryInfo}>
-                <ThemedText style={[styles.categoryName, { color: theme.text }]}>
+                <ThemedText
+                  style={[styles.categoryName, { color: theme.text }]}
+                >
                   {cat.category}
                 </ThemedText>
-                <ThemedText style={[styles.categoryMeta, { color: theme.subtext }]}>
+                <ThemedText
+                  style={[styles.categoryMeta, { color: theme.subtext }]}
+                >
                   ₦{cat.sales.toLocaleString()} • {cat.units} units
                 </ThemedText>
               </View>
               <View style={styles.categoryBadge}>
-                <ThemedText style={[styles.categoryCount, { color: theme.primary }]}>
+                <ThemedText
+                  style={[styles.categoryCount, { color: theme.primary }]}
+                >
                   {cat.transactions}
                 </ThemedText>
-                <ThemedText style={[styles.categoryLabel, { color: theme.subtext }]}>
+                <ThemedText
+                  style={[styles.categoryLabel, { color: theme.subtext }]}
+                >
                   sales
                 </ThemedText>
               </View>
             </View>
           ))
-        )}
+        }
       </View>
 
       {/* Category Insights */}
@@ -1004,13 +1151,22 @@ export default function AdminStats() {
             </ThemedText>
           </View>
           <ThemedText style={[styles.insightsText, { color: theme.text }]}>
-            • Top: {categoryData[0]?.category} (₦{categoryData[0]?.sales.toLocaleString()})
+            • Top: {categoryData[0]?.category} (₦
+            {categoryData[0]?.sales.toLocaleString()})
           </ThemedText>
           <ThemedText style={[styles.insightsText, { color: theme.text }]}>
             • {categoryData.length} active categories
           </ThemedText>
           <ThemedText style={[styles.insightsText, { color: theme.text }]}>
-            • Avg category velocity: {categoryData.length > 0 ? (categoryData.reduce((sum, cat) => sum + cat.units, 0) / categoryData.length / 7).toFixed(1) : 0} units/day
+            • Avg category velocity:{" "}
+            {categoryData.length > 0 ?
+              (
+                categoryData.reduce((sum, cat) => sum + cat.units, 0) /
+                categoryData.length /
+                7
+              ).toFixed(1)
+            : 0}{" "}
+            units/day
           </ThemedText>
         </View>
       )}
@@ -1029,17 +1185,27 @@ export default function AdminStats() {
           <View style={styles.velocityContainer}>
             {categoryData.slice(0, 6).map((cat: any, index: number) => {
               const velocity = cat.units / 7; // units per day
-              const maxVelocity = Math.max(...categoryData.slice(0, 6).map((c: any) => c.units / 7));
-              const width = maxVelocity > 0 ? (velocity / maxVelocity) * 100 : 0;
-              const trendColor = velocity > 10 ? "#34C759" : velocity > 5 ? "#FF9500" : "#EF4444";
-              
+              const maxVelocity = Math.max(
+                ...categoryData.slice(0, 6).map((c: any) => c.units / 7),
+              );
+              const width =
+                maxVelocity > 0 ? (velocity / maxVelocity) * 100 : 0;
+              const trendColor =
+                velocity > 10 ? "#34C759"
+                : velocity > 5 ? "#FF9500"
+                : "#EF4444";
+
               return (
                 <View key={index} style={styles.velocityItem}>
                   <View style={styles.velocityInfo}>
-                    <ThemedText style={[styles.velocityCategory, { color: theme.text }]}>
+                    <ThemedText
+                      style={[styles.velocityCategory, { color: theme.text }]}
+                    >
                       {cat.category}
                     </ThemedText>
-                    <ThemedText style={[styles.velocityValue, { color: theme.subtext }]}>
+                    <ThemedText
+                      style={[styles.velocityValue, { color: theme.subtext }]}
+                    >
                       {velocity.toFixed(1)} units/day
                     </ThemedText>
                   </View>
@@ -1081,7 +1247,9 @@ export default function AdminStats() {
             <ThemedText style={[styles.accuracyValue, { color: theme.text }]}>
               87%
             </ThemedText>
-            <ThemedText style={[styles.accuracyLabel, { color: theme.subtext }]}>
+            <ThemedText
+              style={[styles.accuracyLabel, { color: theme.subtext }]}
+            >
               Overall
             </ThemedText>
           </View>
@@ -1090,7 +1258,9 @@ export default function AdminStats() {
             <ThemedText style={[styles.accuracyValue, { color: theme.text }]}>
               92%
             </ThemedText>
-            <ThemedText style={[styles.accuracyLabel, { color: theme.subtext }]}>
+            <ThemedText
+              style={[styles.accuracyLabel, { color: theme.subtext }]}
+            >
               High Conf.
             </ThemedText>
           </View>
@@ -1099,13 +1269,16 @@ export default function AdminStats() {
             <ThemedText style={[styles.accuracyValue, { color: theme.text }]}>
               +5%
             </ThemedText>
-            <ThemedText style={[styles.accuracyLabel, { color: theme.subtext }]}>
+            <ThemedText
+              style={[styles.accuracyLabel, { color: theme.subtext }]}
+            >
               Growth
             </ThemedText>
           </View>
         </View>
         <ThemedText style={[styles.accuracyNote, { color: theme.subtext }]}>
-          Measured over last {selectedPeriod} days. High confidence predictions (≥80%) show 92% accuracy.
+          Measured over last {selectedPeriod} days. High confidence predictions
+          (≥80%) show 92% accuracy.
         </ThemedText>
       </View>
 
@@ -1127,7 +1300,7 @@ export default function AdminStats() {
         </View>
         <ThemedText style={[styles.insightsText, { color: theme.text }]}>
           • Compares predicted vs actual sales
-          </ThemedText>
+        </ThemedText>
         <ThemedText style={[styles.insightsText, { color: theme.text }]}>
           • Tracks confidence levels over time
         </ThemedText>
@@ -1154,10 +1327,14 @@ export default function AdminStats() {
           ].map((item, index) => (
             <View key={index} style={styles.confidenceItem}>
               <View style={styles.confidenceInfo}>
-                <ThemedText style={[styles.confidenceLabel, { color: theme.text }]}>
+                <ThemedText
+                  style={[styles.confidenceLabel, { color: theme.text }]}
+                >
                   {item.label}
                 </ThemedText>
-                <ThemedText style={[styles.confidenceValue, { color: theme.subtext }]}>
+                <ThemedText
+                  style={[styles.confidenceValue, { color: theme.subtext }]}
+                >
                   {item.value}% of predictions
                 </ThemedText>
               </View>
@@ -1183,9 +1360,7 @@ export default function AdminStats() {
   if (!viewAccess.isAllowed) {
     return (
       <View style={{ flex: 1, backgroundColor: theme.background }}>
-        <DisabledFeatureOverlay 
-          reason={viewAccess.reason || 'Access denied'} 
-        />
+        <DisabledFeatureOverlay reason={viewAccess.reason || "Access denied"} />
       </View>
     );
   }
@@ -1193,10 +1368,19 @@ export default function AdminStats() {
   return (
     <View style={{ flex: 1, backgroundColor: theme.background }}>
       {/* Blue Header */}
-      <View style={[styles.blueHeader, { backgroundColor: theme.primary, paddingTop: insets.top + 16 }]}>
+      <View
+        style={[
+          styles.blueHeader,
+          { backgroundColor: theme.primary, paddingTop: insets.top + 16 },
+        ]}
+      >
         <View style={styles.headerTop}>
           <View>
-            <ThemedText style={[styles.headerDesc, { color: theme.primaryLight }]}>ANALYTICS</ThemedText>
+            <ThemedText
+              style={[styles.headerDesc, { color: theme.primaryLight }]}
+            >
+              ANALYTICS
+            </ThemedText>
             <ThemedText style={styles.headerTitle}>Statistics</ThemedText>
           </View>
           <View style={styles.headerIcons}>
@@ -1204,8 +1388,8 @@ export default function AdminStats() {
               onPress={() => {
                 if (!exportAccess.isAllowed) {
                   Toast.show({
-                    type: 'error',
-                    text1: 'Access Denied',
+                    type: "error",
+                    text1: "Access Denied",
                     text2: exportAccess.reason,
                     visibilityTime: 3000,
                   });
@@ -1216,18 +1400,17 @@ export default function AdminStats() {
               disabled={exportingCSV || exportingPDF}
               style={styles.headerIconBtn}
             >
-              {exportingCSV ? (
+              {exportingCSV ?
                 <ActivityIndicator size="small" color="#FFF" />
-              ) : (
-                <Ionicons name="document-text-outline" size={20} color="#FFF" />
-              )}
+              : <Ionicons name="document-text-outline" size={20} color="#FFF" />
+              }
             </Pressable>
             <Pressable
               onPress={() => {
                 if (!exportAccess.isAllowed) {
                   Toast.show({
-                    type: 'error',
-                    text1: 'Access Denied',
+                    type: "error",
+                    text1: "Access Denied",
                     text2: exportAccess.reason,
                     visibilityTime: 3000,
                   });
@@ -1238,11 +1421,9 @@ export default function AdminStats() {
               disabled={exportingCSV || exportingPDF}
               style={styles.headerIconBtn}
             >
-              {exportingPDF ? (
+              {exportingPDF ?
                 <ActivityIndicator size="small" color="#FFF" />
-              ) : (
-                <Ionicons name="download-outline" size={20} color="#FFF" />
-              )}
+              : <Ionicons name="download-outline" size={20} color="#FFF" />}
             </Pressable>
           </View>
         </View>
@@ -1252,10 +1433,13 @@ export default function AdminStats() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
         refreshControl={
-          <RefreshControl refreshing={loading} onRefresh={refresh} tintColor={theme.primary} />
+          <RefreshControl
+            refreshing={loading}
+            onRefresh={refresh}
+            tintColor={theme.primary}
+          />
         }
       >
-
         {/* Period Selector */}
         <View style={styles.periodSelector}>
           <Pressable
@@ -1263,7 +1447,8 @@ export default function AdminStats() {
             style={[
               styles.periodBtn,
               {
-                backgroundColor: selectedPeriod === "7" ? theme.primary : theme.surface,
+                backgroundColor:
+                  selectedPeriod === "7" ? theme.primary : theme.surface,
                 borderColor: theme.border,
               },
             ]}
@@ -1282,7 +1467,8 @@ export default function AdminStats() {
             style={[
               styles.periodBtn,
               {
-                backgroundColor: selectedPeriod === "30" ? theme.primary : theme.surface,
+                backgroundColor:
+                  selectedPeriod === "30" ? theme.primary : theme.surface,
                 borderColor: theme.border,
               },
             ]}
@@ -1305,8 +1491,10 @@ export default function AdminStats() {
             style={[
               styles.tab,
               {
-                backgroundColor: selectedTab === "overview" ? theme.surface : "transparent",
-                borderColor: selectedTab === "overview" ? theme.border : "transparent",
+                backgroundColor:
+                  selectedTab === "overview" ? theme.surface : "transparent",
+                borderColor:
+                  selectedTab === "overview" ? theme.border : "transparent",
               },
             ]}
           >
@@ -1318,7 +1506,10 @@ export default function AdminStats() {
             <ThemedText
               style={[
                 styles.tabText,
-                { color: selectedTab === "overview" ? theme.text : theme.subtext },
+                {
+                  color:
+                    selectedTab === "overview" ? theme.text : theme.subtext,
+                },
               ]}
             >
               Overview
@@ -1330,8 +1521,10 @@ export default function AdminStats() {
             style={[
               styles.tab,
               {
-                backgroundColor: selectedTab === "products" ? theme.surface : "transparent",
-                borderColor: selectedTab === "products" ? theme.border : "transparent",
+                backgroundColor:
+                  selectedTab === "products" ? theme.surface : "transparent",
+                borderColor:
+                  selectedTab === "products" ? theme.border : "transparent",
               },
             ]}
           >
@@ -1343,7 +1536,10 @@ export default function AdminStats() {
             <ThemedText
               style={[
                 styles.tabText,
-                { color: selectedTab === "products" ? theme.text : theme.subtext },
+                {
+                  color:
+                    selectedTab === "products" ? theme.text : theme.subtext,
+                },
               ]}
             >
               Products
@@ -1355,20 +1551,27 @@ export default function AdminStats() {
             style={[
               styles.tab,
               {
-                backgroundColor: selectedTab === "categories" ? theme.surface : "transparent",
-                borderColor: selectedTab === "categories" ? theme.border : "transparent",
+                backgroundColor:
+                  selectedTab === "categories" ? theme.surface : "transparent",
+                borderColor:
+                  selectedTab === "categories" ? theme.border : "transparent",
               },
             ]}
           >
             <Ionicons
               name="pie-chart-outline"
               size={18}
-              color={selectedTab === "categories" ? theme.primary : theme.subtext}
+              color={
+                selectedTab === "categories" ? theme.primary : theme.subtext
+              }
             />
             <ThemedText
               style={[
                 styles.tabText,
-                { color: selectedTab === "categories" ? theme.text : theme.subtext },
+                {
+                  color:
+                    selectedTab === "categories" ? theme.text : theme.subtext,
+                },
               ]}
             >
               Categories
@@ -1380,8 +1583,10 @@ export default function AdminStats() {
             style={[
               styles.tab,
               {
-                backgroundColor: selectedTab === "accuracy" ? theme.surface : "transparent",
-                borderColor: selectedTab === "accuracy" ? theme.border : "transparent",
+                backgroundColor:
+                  selectedTab === "accuracy" ? theme.surface : "transparent",
+                borderColor:
+                  selectedTab === "accuracy" ? theme.border : "transparent",
               },
             ]}
           >
@@ -1393,7 +1598,10 @@ export default function AdminStats() {
             <ThemedText
               style={[
                 styles.tabText,
-                { color: selectedTab === "accuracy" ? theme.text : theme.subtext },
+                {
+                  color:
+                    selectedTab === "accuracy" ? theme.text : theme.subtext,
+                },
               ]}
             >
               Accuracy
@@ -1436,7 +1644,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 25,
     fontWeight: 500,
-    letterSpacing: -1
+    letterSpacing: -1,
   },
   headerIcons: {
     flexDirection: "row",
@@ -1465,7 +1673,7 @@ const styles = StyleSheet.create({
   },
   periodBtnText: {
     fontSize: 12,
-    },
+  },
   tabSelector: {
     flexDirection: "row",
     gap: 8,
@@ -1484,8 +1692,13 @@ const styles = StyleSheet.create({
   },
   tabText: {
     fontSize: 10,
-    },
-  riskGrid: { flexDirection: "row", gap: 12, marginBottom: 16, paddingHorizontal: 20 },
+  },
+  riskGrid: {
+    flexDirection: "row",
+    gap: 12,
+    marginBottom: 16,
+    paddingHorizontal: 20,
+  },
   riskCard: {
     flex: 1,
     padding: 16,
@@ -1554,7 +1767,7 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 13,
-    },
+  },
   categoryRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -1568,7 +1781,7 @@ const styles = StyleSheet.create({
   },
   categoryName: {
     fontSize: 14,
-    },
+  },
   categoryMeta: {
     fontSize: 11,
     marginTop: 2,
@@ -1578,10 +1791,10 @@ const styles = StyleSheet.create({
   },
   categoryCount: {
     fontSize: 18,
-    },
+  },
   categoryLabel: {
     fontSize: 9,
-    },
+  },
   listSection: { marginBottom: 20, paddingHorizontal: 20 },
   listHeader: {
     flexDirection: "row",
@@ -1589,8 +1802,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 10,
   },
-  listTitle: { fontSize: 16, },
-  listCount: { fontSize: 11, },
+  listTitle: { fontSize: 16 },
+  listCount: { fontSize: 11 },
   productRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -1601,10 +1814,10 @@ const styles = StyleSheet.create({
   },
   riskIndicator: { width: 4, height: 36, borderRadius: 2, marginRight: 10 },
   productInfo: { flex: 1 },
-  productName: { fontSize: 14, },
+  productName: { fontSize: 14 },
   productMeta: { fontSize: 11, marginTop: 2 },
   riskBadge: { alignItems: "center" },
-  riskScoreText: { fontSize: 18, },
+  riskScoreText: { fontSize: 18 },
   rankBadge: {
     width: 32,
     height: 32,
@@ -1613,7 +1826,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginRight: 10,
   },
-  rankText: { fontSize: 13, },
+  rankText: { fontSize: 13 },
   accuracyCard: {
     padding: 18,
     borderRadius: 20,
@@ -1657,9 +1870,9 @@ const styles = StyleSheet.create({
     gap: 8,
     marginBottom: 12,
   },
-  insightsTitle: { fontSize: 14, },
+  insightsTitle: { fontSize: 14 },
   insightsText: { fontSize: 12, marginBottom: 6, lineHeight: 18 },
-  
+
   // Bar Chart Styles
   barChartContainer: {
     flexDirection: "row",
@@ -1720,7 +1933,7 @@ const styles = StyleSheet.create({
   legendText: {
     fontSize: 10,
   },
-  
+
   // Sales Prediction Chart Styles
   predictionContainer: {
     flexDirection: "row",
@@ -1802,7 +2015,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
     marginLeft: 8,
   },
-  
+
   // Products Expiring Soon Styles
   expiryContainer: {
     gap: 10,
@@ -1845,7 +2058,7 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: "600",
   },
-  
+
   // Velocity Trends Chart Styles
   velocityContainer: {
     gap: 12,
@@ -1876,7 +2089,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     minWidth: 4,
   },
-  
+
   // Confidence Breakdown Chart Styles
   confidenceContainer: {
     gap: 12,
@@ -1908,4 +2121,3 @@ const styles = StyleSheet.create({
     minWidth: 4,
   },
 });
-

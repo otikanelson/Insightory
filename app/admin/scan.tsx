@@ -29,6 +29,7 @@ import { ThemedText } from '../../components/ThemedText';
 import { useTheme } from "../../context/ThemeContext";
 import { hasSecurityPIN } from "../../utils/securityPINCheck";
 import { ModalToast, useModalToast } from "@/components/ModalToast";
+import { consumeSaleCompleted } from '@/utils/saleHandoff';
 
 const { height, width } = Dimensions.get("window");
 
@@ -50,8 +51,8 @@ export default function AdminScanScreen() {
   const [permission, requestPermission] = useCameraPermissions();
   console.log('📷 [ADMIN-SCAN] Camera permission state:', permission?.granted);
 
-  // Initialize mode from params or default to sales
-  const initialMode = (params.initialTab as "lookup" | "sales" | "register") || "sales";
+  // The owner's scanner is for looking things up; selling is opt-in (the Sell sheet opens it in sales mode).
+  const initialMode = (params.initialTab as "lookup" | "sales" | "register") || "lookup";
   const [mode, setMode] = useState<"lookup" | "sales" | "register">(initialMode);
 
   // Scanner State
@@ -131,10 +132,17 @@ export default function AdminScanScreen() {
         // Only increment camera key if there was an error or if explicitly needed
         // Don't increment on every focus to prevent unnecessary re-mounting
         
-        // Clear cart if clearCart param is set
-        if (params.clearCart === 'true') {
+        // Clear the cart if the sale was finished on the overview
+        if (params.clearCart === 'true' || consumeSaleCompleted()) {
           console.log('🛒 [ADMIN-SCAN] Clearing cart...');
           setCart([]);
+        }
+
+        // Opened for a specific job (e.g. "Scan barcode" in the Sell sheet)
+        const wanted = params.initialTab;
+        if (wanted === 'lookup' || wanted === 'sales' || wanted === 'register') {
+          setMode(wanted);
+          router.setParams({ initialTab: undefined }); // apply once, not on every later visit
         }
       } catch (err) {
         console.error('❌ [ADMIN-SCAN] Error during focus effect:', err);
@@ -146,7 +154,7 @@ export default function AdminScanScreen() {
         setIsMounted(false);
         setTorch(false);
       };
-    }, [params.clearCart])
+    }, [params.clearCart, params.initialTab])
   );
 
   // Reset when mode changes

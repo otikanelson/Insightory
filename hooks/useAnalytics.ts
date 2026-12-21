@@ -59,8 +59,7 @@ export const useAnalytics = () => {
   /** Fetch Sales Trends */
   const fetchSalesTrends = useCallback(async (days: number = 30) => {
     try {
-      const response = await axios.get(`${API_URL}/sales-trends?days=${days}`);
-      setSalesTrends(response.data.data);
+      const response = await axios.get(`${API_URL}/analytics/sales-trends?days=${days}`);      setSalesTrends(response.data.data);
     } catch (err: any) {
       console.error("Sales Trends Error:", err);
       // Set empty data instead of crashing
@@ -71,7 +70,7 @@ export const useAnalytics = () => {
   /** Fetch Velocity-based Predictions */
   const fetchVelocityPredictions = useCallback(async () => {
     try {
-      const response = await axios.get(`${API_URL}/velocity-predictions`);
+      const response = await axios.get(`${API_URL}/analytics/velocity-predictions`);
       if (response.data.success) {
         setVelocityPredictions(response.data.data);
       }
@@ -84,7 +83,7 @@ export const useAnalytics = () => {
   /** Get Product-Specific Analytics */
   const getProductAnalytics = async (productId: string) => {
     try {
-      const response = await axios.get(`${API_URL}/product/${productId}`);
+      const response = await axios.get(`${API_URL}/analytics/product/${productId}`);
       return response.data.data;
     } catch (err) {
       console.error(`Product Analytics Error for ${productId}:`, err);
@@ -100,7 +99,7 @@ export const useAnalytics = () => {
     paymentMethod?: string;
   }) => {
     try {
-      const response = await axios.post(`${API_URL}/record-sale`, saleData);
+      const response = await axios.post(`${API_URL}/analytics/record-sale`, saleData);
       return response.data;
     } catch (err) {
       console.error("Record Sale Error:", err);

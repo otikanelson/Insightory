@@ -1,9 +1,9 @@
 ﻿import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 import { View } from "react-native";
-import { useAuth } from '../../context/AuthContext';
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "../../context/ThemeContext";
+import { useAuth } from '../../context/AuthContext';
 
 export default function TabsLayout() {
   const { theme } = useTheme();

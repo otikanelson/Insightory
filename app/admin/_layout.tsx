@@ -263,10 +263,10 @@ export default function AdminLayout() {
         <Tabs.Screen
           name="sales"
           options={{
-            title: "SALES",
+            title: "HOME",
             tabBarIcon: ({ color, focused }) => (
               <Ionicons
-                name={focused ? "cart" : "cart-outline"}
+                name={focused ? "home" : "home-outline"}
                 size={22}
                 color={color}
               />
@@ -390,7 +390,6 @@ export default function AdminLayout() {
             href: null,
           }}
         />
-
         <Tabs.Screen
           name="settings/team-access"
           options={{
