@@ -6,9 +6,9 @@ export const SITE = {
   playUrl: 'https://play.google.com/store/apps/details?id=com.son_the_nel.Inventory',
   githubUrl: 'https://github.com/otikanelson/Insightory',
   // The owner's dashboard. Put its Vercel address here once it's deployed.
-  dashboardUrl: '#',
+  dashboardUrl: 'https://rotara-admin.vercel.app/',
   // Change this to an inbox you actually check before you deploy.
-  email: 'support@rotara.app',
+  email: 'otikanelson29@gmail.com',
   author: 'Otika Nelson',
   authorRole: 'Junior mobile developer',
   authorUrl: 'https://www.linkedin.com/in/otika-somtochukwu-0318622b2/',
