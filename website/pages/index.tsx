@@ -1,24 +1,25 @@
 import AppShowcase from '../components/AppShowcase';
+import DemoFrame from '../components/DemoFrame';
 import DotStamp from '../components/DotStamp';
 import Layout from '../components/Layout';
-import ShelfStory from '../components/ShelfStory';
-import { DASHBOARD_SHOTS, SITE } from '../lib/site';
+import ShelfStrip from '../components/ShelfStrip';
+import { DASHBOARD_DEMOS, SITE } from '../lib/site';
 
 const FEATURES = [
   { title: 'Scan stock in', text: 'Point the camera at a barcode, then add the batch, quantity and expiry date.' },
-  { title: 'FEFO queue', text: 'Every product’s batches, soonest expiry first, so staff always know what to sell next.' },
+  { title: 'Sell from the home screen', text: 'Start a sale in one tap. It always comes out of the batch that expires first.' },
   { title: 'Expiry alerts', text: 'Batches close to their date are flagged with a suggested discount, before they become waste.' },
-  { title: 'Sales from the oldest batch', text: 'Record a sale and Rotara takes it from the batch that expires first.' },
-  { title: 'Demand forecasts', text: 'Predicted sales for the next 7, 14 and 30 days, learned from your own history.' },
-  { title: 'Staff accounts', text: 'Staff sign in with a 4-digit PIN and only see what you allow.' },
+  { title: 'FEFO queue', text: 'Every product’s batches in order, soonest expiry first, so staff know what to put out next.' },
+  { title: 'Demand forecasts', text: 'Expected sales for the coming days, learned from your own shop’s history.' },
+  { title: 'Staff accounts', text: 'Staff join with your shop code, you let them in, and they only see what you allow.' },
 ];
 
 const BUILD = [
   { part: 'App', how: 'React Native with Expo and Expo Router, written in TypeScript' },
-  { part: 'Backend', how: 'Node.js and Express API on Vercel, with MongoDB' },
+  { part: 'Backend', how: 'Node.js and Express API on Vercel, with MongoDB. Every shop’s data is kept separate.' },
   { part: 'Forecasts', how: 'A TensorFlow.js LSTM model trained on each product’s sales, with a moving-average fallback for new products' },
-  { part: 'Live updates', how: 'Socket.io, so a sale on one phone shows on every other phone in the store' },
-  { part: 'This site', how: 'Next.js, with GSAP ScrollTrigger and Lenis for the scroll animation' },
+  { part: 'Dashboard', how: 'Next.js, deployed on its own and using the same API as the app' },
+  { part: 'This site', how: 'Next.js, with GSAP for the animation' },
 ];
 
 const trialMail = `mailto:${SITE.email}?subject=${encodeURIComponent('Trying Rotara in my shop')}`;
@@ -49,19 +50,28 @@ export default function Home() {
           </div>
           <DotStamp />
         </div>
-        <a className="scroll-cue" href="#how-it-works">
-          Scroll to see how it works
-        </a>
       </section>
 
-      <ShelfStory />
+      <section className="section how" id="how-it-works" aria-labelledby="how-title">
+        <div className="wrap">
+          <h2 className="section-title" id="how-title">
+            How Rotara runs a shelf
+          </h2>
+          <p className="section-lede">
+            Most small shops check dates by eye, so new stock often sells first while the oldest goes off at the back.
+            Here are the same four products at three moments.
+          </p>
+          <ShelfStrip />
+        </div>
+      </section>
 
       <section className="section showcase" id="in-the-app">
         <div className="wrap showcase-grid">
           <div>
-            <h2 className="section-title">All of it from a phone</h2>
+            <h2 className="section-title">Your staff run it from their phones</h2>
             <p className="section-lede">
-              No barcode gun and no computer. Rotara runs on the Android phones a shop’s staff already carry.
+              No barcode gun and no computer at the counter. Rotara runs on the Android phones a shop’s staff already
+              carry.
             </p>
             <ul className="features">
               {FEATURES.map((f) => (
@@ -76,46 +86,37 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section dashboard">
+      <section className="dash" id="dashboard" aria-labelledby="dash-title">
         <div className="wrap">
-          <h2 className="section-title">Next: the owner’s dashboard</h2>
-          <p className="section-lede">
-            A web dashboard where a store owner can see all their stock, sales and expiry risk on a bigger screen.
-            {DASHBOARD_SHOTS.length === 0 && ' It’s being built now.'}
-          </p>
-          <div className="browser">
-            <div className="browser-bar">
-              <span />
-              <span />
-              <span />
+          <div className="dash-head">
+            <div>
+              <h2 className="section-title" id="dash-title">
+                You see all of it from a computer
+              </h2>
+              <p className="section-lede">
+                The owner’s dashboard shows what happens in the app across your whole shop: every sale, every batch
+                close to its date, and who did what. Sign in with your shop code and your owner PIN.
+              </p>
             </div>
-            {DASHBOARD_SHOTS.length > 0 ? (
-              <div className="browser-shots">
-                {DASHBOARD_SHOTS.map((s) => (
-                  <img key={s.src} src={s.src} alt={s.alt} loading="lazy" />
-                ))}
-              </div>
-            ) : (
-              <div className="browser-wip" aria-label="Dashboard in development">
-                <div className="wip-side" />
-                <div className="wip-main">
-                  <div className="wip-row">
-                    <i />
-                    <i />
-                    <i />
-                    <i />
-                  </div>
-                  <div className="wip-chart" />
-                  <div className="wip-lines">
-                    <i />
-                    <i />
-                    <i />
-                  </div>
-                </div>
-                <p className="wip-label">In development</p>
-              </div>
-            )}
+            <a className="btn btn-light" href={SITE.dashboardUrl}>
+              Open the dashboard
+            </a>
           </div>
+
+          {DASHBOARD_DEMOS.map((d, i) => (
+            <article className={`demo${i % 2 ? ' is-flipped' : ''}`} key={d.id} aria-labelledby={`demo-${d.id}`}>
+              <DemoFrame demo={d} />
+              <div className="demo-copy">
+                <h3 id={`demo-${d.id}`}>{d.title}</h3>
+                <p>{d.text}</p>
+                <ul className="demo-points">
+                  {d.points.map((p) => (
+                    <li key={p}>{p}</li>
+                  ))}
+                </ul>
+              </div>
+            </article>
+          ))}
         </div>
       </section>
 
@@ -150,8 +151,9 @@ export default function Home() {
               research needed a real app to test whether putting the oldest batch at the front, automatically, helps.
             </p>
             <p>
-              I designed and built all of it: the mobile app, the backend and the forecasting model. It works today and
-              it’s on Google Play. It hasn’t been run in a shop at scale yet, which is what the trial is for.
+              I designed and built all of it: the mobile app, the owner’s dashboard, the backend and the forecasting
+              model. It works today and it’s on Google Play. It hasn’t been run in a shop at scale yet, which is what
+              the trial is for.
             </p>
             <p className="about-sign">
               {SITE.author}, {SITE.authorRole.toLowerCase()}. Find me on <a href={SITE.authorUrl}>LinkedIn</a> or{' '}

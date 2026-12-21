@@ -32,6 +32,7 @@ export default function Layout({ title, description = SITE.description, dark = f
           </Link>
           <nav className="site-nav" aria-label="Main">
             <Link className="nav-link" href="/#how-it-works">How it works</Link>
+            <Link className="nav-link" href="/#dashboard">Dashboard</Link>
             <Link className="nav-link" href="/#for-shops">For shops</Link>
             <Link className="nav-link" href="/#about">About</Link>
             <a className="btn btn-primary btn-small" href={SITE.playUrl}>Get the app</a>
