@@ -1,6 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AuthorLogin } from '@/components/AuthorLogin';
-import { DevResetButton } from '@/components/DevResetButton';
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -214,7 +213,6 @@ export default function LoginScreen() {
       <Pressable onPress={() => setShowAuthorLogin(true)} hitSlop={8} accessibilityRole="button" style={styles.author}>
         <ThemedText style={[styles.tiny, { color: theme.subtext }]}>Author</ThemedText>
       </Pressable>
-      <DevResetButton />
       <AuthorLogin visible={showAuthorLogin} onClose={() => setShowAuthorLogin(false)} />
     </View>
   );
