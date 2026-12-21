@@ -256,14 +256,17 @@ const getPredictiveAnalytics = async (productId) => {
 /**
  * Get analytics for all products (Dashboard overview)
  */
-const getDashboardAnalytics = async () => {
+const getDashboardAnalytics = async (storeId) => {
   try {
-    const products = await Product.find();
+    // Every shop only ever sees its own products and sales.
+    if (!storeId) throw new Error('storeId is required');
+    const products = await Product.find({ storeId });
     const thirtyDaysAgo = new Date();
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
     
     // Get all sales in one query for efficiency
     const allSales = await Sale.find({
+      storeId,
       saleDate: { $gte: thirtyDaysAgo }
     });
     
@@ -306,7 +309,7 @@ const getDashboardAnalytics = async () => {
       lowRiskProducts: analytics.filter(a => a.riskScore < 40).length,
       totalSales: allSales.reduce((sum, s) => sum + s.totalAmount, 0),
       totalUnitsSold: allSales.reduce((sum, s) => sum + s.quantitySold, 0),
-      averageVelocity: analytics.reduce((sum, a) => sum + a.velocity, 0) / analytics.length,
+      averageVelocity: analytics.length ? analytics.reduce((sum, a) => sum + a.velocity, 0) / analytics.length : 0,
       topRiskProducts: analytics.slice(0, 10),
       topSellingProducts: [...analytics].sort((a, b) => b.velocity - a.velocity).slice(0, 10)
     };

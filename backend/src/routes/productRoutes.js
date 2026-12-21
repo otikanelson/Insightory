@@ -35,7 +35,7 @@ router.get("/category/:categoryId", async (req, res) => {
 
     // First, find the category by ID to get its name
     const Category = require("../models/Category");
-    const category = await Category.findById(categoryId);
+    const category = await Category.findOne({ _id: categoryId, ...req.tenantFilter });
     
     if (!category) {
       return res.status(404).json({

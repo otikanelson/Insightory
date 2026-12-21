@@ -1,0 +1,275 @@
+[
+  {
+    "_id": {
+      "$oid": "69d6ebb3bc9dd5574111305c"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "userId": "admin",
+    "thresholds": {
+      "critical": {
+        "$numberInt": "7"
+      },
+      "highUrgency": {
+        "$numberInt": "14"
+      },
+      "earlyWarning": {
+        "$numberInt": "30"
+      }
+    },
+    "notificationSettings": {
+      "enableCritical": true,
+      "enableHighUrgency": true,
+      "enableEarlyWarning": false,
+      "notificationTime": "09:00"
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1775692723915"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1775692723915"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f5cf13e62fb5212e437587"
+    },
+    "storeId": {
+      "$oid": "69dc3e33367bf31df0054a8e"
+    },
+    "userId": "admin",
+    "thresholds": {
+      "critical": {
+        "$numberInt": "7"
+      },
+      "highUrgency": {
+        "$numberInt": "14"
+      },
+      "earlyWarning": {
+        "$numberInt": "30"
+      }
+    },
+    "notificationSettings": {
+      "enableCritical": true,
+      "enableHighUrgency": true,
+      "enableEarlyWarning": false,
+      "notificationTime": "09:00"
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777717011835"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777717011835"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6a01ba904edf79a17f426669"
+    },
+    "storeId": {
+      "$oid": "69e8e34c533f3a4baebfb1d0"
+    },
+    "userId": "admin",
+    "thresholds": {
+      "critical": {
+        "$numberInt": "7"
+      },
+      "highUrgency": {
+        "$numberInt": "14"
+      },
+      "earlyWarning": {
+        "$numberInt": "30"
+      }
+    },
+    "notificationSettings": {
+      "enableCritical": true,
+      "enableHighUrgency": true,
+      "enableEarlyWarning": false,
+      "notificationTime": "09:00"
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1778498192669"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1778498192669"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6a0cb543eb5bbcc0ca90c863"
+    },
+    "storeId": {
+      "$oid": "6a0cb50c3213823e9d99ab9e"
+    },
+    "userId": "admin",
+    "thresholds": {
+      "critical": {
+        "$numberInt": "7"
+      },
+      "highUrgency": {
+        "$numberInt": "14"
+      },
+      "earlyWarning": {
+        "$numberInt": "30"
+      }
+    },
+    "notificationSettings": {
+      "enableCritical": true,
+      "enableHighUrgency": true,
+      "enableEarlyWarning": false,
+      "notificationTime": "09:00"
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1779217731157"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1779217731157"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6a0cb5438bc569ff27b0d4af"
+    },
+    "storeId": {
+      "$oid": "6a0cb50c3213823e9d99ab9e"
+    },
+    "userId": "admin",
+    "thresholds": {
+      "critical": {
+        "$numberInt": "7"
+      },
+      "highUrgency": {
+        "$numberInt": "14"
+      },
+      "earlyWarning": {
+        "$numberInt": "30"
+      }
+    },
+    "notificationSettings": {
+      "enableCritical": true,
+      "enableHighUrgency": true,
+      "enableEarlyWarning": false,
+      "notificationTime": "09:00"
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1779217731156"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1779217731156"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6b274977ba572ffec8e39122"
+    },
+    "storeId": {
+      "$oid": "6b274976ba572ffec8e3911a"
+    },
+    "userId": "admin",
+    "thresholds": {
+      "critical": {
+        "$numberInt": "14"
+      },
+      "highUrgency": {
+        "$numberInt": "30"
+      },
+      "earlyWarning": {
+        "$numberInt": "60"
+      }
+    },
+    "notificationSettings": {
+      "enableCritical": true,
+      "enableHighUrgency": true,
+      "enableEarlyWarning": false,
+      "notificationTime": "09:00"
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1797736823321"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1797736823321"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6b2911fb62059ef21a2458b9"
+    },
+    "storeId": {
+      "$oid": "6b2911fa62059ef21a2458ac"
+    },
+    "userId": "admin",
+    "thresholds": {
+      "critical": {
+        "$numberInt": "14"
+      },
+      "highUrgency": {
+        "$numberInt": "30"
+      },
+      "earlyWarning": {
+        "$numberInt": "60"
+      }
+    },
+    "notificationSettings": {
+      "enableCritical": true,
+      "enableHighUrgency": true,
+      "enableEarlyWarning": false,
+      "notificationTime": "09:00"
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1797853691469"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1797853691469"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  }
+]

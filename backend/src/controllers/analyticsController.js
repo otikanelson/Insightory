@@ -49,7 +49,11 @@ exports.getProductAnalytics = async (req, res) => {
  */
 exports.getDashboardStats = async (req, res) => {
   try {
-    const analytics = await getDashboardAnalytics();
+    const storeId = req.user?.storeId;
+    if (!storeId) {
+      return res.status(403).json({ success: false, error: 'No shop on this account' });
+    }
+    const analytics = await getDashboardAnalytics(storeId);
     
     res.status(200).json({
       success: true,

@@ -1,0 +1,1342 @@
+[
+  {
+    "_id": {
+      "$oid": "69f41281cdf44ef018a7e682"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "name": "Organic Bananas",
+    "barcode": "1234567890123",
+    "category": "Fruits",
+    "isPerishable": true,
+    "imageUrl": "https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=400&h=400&fit=crop",
+    "genericPrice": null,
+    "batches": [
+      {
+        "batchNumber": "BN-1777603201754",
+        "quantity": {
+          "$numberInt": "5"
+        },
+        "expiryDate": {
+          "$date": {
+            "$numberLong": "1777862400697"
+          }
+        },
+        "price": {
+          "$numberDouble": "2.99"
+        },
+        "_id": {
+          "$oid": "69f41281cdf44ef018a7e683"
+        },
+        "receivedDate": {
+          "$date": {
+            "$numberLong": "1777603201756"
+          }
+        }
+      }
+    ],
+    "totalQuantity": {
+      "$numberInt": "5"
+    },
+    "hasBarcode": true,
+    "thresholdValue": {
+      "$numberInt": "10"
+    },
+    "demandRate": {
+      "$numberInt": "0"
+    },
+    "customAlertThresholds": {
+      "enabled": false,
+      "critical": null,
+      "highUrgency": null,
+      "earlyWarning": null
+    },
+    "lastRestocked": {
+      "$date": {
+        "$numberLong": "1777603201756"
+      }
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603201756"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777604240497"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f41282cdf44ef018a7e687"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "name": "Fresh Milk",
+    "barcode": "1234567890124",
+    "category": "Dairy",
+    "isPerishable": true,
+    "imageUrl": "https://images.unsplash.com/photo-1550583724-b2692b85b150?w=400&h=400&fit=crop",
+    "genericPrice": null,
+    "batches": [
+      {
+        "batchNumber": "BN-1777603202481",
+        "quantity": {
+          "$numberInt": "4"
+        },
+        "expiryDate": {
+          "$date": {
+            "$numberLong": "1778035200698"
+          }
+        },
+        "price": {
+          "$numberDouble": "3.49"
+        },
+        "_id": {
+          "$oid": "69f41282cdf44ef018a7e688"
+        },
+        "receivedDate": {
+          "$date": {
+            "$numberLong": "1777603202481"
+          }
+        }
+      }
+    ],
+    "totalQuantity": {
+      "$numberInt": "4"
+    },
+    "hasBarcode": true,
+    "thresholdValue": {
+      "$numberInt": "10"
+    },
+    "demandRate": {
+      "$numberInt": "0"
+    },
+    "customAlertThresholds": {
+      "enabled": false,
+      "critical": null,
+      "highUrgency": null,
+      "earlyWarning": null
+    },
+    "lastRestocked": {
+      "$date": {
+        "$numberLong": "1777603202482"
+      }
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603202482"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777604241000"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f41283cdf44ef018a7e68c"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "name": "Whole Wheat Bread",
+    "barcode": "1234567890125",
+    "category": "Bakery",
+    "isPerishable": true,
+    "imageUrl": "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&h=400&fit=crop",
+    "genericPrice": null,
+    "batches": [
+      {
+        "batchNumber": "BN-1777603203211",
+        "quantity": {
+          "$numberInt": "8"
+        },
+        "expiryDate": {
+          "$date": {
+            "$numberLong": "1778467200698"
+          }
+        },
+        "price": {
+          "$numberDouble": "2.79"
+        },
+        "_id": {
+          "$oid": "69f41283cdf44ef018a7e68d"
+        },
+        "receivedDate": {
+          "$date": {
+            "$numberLong": "1777603203212"
+          }
+        }
+      }
+    ],
+    "totalQuantity": {
+      "$numberInt": "8"
+    },
+    "hasBarcode": true,
+    "thresholdValue": {
+      "$numberInt": "10"
+    },
+    "demandRate": {
+      "$numberInt": "0"
+    },
+    "customAlertThresholds": {
+      "enabled": false,
+      "critical": null,
+      "highUrgency": null,
+      "earlyWarning": null
+    },
+    "lastRestocked": {
+      "$date": {
+        "$numberLong": "1777603203212"
+      }
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603203213"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777604241510"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f41283cdf44ef018a7e691"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "name": "Greek Yogurt",
+    "barcode": "1234567890126",
+    "category": "Dairy",
+    "isPerishable": true,
+    "imageUrl": "https://images.unsplash.com/photo-1488477181946-6428a0291777?w=400&h=400&fit=crop",
+    "genericPrice": null,
+    "batches": [
+      {
+        "batchNumber": "BN-1777603203926",
+        "quantity": {
+          "$numberInt": "11"
+        },
+        "expiryDate": {
+          "$date": {
+            "$numberLong": "1778640000698"
+          }
+        },
+        "price": {
+          "$numberDouble": "4.99"
+        },
+        "_id": {
+          "$oid": "69f41283cdf44ef018a7e692"
+        },
+        "receivedDate": {
+          "$date": {
+            "$numberLong": "1777603203926"
+          }
+        }
+      }
+    ],
+    "totalQuantity": {
+      "$numberInt": "11"
+    },
+    "hasBarcode": true,
+    "thresholdValue": {
+      "$numberInt": "10"
+    },
+    "demandRate": {
+      "$numberInt": "0"
+    },
+    "customAlertThresholds": {
+      "enabled": false,
+      "critical": null,
+      "highUrgency": null,
+      "earlyWarning": null
+    },
+    "lastRestocked": {
+      "$date": {
+        "$numberLong": "1777603203926"
+      }
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603203927"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777604238951"
+      }
+    },
+    "__v": {
+      "$numberInt": "1"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f41284cdf44ef018a7e696"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "name": "Chicken Breast",
+    "barcode": "1234567890127",
+    "category": "Meat",
+    "isPerishable": true,
+    "imageUrl": "https://images.unsplash.com/photo-1604503468506-a8da13d82791?w=400&h=400&fit=crop",
+    "genericPrice": null,
+    "batches": [
+      {
+        "batchNumber": "BN-1777603204681",
+        "quantity": {
+          "$numberInt": "20"
+        },
+        "expiryDate": {
+          "$date": {
+            "$numberLong": "1779763200698"
+          }
+        },
+        "price": {
+          "$numberDouble": "8.99"
+        },
+        "_id": {
+          "$oid": "69f41284cdf44ef018a7e697"
+        },
+        "receivedDate": {
+          "$date": {
+            "$numberLong": "1777603204682"
+          }
+        }
+      }
+    ],
+    "totalQuantity": {
+      "$numberInt": "20"
+    },
+    "hasBarcode": true,
+    "thresholdValue": {
+      "$numberInt": "10"
+    },
+    "demandRate": {
+      "$numberInt": "0"
+    },
+    "customAlertThresholds": {
+      "enabled": false,
+      "critical": null,
+      "highUrgency": null,
+      "earlyWarning": null
+    },
+    "lastRestocked": {
+      "$date": {
+        "$numberLong": "1777603204682"
+      }
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603204683"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777604242021"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f41285cdf44ef018a7e69b"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "name": "Fresh Salmon",
+    "barcode": "1234567890128",
+    "category": "Seafood",
+    "isPerishable": true,
+    "imageUrl": "https://images.unsplash.com/photo-1544943910-4c1dc44aab44?w=400&h=400&fit=crop",
+    "genericPrice": null,
+    "batches": [
+      {
+        "batchNumber": "BN-1777603205397",
+        "quantity": {
+          "$numberInt": "10"
+        },
+        "expiryDate": {
+          "$date": {
+            "$numberLong": "1779331200698"
+          }
+        },
+        "price": {
+          "$numberDouble": "12.99"
+        },
+        "_id": {
+          "$oid": "69f41285cdf44ef018a7e69c"
+        },
+        "receivedDate": {
+          "$date": {
+            "$numberLong": "1777603205398"
+          }
+        }
+      }
+    ],
+    "totalQuantity": {
+      "$numberInt": "10"
+    },
+    "hasBarcode": true,
+    "thresholdValue": {
+      "$numberInt": "10"
+    },
+    "demandRate": {
+      "$numberInt": "0"
+    },
+    "customAlertThresholds": {
+      "enabled": false,
+      "critical": null,
+      "highUrgency": null,
+      "earlyWarning": null
+    },
+    "lastRestocked": {
+      "$date": {
+        "$numberLong": "1777603205398"
+      }
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603205399"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1778328147758"
+      }
+    },
+    "__v": {
+      "$numberInt": "3"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f41286cdf44ef018a7e6a0"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "name": "Cheddar Cheese",
+    "barcode": "1234567890129",
+    "category": "Dairy",
+    "isPerishable": true,
+    "imageUrl": "https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?w=400&h=400&fit=crop",
+    "genericPrice": null,
+    "batches": [
+      {
+        "batchNumber": "BN-1777603206115",
+        "quantity": {
+          "$numberInt": "11"
+        },
+        "expiryDate": {
+          "$date": {
+            "$numberLong": "1780022400698"
+          }
+        },
+        "price": {
+          "$numberDouble": "5.99"
+        },
+        "_id": {
+          "$oid": "69f41286cdf44ef018a7e6a1"
+        },
+        "receivedDate": {
+          "$date": {
+            "$numberLong": "1777603206116"
+          }
+        }
+      }
+    ],
+    "totalQuantity": {
+      "$numberInt": "11"
+    },
+    "hasBarcode": true,
+    "thresholdValue": {
+      "$numberInt": "10"
+    },
+    "demandRate": {
+      "$numberInt": "0"
+    },
+    "customAlertThresholds": {
+      "enabled": false,
+      "critical": null,
+      "highUrgency": null,
+      "earlyWarning": null
+    },
+    "lastRestocked": {
+      "$date": {
+        "$numberLong": "1777603206116"
+      }
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603206117"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1778328147932"
+      }
+    },
+    "__v": {
+      "$numberInt": "5"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f41286cdf44ef018a7e6a5"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "name": "Coca Cola",
+    "barcode": "1234567890130",
+    "category": "Beverages",
+    "isPerishable": false,
+    "imageUrl": "https://images.unsplash.com/photo-1561758033-d89a9ad46330?w=400&h=400&fit=crop",
+    "genericPrice": null,
+    "batches": [
+      {
+        "batchNumber": "BN-1777603206835",
+        "quantity": {
+          "$numberInt": "50"
+        },
+        "price": {
+          "$numberDouble": "1.99"
+        },
+        "_id": {
+          "$oid": "69f41286cdf44ef018a7e6a6"
+        },
+        "receivedDate": {
+          "$date": {
+            "$numberLong": "1777603206836"
+          }
+        }
+      }
+    ],
+    "totalQuantity": {
+      "$numberInt": "50"
+    },
+    "hasBarcode": true,
+    "thresholdValue": {
+      "$numberInt": "10"
+    },
+    "demandRate": {
+      "$numberInt": "0"
+    },
+    "customAlertThresholds": {
+      "enabled": false,
+      "critical": null,
+      "highUrgency": null,
+      "earlyWarning": null
+    },
+    "lastRestocked": {
+      "$date": {
+        "$numberLong": "1777603206836"
+      }
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603206836"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777604243047"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f41287cdf44ef018a7e6aa"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "name": "Potato Chips",
+    "barcode": "1234567890131",
+    "category": "Snacks",
+    "isPerishable": false,
+    "imageUrl": "https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=400&h=400&fit=crop",
+    "genericPrice": null,
+    "batches": [
+      {
+        "batchNumber": "BN-1777603207555",
+        "quantity": {
+          "$numberInt": "75"
+        },
+        "price": {
+          "$numberDouble": "3.49"
+        },
+        "_id": {
+          "$oid": "69f41287cdf44ef018a7e6ab"
+        },
+        "receivedDate": {
+          "$date": {
+            "$numberLong": "1777603207555"
+          }
+        }
+      }
+    ],
+    "totalQuantity": {
+      "$numberInt": "75"
+    },
+    "hasBarcode": true,
+    "thresholdValue": {
+      "$numberInt": "10"
+    },
+    "demandRate": {
+      "$numberInt": "0"
+    },
+    "customAlertThresholds": {
+      "enabled": false,
+      "critical": null,
+      "highUrgency": null,
+      "earlyWarning": null
+    },
+    "lastRestocked": {
+      "$date": {
+        "$numberLong": "1777603207555"
+      }
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603207556"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777604243565"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f41288cdf44ef018a7e6af"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "name": "Pasta",
+    "barcode": "1234567890132",
+    "category": "Pantry",
+    "isPerishable": false,
+    "imageUrl": "https://images.unsplash.com/photo-1551892374-ecf8754cf8b0?w=400&h=400&fit=crop",
+    "genericPrice": null,
+    "batches": [
+      {
+        "batchNumber": "BN-1777603208263",
+        "quantity": {
+          "$numberInt": "100"
+        },
+        "price": {
+          "$numberDouble": "2.29"
+        },
+        "_id": {
+          "$oid": "69f41288cdf44ef018a7e6b0"
+        },
+        "receivedDate": {
+          "$date": {
+            "$numberLong": "1777603208264"
+          }
+        }
+      }
+    ],
+    "totalQuantity": {
+      "$numberInt": "100"
+    },
+    "hasBarcode": true,
+    "thresholdValue": {
+      "$numberInt": "10"
+    },
+    "demandRate": {
+      "$numberInt": "0"
+    },
+    "customAlertThresholds": {
+      "enabled": false,
+      "critical": null,
+      "highUrgency": null,
+      "earlyWarning": null
+    },
+    "lastRestocked": {
+      "$date": {
+        "$numberLong": "1777603208264"
+      }
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603208264"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777604244083"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f41288cdf44ef018a7e6b4"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "name": "Olive Oil",
+    "barcode": "1234567890133",
+    "category": "Pantry",
+    "isPerishable": false,
+    "imageUrl": "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=400&h=400&fit=crop",
+    "genericPrice": null,
+    "batches": [
+      {
+        "batchNumber": "BN-1777603208975",
+        "quantity": {
+          "$numberInt": "30"
+        },
+        "price": {
+          "$numberDouble": "7.99"
+        },
+        "_id": {
+          "$oid": "69f41288cdf44ef018a7e6b5"
+        },
+        "receivedDate": {
+          "$date": {
+            "$numberLong": "1777603208975"
+          }
+        }
+      }
+    ],
+    "totalQuantity": {
+      "$numberInt": "30"
+    },
+    "hasBarcode": true,
+    "thresholdValue": {
+      "$numberInt": "10"
+    },
+    "demandRate": {
+      "$numberInt": "0"
+    },
+    "customAlertThresholds": {
+      "enabled": false,
+      "critical": null,
+      "highUrgency": null,
+      "earlyWarning": null
+    },
+    "lastRestocked": {
+      "$date": {
+        "$numberLong": "1777603208975"
+      }
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603208976"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777604244603"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f41289cdf44ef018a7e6b9"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "name": "Coffee Beans",
+    "barcode": "1234567890134",
+    "category": "Beverages",
+    "isPerishable": false,
+    "imageUrl": "https://images.unsplash.com/photo-1559056199-641a0ac8b55e?w=400&h=400&fit=crop",
+    "genericPrice": null,
+    "batches": [
+      {
+        "batchNumber": "BN-1777603209698",
+        "quantity": {
+          "$numberInt": "40"
+        },
+        "price": {
+          "$numberDouble": "12.99"
+        },
+        "_id": {
+          "$oid": "69f41289cdf44ef018a7e6ba"
+        },
+        "receivedDate": {
+          "$date": {
+            "$numberLong": "1777603209698"
+          }
+        }
+      }
+    ],
+    "totalQuantity": {
+      "$numberInt": "40"
+    },
+    "hasBarcode": true,
+    "thresholdValue": {
+      "$numberInt": "10"
+    },
+    "demandRate": {
+      "$numberInt": "0"
+    },
+    "customAlertThresholds": {
+      "enabled": false,
+      "critical": null,
+      "highUrgency": null,
+      "earlyWarning": null
+    },
+    "lastRestocked": {
+      "$date": {
+        "$numberLong": "1777603209698"
+      }
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603209699"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777604245103"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f4128acdf44ef018a7e6be"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "name": "Chocolate Bar",
+    "barcode": "1234567890135",
+    "category": "Snacks",
+    "isPerishable": false,
+    "imageUrl": "https://images.unsplash.com/photo-1511381939415-e44015466834?w=400&h=400&fit=crop",
+    "genericPrice": null,
+    "batches": [
+      {
+        "batchNumber": "BN-1777603210405",
+        "quantity": {
+          "$numberInt": "52"
+        },
+        "price": {
+          "$numberDouble": "2.99"
+        },
+        "_id": {
+          "$oid": "69f4128acdf44ef018a7e6bf"
+        },
+        "receivedDate": {
+          "$date": {
+            "$numberLong": "1777603210405"
+          }
+        }
+      }
+    ],
+    "totalQuantity": {
+      "$numberInt": "52"
+    },
+    "hasBarcode": true,
+    "thresholdValue": {
+      "$numberInt": "10"
+    },
+    "demandRate": {
+      "$numberInt": "0"
+    },
+    "customAlertThresholds": {
+      "enabled": false,
+      "critical": null,
+      "highUrgency": null,
+      "earlyWarning": null
+    },
+    "lastRestocked": {
+      "$date": {
+        "$numberLong": "1777603210406"
+      }
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603210406"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1778328147584"
+      }
+    },
+    "__v": {
+      "$numberInt": "3"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f4128bcdf44ef018a7e6c3"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "name": "Rice",
+    "barcode": "1234567890136",
+    "category": "Pantry",
+    "isPerishable": false,
+    "imageUrl": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&h=400&fit=crop",
+    "genericPrice": null,
+    "batches": [
+      {
+        "batchNumber": "BN-1777603211115",
+        "quantity": {
+          "$numberInt": "77"
+        },
+        "price": {
+          "$numberDouble": "4.99"
+        },
+        "_id": {
+          "$oid": "69f4128bcdf44ef018a7e6c4"
+        },
+        "receivedDate": {
+          "$date": {
+            "$numberLong": "1777603211116"
+          }
+        }
+      }
+    ],
+    "totalQuantity": {
+      "$numberInt": "77"
+    },
+    "hasBarcode": true,
+    "thresholdValue": {
+      "$numberInt": "10"
+    },
+    "demandRate": {
+      "$numberInt": "0"
+    },
+    "customAlertThresholds": {
+      "enabled": false,
+      "critical": null,
+      "highUrgency": null,
+      "earlyWarning": null
+    },
+    "lastRestocked": {
+      "$date": {
+        "$numberLong": "1777603211116"
+      }
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603211116"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1778079045353"
+      }
+    },
+    "__v": {
+      "$numberInt": "2"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f4128bcdf44ef018a7e6c8"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "name": "Cereal",
+    "barcode": "1234567890137",
+    "category": "Breakfast",
+    "isPerishable": false,
+    "imageUrl": "https://images.unsplash.com/photo-1517686469429-8bdb88b9f907?w=400&h=400&fit=crop",
+    "genericPrice": null,
+    "batches": [
+      {
+        "batchNumber": "BN-1777603211826",
+        "quantity": {
+          "$numberInt": "40"
+        },
+        "price": {
+          "$numberDouble": "4.49"
+        },
+        "_id": {
+          "$oid": "69f4128bcdf44ef018a7e6c9"
+        },
+        "receivedDate": {
+          "$date": {
+            "$numberLong": "1777603211826"
+          }
+        }
+      }
+    ],
+    "totalQuantity": {
+      "$numberInt": "40"
+    },
+    "hasBarcode": true,
+    "thresholdValue": {
+      "$numberInt": "10"
+    },
+    "demandRate": {
+      "$numberInt": "0"
+    },
+    "customAlertThresholds": {
+      "enabled": false,
+      "critical": null,
+      "highUrgency": null,
+      "earlyWarning": null
+    },
+    "lastRestocked": {
+      "$date": {
+        "$numberLong": "1777603211826"
+      }
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603211826"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1778328147235"
+      }
+    },
+    "__v": {
+      "$numberInt": "4"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f4128ccdf44ef018a7e6cd"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "name": "Peanut Butter",
+    "barcode": "1234567890138",
+    "category": "Pantry",
+    "isPerishable": false,
+    "imageUrl": "https://images.unsplash.com/photo-1559181567-c3190ca9959b?w=400&h=400&fit=crop",
+    "genericPrice": null,
+    "batches": [
+      {
+        "batchNumber": "BN-1777603212536",
+        "quantity": {
+          "$numberInt": "34"
+        },
+        "price": {
+          "$numberDouble": "5.99"
+        },
+        "_id": {
+          "$oid": "69f4128ccdf44ef018a7e6ce"
+        },
+        "receivedDate": {
+          "$date": {
+            "$numberLong": "1777603212536"
+          }
+        }
+      }
+    ],
+    "totalQuantity": {
+      "$numberInt": "34"
+    },
+    "hasBarcode": true,
+    "thresholdValue": {
+      "$numberInt": "10"
+    },
+    "demandRate": {
+      "$numberInt": "0"
+    },
+    "customAlertThresholds": {
+      "enabled": false,
+      "critical": null,
+      "highUrgency": null,
+      "earlyWarning": null
+    },
+    "lastRestocked": {
+      "$date": {
+        "$numberLong": "1777603212536"
+      }
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603212537"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777604247155"
+      }
+    },
+    "__v": {
+      "$numberInt": "1"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f4128dcdf44ef018a7e6d2"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "name": "Orange Juice",
+    "barcode": "1234567890139",
+    "category": "Beverages",
+    "isPerishable": true,
+    "imageUrl": "https://images.unsplash.com/photo-1621506289937-a8e4df240d0b?w=400&h=400&fit=crop",
+    "genericPrice": null,
+    "batches": [
+      {
+        "batchNumber": "BN-1777603213272",
+        "quantity": {
+          "$numberInt": "25"
+        },
+        "expiryDate": {
+          "$date": {
+            "$numberLong": "1781491200698"
+          }
+        },
+        "price": {
+          "$numberDouble": "3.99"
+        },
+        "_id": {
+          "$oid": "69f4128dcdf44ef018a7e6d3"
+        },
+        "receivedDate": {
+          "$date": {
+            "$numberLong": "1777603213272"
+          }
+        }
+      }
+    ],
+    "totalQuantity": {
+      "$numberInt": "25"
+    },
+    "hasBarcode": true,
+    "thresholdValue": {
+      "$numberInt": "10"
+    },
+    "demandRate": {
+      "$numberInt": "0"
+    },
+    "customAlertThresholds": {
+      "enabled": false,
+      "critical": null,
+      "highUrgency": null,
+      "earlyWarning": null
+    },
+    "lastRestocked": {
+      "$date": {
+        "$numberLong": "1777603213272"
+      }
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603213272"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777604246627"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69fb71cf9fd266ae52973c5c"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "name": "Nescafe original 3 in 1",
+    "barcode": "6033000680457",
+    "category": "Beverages",
+    "isPerishable": true,
+    "imageUrl": "https://res.cloudinary.com/dqwa8w9wb/image/upload/v1778086302/inventiease/product_1778086301840_el3zeuzvf.jpg",
+    "genericPrice": null,
+    "batches": [
+      {
+        "batchNumber": "BN-1778086351378",
+        "quantity": {
+          "$numberInt": "9"
+        },
+        "expiryDate": {
+          "$date": {
+            "$numberLong": "1779408000000"
+          }
+        },
+        "price": {
+          "$numberInt": "6000"
+        },
+        "_id": {
+          "$oid": "69fb71cf9fd266ae52973c5d"
+        },
+        "receivedDate": {
+          "$date": {
+            "$numberLong": "1778086351381"
+          }
+        }
+      },
+      {
+        "batchNumber": "BN-1778086423339",
+        "quantity": {
+          "$numberInt": "20"
+        },
+        "expiryDate": {
+          "$date": {
+            "$numberLong": "1814918400000"
+          }
+        },
+        "price": {
+          "$numberInt": "6500"
+        },
+        "_id": {
+          "$oid": "69fb72179fd266ae52973ca3"
+        },
+        "receivedDate": {
+          "$date": {
+            "$numberLong": "1778086423340"
+          }
+        }
+      }
+    ],
+    "totalQuantity": {
+      "$numberInt": "29"
+    },
+    "hasBarcode": true,
+    "thresholdValue": {
+      "$numberInt": "10"
+    },
+    "demandRate": {
+      "$numberInt": "0"
+    },
+    "customAlertThresholds": {
+      "enabled": false,
+      "critical": null,
+      "highUrgency": null,
+      "earlyWarning": null
+    },
+    "lastRestocked": {
+      "$date": {
+        "$numberLong": "1778086351381"
+      }
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1778086351383"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1778328148107"
+      }
+    },
+    "__v": {
+      "$numberInt": "6"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69fcea796b110e9d0cd5a92d"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "name": "Campus sketch pad",
+    "barcode": "6154000021726",
+    "category": "Stationary",
+    "isPerishable": false,
+    "imageUrl": "https://res.cloudinary.com/dqwa8w9wb/image/upload/v1777600398/inventiease/product_1777600398274_ofswo3env.jpg",
+    "genericPrice": null,
+    "batches": [
+      {
+        "batchNumber": "BN-1778182777279",
+        "quantity": {
+          "$numberInt": "20"
+        },
+        "price": {
+          "$numberInt": "2000"
+        },
+        "_id": {
+          "$oid": "69fcea796b110e9d0cd5a92e"
+        },
+        "receivedDate": {
+          "$date": {
+            "$numberLong": "1778182777282"
+          }
+        }
+      }
+    ],
+    "totalQuantity": {
+      "$numberInt": "20"
+    },
+    "hasBarcode": true,
+    "thresholdValue": {
+      "$numberInt": "10"
+    },
+    "demandRate": {
+      "$numberInt": "0"
+    },
+    "customAlertThresholds": {
+      "enabled": false,
+      "critical": null,
+      "highUrgency": null,
+      "earlyWarning": null
+    },
+    "lastRestocked": {
+      "$date": {
+        "$numberLong": "1778182777282"
+      }
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1778182777284"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1778182777284"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  }
+]

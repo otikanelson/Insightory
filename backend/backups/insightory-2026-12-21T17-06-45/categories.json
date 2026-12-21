@@ -1,0 +1,345 @@
+[
+  {
+    "_id": {
+      "$oid": "69da0d904cf21ff131c4b5b8"
+    },
+    "name": "Cosmetics",
+    "customAlertThresholds": {
+      "enabled": false,
+      "critical": null,
+      "highUrgency": null,
+      "earlyWarning": null
+    },
+    "productCount": {
+      "$numberInt": "0"
+    },
+    "createdBy": "admin",
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1775898000133"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1775898000133"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f40782657e29540d601a37"
+    },
+    "name": "Stationary",
+    "customAlertThresholds": {
+      "enabled": false,
+      "critical": null,
+      "highUrgency": null,
+      "earlyWarning": null
+    },
+    "productCount": {
+      "$numberInt": "0"
+    },
+    "createdBy": "admin",
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777600386305"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777600386305"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f41448cdf44ef018a7e7c0"
+    },
+    "name": "Fruits",
+    "customAlertThresholds": {
+      "enabled": false,
+      "critical": null,
+      "highUrgency": null,
+      "earlyWarning": null
+    },
+    "productCount": {
+      "$numberInt": "0"
+    },
+    "createdBy": "admin",
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603656794"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777603656794"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f41449cdf44ef018a7e7c4"
+    },
+    "name": "Dairy",
+    "customAlertThresholds": {
+      "enabled": true,
+      "critical": {
+        "$numberInt": "5"
+      },
+      "highUrgency": {
+        "$numberInt": "10"
+      },
+      "earlyWarning": {
+        "$numberInt": "20"
+      }
+    },
+    "productCount": {
+      "$numberInt": "0"
+    },
+    "createdBy": "admin",
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603657506"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777603657506"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f4144acdf44ef018a7e7c8"
+    },
+    "name": "Bakery",
+    "customAlertThresholds": {
+      "enabled": true,
+      "critical": {
+        "$numberInt": "3"
+      },
+      "highUrgency": {
+        "$numberInt": "7"
+      },
+      "earlyWarning": {
+        "$numberInt": "14"
+      }
+    },
+    "productCount": {
+      "$numberInt": "0"
+    },
+    "createdBy": "admin",
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603658209"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777603658209"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f4144acdf44ef018a7e7cc"
+    },
+    "name": "Meat",
+    "customAlertThresholds": {
+      "enabled": true,
+      "critical": {
+        "$numberInt": "7"
+      },
+      "highUrgency": {
+        "$numberInt": "14"
+      },
+      "earlyWarning": {
+        "$numberInt": "21"
+      }
+    },
+    "productCount": {
+      "$numberInt": "0"
+    },
+    "createdBy": "admin",
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603658904"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777603658904"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f4144bcdf44ef018a7e7d0"
+    },
+    "name": "Seafood",
+    "customAlertThresholds": {
+      "enabled": true,
+      "critical": {
+        "$numberInt": "5"
+      },
+      "highUrgency": {
+        "$numberInt": "10"
+      },
+      "earlyWarning": {
+        "$numberInt": "15"
+      }
+    },
+    "productCount": {
+      "$numberInt": "0"
+    },
+    "createdBy": "admin",
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603659602"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777603659602"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f4144ccdf44ef018a7e7d4"
+    },
+    "name": "Beverages",
+    "customAlertThresholds": {
+      "enabled": false,
+      "critical": null,
+      "highUrgency": null,
+      "earlyWarning": null
+    },
+    "productCount": {
+      "$numberInt": "0"
+    },
+    "createdBy": "admin",
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603660331"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777603660331"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f4144dcdf44ef018a7e7d8"
+    },
+    "name": "Snacks",
+    "customAlertThresholds": {
+      "enabled": false,
+      "critical": null,
+      "highUrgency": null,
+      "earlyWarning": null
+    },
+    "productCount": {
+      "$numberInt": "0"
+    },
+    "createdBy": "admin",
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603661040"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777603661040"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f4144dcdf44ef018a7e7dc"
+    },
+    "name": "Pantry",
+    "customAlertThresholds": {
+      "enabled": false,
+      "critical": null,
+      "highUrgency": null,
+      "earlyWarning": null
+    },
+    "productCount": {
+      "$numberInt": "0"
+    },
+    "createdBy": "admin",
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603661747"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777603661747"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f4144ecdf44ef018a7e7e0"
+    },
+    "name": "Breakfast",
+    "customAlertThresholds": {
+      "enabled": false,
+      "critical": null,
+      "highUrgency": null,
+      "earlyWarning": null
+    },
+    "productCount": {
+      "$numberInt": "0"
+    },
+    "createdBy": "admin",
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603662446"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777603662446"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  }
+]

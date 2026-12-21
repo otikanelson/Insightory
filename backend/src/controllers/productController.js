@@ -449,7 +449,7 @@ exports.processSale = async (req, res) => {
         // Broadcast dashboard update
         try {
           const { getQuickInsights } = require('../services/predicitveAnalytics');
-          const insights = await getQuickInsights();
+          const insights = await getQuickInsights(req.user.storeId);
           broadcastDashboardUpdate(insights);
         } catch (error) {
           console.error('Failed to broadcast dashboard update:', error);

@@ -5,13 +5,19 @@ const Category = require('../models/Category');
 const Product = require('../models/Product');
 const GlobalProduct = require('../models/GlobalProduct');
 
+// Exact, case-insensitive name match. Escapes the name so characters like "(" or "+" can't break the search.
+const sameName = (name) => new RegExp(`^${name.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i');
+
+// The signed-in user's shop. Every category query is limited to it.
+const shopOf = (req) => req.user && req.user.storeId;
+
 /**
  * @desc    Get all categories
  * @route   GET /api/categories
  */
 exports.getCategories = async (req, res) => {
   try {
-    const categories = await Category.find().sort({ name: 1 }).lean();
+    const categories = await Category.find({ storeId: shopOf(req) }).sort({ name: 1 }).lean();
     
     // Get product counts for all categories in a single aggregation query
     const productCounts = await Product.aggregate([
@@ -58,9 +64,10 @@ exports.createCategory = async (req, res) => {
       });
     }
     
-    // Check if category already exists (case-insensitive)
+    // Check if category already exists in this shop (case-insensitive)
     const existingCategory = await Category.findOne({ 
-      name: { $regex: new RegExp(`^${name.trim()}$`, 'i') } 
+      storeId: shopOf(req),
+      name: sameName(name)
     });
     
     if (existingCategory) {
@@ -90,6 +97,7 @@ exports.createCategory = async (req, res) => {
     }
     
     const category = await Category.create({
+      storeId: shopOf(req),
       name: name.trim(),
       customAlertThresholds: customAlertThresholds || { enabled: false }
     });
@@ -114,7 +122,7 @@ exports.updateCategory = async (req, res) => {
   try {
     const { name, customAlertThresholds } = req.body;
     
-    const category = await Category.findById(req.params.id);
+    const category = await Category.findOne({ _id: req.params.id, storeId: shopOf(req) });
     
     if (!category) {
       return res.status(404).json({
@@ -126,7 +134,8 @@ exports.updateCategory = async (req, res) => {
     // If name is being changed, check for duplicates
     if (name && name.trim() !== category.name) {
       const existingCategory = await Category.findOne({ 
-        name: { $regex: new RegExp(`^${name.trim()}$`, 'i') },
+        storeId: shopOf(req),
+        name: sameName(name),
         _id: { $ne: req.params.id }
       });
       
@@ -147,9 +156,9 @@ exports.updateCategory = async (req, res) => {
         { category: name.trim() }
       );
       
-      // Update all global products with old category name (no store filter)
+      // Same for this shop's registered products
       await GlobalProduct.updateMany(
-        { category: category.name },
+        { category: category.name, storeId: shopOf(req) },
         { category: name.trim() }
       );
       
@@ -199,7 +208,7 @@ exports.updateCategory = async (req, res) => {
  */
 exports.deleteCategory = async (req, res) => {
   try {
-    const category = await Category.findById(req.params.id);
+    const category = await Category.findOne({ _id: req.params.id, storeId: shopOf(req) });
     
     if (!category) {
       return res.status(404).json({
@@ -214,7 +223,7 @@ exports.deleteCategory = async (req, res) => {
       ...req.tenantFilter
     };
     const productCount = await Product.countDocuments(productQuery);
-    const globalProductCount = await GlobalProduct.countDocuments({ category: category.name });
+    const globalProductCount = await GlobalProduct.countDocuments({ category: category.name, storeId: shopOf(req) });
     const totalCount = productCount + globalProductCount;
     
     if (totalCount > 0) {
@@ -244,7 +253,7 @@ exports.deleteCategory = async (req, res) => {
  */
 exports.syncProductCounts = async (req, res) => {
   try {
-    const categories = await Category.find();
+    const categories = await Category.find({ storeId: shopOf(req) });
     
     for (const category of categories) {
       // Count products filtered by store

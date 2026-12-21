@@ -4,10 +4,15 @@
 const mongoose = require('mongoose');
 
 const CategorySchema = new mongoose.Schema({
+  // Each shop has its own categories; nothing is shared between shops.
+  storeId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Store',
+    required: [true, 'Store ID is required'],
+  },
   name: { 
     type: String, 
     required: true, 
-    unique: true,
     trim: true 
   },
   
@@ -24,5 +29,8 @@ const CategorySchema = new mongoose.Schema({
   createdBy: { type: String, default: 'admin' },
   
 }, { timestamps: true });
+
+// A name can be used once per shop (two shops can both have "Dairy").
+CategorySchema.index({ storeId: 1, name: 1 }, { unique: true });
 
 module.exports = mongoose.model('Category', CategorySchema);

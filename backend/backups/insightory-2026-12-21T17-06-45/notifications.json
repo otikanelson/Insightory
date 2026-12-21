@@ -1,0 +1,146 @@
+[
+  {
+    "_id": {
+      "$oid": "69f415b246edfa9bfc4dad04"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "type": "critical_risk",
+    "productId": {
+      "$oid": "69f41283cdf44ef018a7e691"
+    },
+    "title": "Urgent: Product Expiring Soon",
+    "message": "Greek Yogurt has high expiry risk (75/100). Apply 30-50% discount immediately. 11 days to sell at current rate.",
+    "priority": "critical",
+    "actionable": {
+      "action": "apply_discount",
+      "params": {
+        "recommendedDiscount": {
+          "$numberInt": "30"
+        },
+        "daysUntilExpiry": {
+          "$numberInt": "12"
+        }
+      }
+    },
+    "read": false,
+    "dismissed": false,
+    "userId": "admin",
+    "metadata": {
+      "riskScore": {
+        "$numberInt": "75"
+      },
+      "daysUntilStockout": {
+        "$numberInt": "330"
+      },
+      "recommendedDiscount": {
+        "$numberInt": "30"
+      }
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777604018664"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69fdbf20238f568a7b9bb53c"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "type": "critical_risk",
+    "productId": {
+      "$oid": "69fb71cf9fd266ae52973c5c"
+    },
+    "title": "Urgent: Product Expiring Soon",
+    "message": "Nescafe original 3 in 1 has high expiry risk (75/100). Apply 30-50% discount immediately. 34 days to sell at current rate.",
+    "priority": "critical",
+    "actionable": {
+      "action": "apply_discount",
+      "params": {
+        "recommendedDiscount": {
+          "$numberInt": "30"
+        },
+        "daysUntilExpiry": {
+          "$numberInt": "14"
+        }
+      }
+    },
+    "read": false,
+    "dismissed": false,
+    "userId": "admin",
+    "metadata": {
+      "riskScore": {
+        "$numberInt": "75"
+      },
+      "daysUntilStockout": {
+        "$numberInt": "1020"
+      },
+      "recommendedDiscount": {
+        "$numberInt": "30"
+      }
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1778237216905"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69ff223b86889d9662354b8b"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "type": "critical_risk",
+    "productId": {
+      "$oid": "69f41285cdf44ef018a7e69b"
+    },
+    "title": "Urgent: Product Expiring Soon",
+    "message": "Fresh Salmon has high expiry risk (75/100). Apply 30-50% discount immediately. 120 days to sell at current rate.",
+    "priority": "critical",
+    "actionable": {
+      "action": "apply_discount",
+      "params": {
+        "recommendedDiscount": {
+          "$numberInt": "30"
+        },
+        "daysUntilExpiry": {
+          "$numberInt": "12"
+        }
+      }
+    },
+    "read": false,
+    "dismissed": false,
+    "userId": "admin",
+    "metadata": {
+      "riskScore": {
+        "$numberInt": "75"
+      },
+      "daysUntilStockout": {
+        "$numberInt": "120"
+      },
+      "recommendedDiscount": {
+        "$numberInt": "30"
+      }
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1778328123201"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  }
+]

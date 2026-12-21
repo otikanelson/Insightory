@@ -1,0 +1,1524 @@
+[
+  {
+    "_id": {
+      "$oid": "69da0eee9eb6d8c9c3c0db41"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69da0e149eb6d8c9c3c0db25"
+    },
+    "forecast": {
+      "next7Days": {
+        "$numberInt": "0"
+      },
+      "next14Days": {
+        "$numberInt": "0"
+      },
+      "next30Days": {
+        "$numberInt": "0"
+      },
+      "confidence": "low"
+    },
+    "metrics": {
+      "velocity": {
+        "$numberInt": "0"
+      },
+      "movingAverage": {
+        "$numberInt": "0"
+      },
+      "trend": "stable",
+      "riskScore": {
+        "$numberInt": "0"
+      },
+      "daysUntilStockout": {
+        "$numberInt": "999"
+      },
+      "salesLast30Days": {
+        "$numberInt": "0"
+      }
+    },
+    "recommendations": [
+      {
+        "action": "reduce_order",
+        "priority": "medium",
+        "message": "Slow-moving item. Reduce next order quantity by 50%.",
+        "icon": "trending-down"
+      }
+    ],
+    "dataPoints": {
+      "$numberInt": "0"
+    },
+    "warning": "Only 0 days of sales data available. Predictions may be less accurate. More data needed for reliable forecasts.",
+    "metadata": {
+      "usedCategoryFallback": false
+    },
+    "calculatedAt": {
+      "$date": {
+        "$numberLong": "1797709167620"
+      }
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1775898350923"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1797709167622"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f413371f572fb0582a639d"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69f41281cdf44ef018a7e682"
+    },
+    "forecast": {
+      "next7Days": {
+        "$numberInt": "0"
+      },
+      "next14Days": {
+        "$numberInt": "0"
+      },
+      "next30Days": {
+        "$numberInt": "0"
+      },
+      "confidence": "low"
+    },
+    "metrics": {
+      "velocity": {
+        "$numberInt": "0"
+      },
+      "movingAverage": {
+        "$numberInt": "0"
+      },
+      "trend": "stable",
+      "riskScore": {
+        "$numberInt": "100"
+      },
+      "daysUntilStockout": {
+        "$numberInt": "999"
+      },
+      "salesLast30Days": {
+        "$numberInt": "0"
+      }
+    },
+    "recommendations": [
+      {
+        "action": "urgent_markdown",
+        "priority": "critical",
+        "message": "Apply 30-50% discount immediately. 5 days to sell at current rate.",
+        "icon": "alert-circle"
+      }
+    ],
+    "dataPoints": {
+      "$numberInt": "0"
+    },
+    "warning": "Only 0 days of sales data available. Predictions may be less accurate. More data needed for reliable forecasts.",
+    "metadata": {
+      "usedCategoryFallback": false
+    },
+    "calculatedAt": {
+      "$date": {
+        "$numberLong": "1797872443925"
+      }
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603383641"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1797872443928"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f41340cdf44ef018a7e760"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69f41283cdf44ef018a7e68c"
+    },
+    "forecast": {
+      "next7Days": {
+        "$numberInt": "0"
+      },
+      "next14Days": {
+        "$numberInt": "0"
+      },
+      "next30Days": {
+        "$numberInt": "0"
+      },
+      "confidence": "low"
+    },
+    "metrics": {
+      "velocity": {
+        "$numberInt": "0"
+      },
+      "movingAverage": {
+        "$numberInt": "0"
+      },
+      "trend": "stable",
+      "riskScore": {
+        "$numberInt": "100"
+      },
+      "daysUntilStockout": {
+        "$numberInt": "999"
+      },
+      "salesLast30Days": {
+        "$numberInt": "0"
+      }
+    },
+    "recommendations": [
+      {
+        "action": "urgent_markdown",
+        "priority": "critical",
+        "message": "Apply 30-50% discount immediately. 8 days to sell at current rate.",
+        "icon": "alert-circle"
+      },
+      {
+        "action": "reduce_order",
+        "priority": "medium",
+        "message": "Slow-moving item. Reduce next order quantity by 50%.",
+        "icon": "trending-down"
+      }
+    ],
+    "dataPoints": {
+      "$numberInt": "0"
+    },
+    "warning": "Only 0 days of sales data available. Predictions may be less accurate. More data needed for reliable forecasts.",
+    "metadata": {
+      "usedCategoryFallback": false
+    },
+    "calculatedAt": {
+      "$date": {
+        "$numberLong": "1797872443938"
+      }
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603392355"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1797872443939"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f41340cdf44ef018a7e768"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69f41285cdf44ef018a7e69b"
+    },
+    "forecast": {
+      "next7Days": {
+        "$numberInt": "0"
+      },
+      "next14Days": {
+        "$numberInt": "0"
+      },
+      "next30Days": {
+        "$numberInt": "0"
+      },
+      "confidence": "low"
+    },
+    "metrics": {
+      "velocity": {
+        "$numberInt": "0"
+      },
+      "movingAverage": {
+        "$numberInt": "0"
+      },
+      "trend": "stable",
+      "riskScore": {
+        "$numberInt": "100"
+      },
+      "daysUntilStockout": {
+        "$numberInt": "999"
+      },
+      "salesLast30Days": {
+        "$numberInt": "0"
+      }
+    },
+    "recommendations": [
+      {
+        "action": "urgent_markdown",
+        "priority": "critical",
+        "message": "Apply 30-50% discount immediately. 10 days to sell at current rate.",
+        "icon": "alert-circle"
+      },
+      {
+        "action": "reduce_order",
+        "priority": "medium",
+        "message": "Slow-moving item. Reduce next order quantity by 50%.",
+        "icon": "trending-down"
+      }
+    ],
+    "dataPoints": {
+      "$numberInt": "0"
+    },
+    "warning": "Only 0 days of sales data available. Predictions may be less accurate. More data needed for reliable forecasts.",
+    "metadata": {
+      "usedCategoryFallback": false
+    },
+    "calculatedAt": {
+      "$date": {
+        "$numberLong": "1797872444121"
+      }
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603392546"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1797872444122"
+      }
+    },
+    "__v": {
+      "$numberInt": "2"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f41340cdf44ef018a7e781"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69f4128bcdf44ef018a7e6c8"
+    },
+    "forecast": {
+      "next7Days": {
+        "$numberInt": "0"
+      },
+      "next14Days": {
+        "$numberInt": "0"
+      },
+      "next30Days": {
+        "$numberInt": "0"
+      },
+      "confidence": "low"
+    },
+    "metrics": {
+      "velocity": {
+        "$numberInt": "0"
+      },
+      "movingAverage": {
+        "$numberInt": "0"
+      },
+      "trend": "stable",
+      "riskScore": {
+        "$numberInt": "0"
+      },
+      "daysUntilStockout": {
+        "$numberInt": "999"
+      },
+      "salesLast30Days": {
+        "$numberInt": "0"
+      }
+    },
+    "recommendations": [
+      {
+        "action": "reduce_order",
+        "priority": "medium",
+        "message": "Slow-moving item. Reduce next order quantity by 50%.",
+        "icon": "trending-down"
+      }
+    ],
+    "dataPoints": {
+      "$numberInt": "0"
+    },
+    "warning": "Only 0 days of sales data available. Predictions may be less accurate. More data needed for reliable forecasts.",
+    "metadata": {
+      "usedCategoryFallback": false
+    },
+    "calculatedAt": {
+      "$date": {
+        "$numberLong": "1797872444125"
+      }
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603392937"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1797872444126"
+      }
+    },
+    "__v": {
+      "$numberInt": "2"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f41341cdf44ef018a7e78e"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69f41286cdf44ef018a7e6a5"
+    },
+    "forecast": {
+      "next7Days": {
+        "$numberInt": "0"
+      },
+      "next14Days": {
+        "$numberInt": "0"
+      },
+      "next30Days": {
+        "$numberInt": "0"
+      },
+      "confidence": "low"
+    },
+    "metrics": {
+      "velocity": {
+        "$numberInt": "0"
+      },
+      "movingAverage": {
+        "$numberInt": "0"
+      },
+      "trend": "stable",
+      "riskScore": {
+        "$numberInt": "0"
+      },
+      "daysUntilStockout": {
+        "$numberInt": "999"
+      },
+      "salesLast30Days": {
+        "$numberInt": "0"
+      }
+    },
+    "recommendations": [
+      {
+        "action": "reduce_order",
+        "priority": "medium",
+        "message": "Slow-moving item. Reduce next order quantity by 50%.",
+        "icon": "trending-down"
+      }
+    ],
+    "dataPoints": {
+      "$numberInt": "0"
+    },
+    "warning": "Only 0 days of sales data available. Predictions may be less accurate. More data needed for reliable forecasts.",
+    "metadata": {
+      "usedCategoryFallback": false
+    },
+    "calculatedAt": {
+      "$date": {
+        "$numberLong": "1797872446157"
+      }
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603393138"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1797872446158"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f41341cdf44ef018a7e78c"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69f41289cdf44ef018a7e6b9"
+    },
+    "forecast": {
+      "next7Days": {
+        "$numberInt": "0"
+      },
+      "next14Days": {
+        "$numberInt": "0"
+      },
+      "next30Days": {
+        "$numberInt": "0"
+      },
+      "confidence": "low"
+    },
+    "metrics": {
+      "velocity": {
+        "$numberInt": "0"
+      },
+      "movingAverage": {
+        "$numberInt": "0"
+      },
+      "trend": "stable",
+      "riskScore": {
+        "$numberInt": "0"
+      },
+      "daysUntilStockout": {
+        "$numberInt": "999"
+      },
+      "salesLast30Days": {
+        "$numberInt": "0"
+      }
+    },
+    "recommendations": [
+      {
+        "action": "reduce_order",
+        "priority": "medium",
+        "message": "Slow-moving item. Reduce next order quantity by 50%.",
+        "icon": "trending-down"
+      }
+    ],
+    "dataPoints": {
+      "$numberInt": "0"
+    },
+    "warning": "Only 0 days of sales data available. Predictions may be less accurate. More data needed for reliable forecasts.",
+    "metadata": {
+      "usedCategoryFallback": false
+    },
+    "calculatedAt": {
+      "$date": {
+        "$numberLong": "1797872444553"
+      }
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603393126"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1797872444554"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f41341cdf44ef018a7e792"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69f4128acdf44ef018a7e6be"
+    },
+    "forecast": {
+      "next7Days": {
+        "$numberInt": "0"
+      },
+      "next14Days": {
+        "$numberInt": "0"
+      },
+      "next30Days": {
+        "$numberInt": "0"
+      },
+      "confidence": "low"
+    },
+    "metrics": {
+      "velocity": {
+        "$numberInt": "0"
+      },
+      "movingAverage": {
+        "$numberInt": "0"
+      },
+      "trend": "stable",
+      "riskScore": {
+        "$numberInt": "0"
+      },
+      "daysUntilStockout": {
+        "$numberInt": "999"
+      },
+      "salesLast30Days": {
+        "$numberInt": "0"
+      }
+    },
+    "recommendations": [
+      {
+        "action": "reduce_order",
+        "priority": "medium",
+        "message": "Slow-moving item. Reduce next order quantity by 50%.",
+        "icon": "trending-down"
+      }
+    ],
+    "dataPoints": {
+      "$numberInt": "0"
+    },
+    "warning": "Only 0 days of sales data available. Predictions may be less accurate. More data needed for reliable forecasts.",
+    "metadata": {
+      "usedCategoryFallback": false
+    },
+    "calculatedAt": {
+      "$date": {
+        "$numberLong": "1797872444539"
+      }
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603393141"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1797872444541"
+      }
+    },
+    "__v": {
+      "$numberInt": "2"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f41341cdf44ef018a7e794"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69f41288cdf44ef018a7e6b4"
+    },
+    "forecast": {
+      "next7Days": {
+        "$numberInt": "0"
+      },
+      "next14Days": {
+        "$numberInt": "0"
+      },
+      "next30Days": {
+        "$numberInt": "0"
+      },
+      "confidence": "low"
+    },
+    "metrics": {
+      "velocity": {
+        "$numberInt": "0"
+      },
+      "movingAverage": {
+        "$numberInt": "0"
+      },
+      "trend": "stable",
+      "riskScore": {
+        "$numberInt": "0"
+      },
+      "daysUntilStockout": {
+        "$numberInt": "999"
+      },
+      "salesLast30Days": {
+        "$numberInt": "0"
+      }
+    },
+    "recommendations": [
+      {
+        "action": "reduce_order",
+        "priority": "medium",
+        "message": "Slow-moving item. Reduce next order quantity by 50%.",
+        "icon": "trending-down"
+      }
+    ],
+    "dataPoints": {
+      "$numberInt": "0"
+    },
+    "warning": "Only 0 days of sales data available. Predictions may be less accurate. More data needed for reliable forecasts.",
+    "metadata": {
+      "usedCategoryFallback": false
+    },
+    "calculatedAt": {
+      "$date": {
+        "$numberLong": "1797872446159"
+      }
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603393142"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1797872446160"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f41341cdf44ef018a7e796"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69f4128bcdf44ef018a7e6c3"
+    },
+    "forecast": {
+      "next7Days": {
+        "$numberInt": "0"
+      },
+      "next14Days": {
+        "$numberInt": "0"
+      },
+      "next30Days": {
+        "$numberInt": "0"
+      },
+      "confidence": "low"
+    },
+    "metrics": {
+      "velocity": {
+        "$numberInt": "0"
+      },
+      "movingAverage": {
+        "$numberInt": "0"
+      },
+      "trend": "stable",
+      "riskScore": {
+        "$numberInt": "0"
+      },
+      "daysUntilStockout": {
+        "$numberInt": "999"
+      },
+      "salesLast30Days": {
+        "$numberInt": "0"
+      }
+    },
+    "recommendations": [
+      {
+        "action": "reduce_order",
+        "priority": "medium",
+        "message": "Slow-moving item. Reduce next order quantity by 50%.",
+        "icon": "trending-down"
+      }
+    ],
+    "dataPoints": {
+      "$numberInt": "0"
+    },
+    "warning": "Only 0 days of sales data available. Predictions may be less accurate. More data needed for reliable forecasts.",
+    "metadata": {
+      "usedCategoryFallback": false
+    },
+    "calculatedAt": {
+      "$date": {
+        "$numberLong": "1797872446155"
+      }
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603393149"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1797872446155"
+      }
+    },
+    "__v": {
+      "$numberInt": "2"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f41341cdf44ef018a7e79c"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69f4128dcdf44ef018a7e6d2"
+    },
+    "forecast": {
+      "next7Days": {
+        "$numberInt": "0"
+      },
+      "next14Days": {
+        "$numberInt": "0"
+      },
+      "next30Days": {
+        "$numberInt": "0"
+      },
+      "confidence": "low"
+    },
+    "metrics": {
+      "velocity": {
+        "$numberInt": "0"
+      },
+      "movingAverage": {
+        "$numberInt": "0"
+      },
+      "trend": "stable",
+      "riskScore": {
+        "$numberInt": "100"
+      },
+      "daysUntilStockout": {
+        "$numberInt": "999"
+      },
+      "salesLast30Days": {
+        "$numberInt": "0"
+      }
+    },
+    "recommendations": [
+      {
+        "action": "urgent_markdown",
+        "priority": "critical",
+        "message": "Apply 30-50% discount immediately. 25 days to sell at current rate.",
+        "icon": "alert-circle"
+      },
+      {
+        "action": "reduce_order",
+        "priority": "medium",
+        "message": "Slow-moving item. Reduce next order quantity by 50%.",
+        "icon": "trending-down"
+      }
+    ],
+    "dataPoints": {
+      "$numberInt": "0"
+    },
+    "warning": "Only 0 days of sales data available. Predictions may be less accurate. More data needed for reliable forecasts.",
+    "metadata": {
+      "usedCategoryFallback": false
+    },
+    "calculatedAt": {
+      "$date": {
+        "$numberLong": "1797872446741"
+      }
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603393335"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1797872446742"
+      }
+    },
+    "__v": {
+      "$numberInt": "1"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f41341cdf44ef018a7e79f"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69f4128ccdf44ef018a7e6cd"
+    },
+    "forecast": {
+      "next7Days": {
+        "$numberInt": "0"
+      },
+      "next14Days": {
+        "$numberInt": "0"
+      },
+      "next30Days": {
+        "$numberInt": "0"
+      },
+      "confidence": "low"
+    },
+    "metrics": {
+      "velocity": {
+        "$numberInt": "0"
+      },
+      "movingAverage": {
+        "$numberInt": "0"
+      },
+      "trend": "stable",
+      "riskScore": {
+        "$numberInt": "0"
+      },
+      "daysUntilStockout": {
+        "$numberInt": "999"
+      },
+      "salesLast30Days": {
+        "$numberInt": "0"
+      }
+    },
+    "recommendations": [
+      {
+        "action": "reduce_order",
+        "priority": "medium",
+        "message": "Slow-moving item. Reduce next order quantity by 50%.",
+        "icon": "trending-down"
+      }
+    ],
+    "dataPoints": {
+      "$numberInt": "0"
+    },
+    "warning": "Only 0 days of sales data available. Predictions may be less accurate. More data needed for reliable forecasts.",
+    "metadata": {
+      "usedCategoryFallback": false
+    },
+    "calculatedAt": {
+      "$date": {
+        "$numberLong": "1797872446165"
+      }
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603393340"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1797872446166"
+      }
+    },
+    "__v": {
+      "$numberInt": "2"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f41341cdf44ef018a7e7a1"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69f41284cdf44ef018a7e696"
+    },
+    "forecast": {
+      "next7Days": {
+        "$numberInt": "0"
+      },
+      "next14Days": {
+        "$numberInt": "0"
+      },
+      "next30Days": {
+        "$numberInt": "0"
+      },
+      "confidence": "low"
+    },
+    "metrics": {
+      "velocity": {
+        "$numberInt": "0"
+      },
+      "movingAverage": {
+        "$numberInt": "0"
+      },
+      "trend": "stable",
+      "riskScore": {
+        "$numberInt": "100"
+      },
+      "daysUntilStockout": {
+        "$numberInt": "999"
+      },
+      "salesLast30Days": {
+        "$numberInt": "0"
+      }
+    },
+    "recommendations": [
+      {
+        "action": "urgent_markdown",
+        "priority": "critical",
+        "message": "Apply 30-50% discount immediately. 20 days to sell at current rate.",
+        "icon": "alert-circle"
+      },
+      {
+        "action": "reduce_order",
+        "priority": "medium",
+        "message": "Slow-moving item. Reduce next order quantity by 50%.",
+        "icon": "trending-down"
+      }
+    ],
+    "dataPoints": {
+      "$numberInt": "0"
+    },
+    "warning": "Only 0 days of sales data available. Predictions may be less accurate. More data needed for reliable forecasts.",
+    "metadata": {
+      "usedCategoryFallback": false
+    },
+    "calculatedAt": {
+      "$date": {
+        "$numberLong": "1797872444115"
+      }
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603393445"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1797872444116"
+      }
+    },
+    "__v": {
+      "$numberInt": "1"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f41341cdf44ef018a7e7a3"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69f41283cdf44ef018a7e691"
+    },
+    "forecast": {
+      "next7Days": {
+        "$numberInt": "0"
+      },
+      "next14Days": {
+        "$numberInt": "0"
+      },
+      "next30Days": {
+        "$numberInt": "0"
+      },
+      "confidence": "low"
+    },
+    "metrics": {
+      "velocity": {
+        "$numberInt": "0"
+      },
+      "movingAverage": {
+        "$numberInt": "0"
+      },
+      "trend": "stable",
+      "riskScore": {
+        "$numberInt": "100"
+      },
+      "daysUntilStockout": {
+        "$numberInt": "999"
+      },
+      "salesLast30Days": {
+        "$numberInt": "0"
+      }
+    },
+    "recommendations": [
+      {
+        "action": "urgent_markdown",
+        "priority": "critical",
+        "message": "Apply 30-50% discount immediately. 11 days to sell at current rate.",
+        "icon": "alert-circle"
+      },
+      {
+        "action": "reduce_order",
+        "priority": "medium",
+        "message": "Slow-moving item. Reduce next order quantity by 50%.",
+        "icon": "trending-down"
+      }
+    ],
+    "dataPoints": {
+      "$numberInt": "0"
+    },
+    "warning": "Only 0 days of sales data available. Predictions may be less accurate. More data needed for reliable forecasts.",
+    "metadata": {
+      "usedCategoryFallback": false
+    },
+    "calculatedAt": {
+      "$date": {
+        "$numberLong": "1797872444560"
+      }
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603393532"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1797872444561"
+      }
+    },
+    "__v": {
+      "$numberInt": "3"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f41341cdf44ef018a7e7ab"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69f41287cdf44ef018a7e6aa"
+    },
+    "forecast": {
+      "next7Days": {
+        "$numberInt": "0"
+      },
+      "next14Days": {
+        "$numberInt": "0"
+      },
+      "next30Days": {
+        "$numberInt": "0"
+      },
+      "confidence": "low"
+    },
+    "metrics": {
+      "velocity": {
+        "$numberInt": "0"
+      },
+      "movingAverage": {
+        "$numberInt": "0"
+      },
+      "trend": "stable",
+      "riskScore": {
+        "$numberInt": "0"
+      },
+      "daysUntilStockout": {
+        "$numberInt": "999"
+      },
+      "salesLast30Days": {
+        "$numberInt": "0"
+      }
+    },
+    "recommendations": [
+      {
+        "action": "reduce_order",
+        "priority": "medium",
+        "message": "Slow-moving item. Reduce next order quantity by 50%.",
+        "icon": "trending-down"
+      }
+    ],
+    "dataPoints": {
+      "$numberInt": "0"
+    },
+    "warning": "Only 0 days of sales data available. Predictions may be less accurate. More data needed for reliable forecasts.",
+    "metadata": {
+      "usedCategoryFallback": false
+    },
+    "calculatedAt": {
+      "$date": {
+        "$numberLong": "1797872446163"
+      }
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603393745"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1797872446163"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f41341cdf44ef018a7e7ad"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69f41288cdf44ef018a7e6af"
+    },
+    "forecast": {
+      "next7Days": {
+        "$numberInt": "0"
+      },
+      "next14Days": {
+        "$numberInt": "0"
+      },
+      "next30Days": {
+        "$numberInt": "0"
+      },
+      "confidence": "low"
+    },
+    "metrics": {
+      "velocity": {
+        "$numberInt": "0"
+      },
+      "movingAverage": {
+        "$numberInt": "0"
+      },
+      "trend": "stable",
+      "riskScore": {
+        "$numberInt": "0"
+      },
+      "daysUntilStockout": {
+        "$numberInt": "999"
+      },
+      "salesLast30Days": {
+        "$numberInt": "0"
+      }
+    },
+    "recommendations": [
+      {
+        "action": "reduce_order",
+        "priority": "medium",
+        "message": "Slow-moving item. Reduce next order quantity by 50%.",
+        "icon": "trending-down"
+      }
+    ],
+    "dataPoints": {
+      "$numberInt": "0"
+    },
+    "warning": "Only 0 days of sales data available. Predictions may be less accurate. More data needed for reliable forecasts.",
+    "metadata": {
+      "usedCategoryFallback": false
+    },
+    "calculatedAt": {
+      "$date": {
+        "$numberLong": "1797872446161"
+      }
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603393750"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1797872446161"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f41341cdf44ef018a7e7af"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69f41282cdf44ef018a7e687"
+    },
+    "forecast": {
+      "next7Days": {
+        "$numberInt": "0"
+      },
+      "next14Days": {
+        "$numberInt": "0"
+      },
+      "next30Days": {
+        "$numberInt": "0"
+      },
+      "confidence": "low"
+    },
+    "metrics": {
+      "velocity": {
+        "$numberInt": "0"
+      },
+      "movingAverage": {
+        "$numberInt": "0"
+      },
+      "trend": "stable",
+      "riskScore": {
+        "$numberInt": "100"
+      },
+      "daysUntilStockout": {
+        "$numberInt": "999"
+      },
+      "salesLast30Days": {
+        "$numberInt": "0"
+      }
+    },
+    "recommendations": [
+      {
+        "action": "urgent_markdown",
+        "priority": "critical",
+        "message": "Apply 30-50% discount immediately. 4 days to sell at current rate.",
+        "icon": "alert-circle"
+      }
+    ],
+    "dataPoints": {
+      "$numberInt": "0"
+    },
+    "warning": "Only 0 days of sales data available. Predictions may be less accurate. More data needed for reliable forecasts.",
+    "metadata": {
+      "usedCategoryFallback": false
+    },
+    "calculatedAt": {
+      "$date": {
+        "$numberLong": "1797872444548"
+      }
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603393819"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1797872444549"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f41342cdf44ef018a7e7b1"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69f41286cdf44ef018a7e6a0"
+    },
+    "forecast": {
+      "next7Days": {
+        "$numberInt": "0"
+      },
+      "next14Days": {
+        "$numberInt": "0"
+      },
+      "next30Days": {
+        "$numberInt": "0"
+      },
+      "confidence": "low"
+    },
+    "metrics": {
+      "velocity": {
+        "$numberInt": "0"
+      },
+      "movingAverage": {
+        "$numberInt": "0"
+      },
+      "trend": "stable",
+      "riskScore": {
+        "$numberInt": "100"
+      },
+      "daysUntilStockout": {
+        "$numberInt": "999"
+      },
+      "salesLast30Days": {
+        "$numberInt": "0"
+      }
+    },
+    "recommendations": [
+      {
+        "action": "urgent_markdown",
+        "priority": "critical",
+        "message": "Apply 30-50% discount immediately. 11 days to sell at current rate.",
+        "icon": "alert-circle"
+      },
+      {
+        "action": "reduce_order",
+        "priority": "medium",
+        "message": "Slow-moving item. Reduce next order quantity by 50%.",
+        "icon": "trending-down"
+      }
+    ],
+    "dataPoints": {
+      "$numberInt": "0"
+    },
+    "warning": "Only 0 days of sales data available. Predictions may be less accurate. More data needed for reliable forecasts.",
+    "metadata": {
+      "usedCategoryFallback": false
+    },
+    "calculatedAt": {
+      "$date": {
+        "$numberLong": "1797872446151"
+      }
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603394138"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1797872446152"
+      }
+    },
+    "__v": {
+      "$numberInt": "3"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69fc59a4f5df015f8a082b3b"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69fb71cf9fd266ae52973c5c"
+    },
+    "forecast": {
+      "next7Days": {
+        "$numberInt": "0"
+      },
+      "next14Days": {
+        "$numberInt": "0"
+      },
+      "next30Days": {
+        "$numberInt": "0"
+      },
+      "confidence": "low"
+    },
+    "metrics": {
+      "velocity": {
+        "$numberInt": "0"
+      },
+      "movingAverage": {
+        "$numberInt": "0"
+      },
+      "trend": "stable",
+      "riskScore": {
+        "$numberInt": "100"
+      },
+      "daysUntilStockout": {
+        "$numberInt": "999"
+      },
+      "salesLast30Days": {
+        "$numberInt": "0"
+      }
+    },
+    "recommendations": [
+      {
+        "action": "urgent_markdown",
+        "priority": "critical",
+        "message": "Apply 30-50% discount immediately. 29 days to sell at current rate.",
+        "icon": "alert-circle"
+      },
+      {
+        "action": "reduce_order",
+        "priority": "medium",
+        "message": "Slow-moving item. Reduce next order quantity by 50%.",
+        "icon": "trending-down"
+      }
+    ],
+    "dataPoints": {
+      "$numberInt": "0"
+    },
+    "warning": "Only 0 days of sales data available. Predictions may be less accurate. More data needed for reliable forecasts.",
+    "metadata": {
+      "usedCategoryFallback": false
+    },
+    "calculatedAt": {
+      "$date": {
+        "$numberLong": "1797872446744"
+      }
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1778145700162"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1797872446745"
+      }
+    },
+    "__v": {
+      "$numberInt": "5"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69fe067643027cbfdac8d90a"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69fcea796b110e9d0cd5a92d"
+    },
+    "forecast": {
+      "next7Days": {
+        "$numberInt": "0"
+      },
+      "next14Days": {
+        "$numberInt": "0"
+      },
+      "next30Days": {
+        "$numberInt": "0"
+      },
+      "confidence": "low"
+    },
+    "metrics": {
+      "velocity": {
+        "$numberInt": "0"
+      },
+      "movingAverage": {
+        "$numberInt": "0"
+      },
+      "trend": "stable",
+      "riskScore": {
+        "$numberInt": "0"
+      },
+      "daysUntilStockout": {
+        "$numberInt": "999"
+      },
+      "salesLast30Days": {
+        "$numberInt": "0"
+      }
+    },
+    "recommendations": [
+      {
+        "action": "reduce_order",
+        "priority": "medium",
+        "message": "Slow-moving item. Reduce next order quantity by 50%.",
+        "icon": "trending-down"
+      }
+    ],
+    "dataPoints": {
+      "$numberInt": "0"
+    },
+    "warning": "Only 0 days of sales data available. Predictions may be less accurate. More data needed for reliable forecasts.",
+    "metadata": {
+      "usedCategoryFallback": false
+    },
+    "calculatedAt": {
+      "$date": {
+        "$numberLong": "1797872444545"
+      }
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1778255478620"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1797872444546"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  }
+]

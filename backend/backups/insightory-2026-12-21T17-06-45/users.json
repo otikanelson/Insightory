@@ -1,0 +1,85 @@
+[
+  {
+    "_id": {
+      "$oid": "6b2911f962059ef21a2458aa"
+    },
+    "name": "Nelson",
+    "loginPin": "2000",
+    "securityPin": "2005",
+    "role": "admin",
+    "storeId": {
+      "$oid": "6b2911fa62059ef21a2458ac"
+    },
+    "storeName": "Globus Supermarket",
+    "isActive": true,
+    "approvalStatus": "approved",
+    "createdBy": null,
+    "lastLogin": {
+      "$date": {
+        "$numberLong": "1797872277817"
+      }
+    },
+    "permissions": {
+      "viewProducts": true,
+      "scanProducts": true,
+      "registerProducts": true,
+      "addProducts": true,
+      "processSales": true
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1797853689920"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1797872277818"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6b291fca62059ef21a246947"
+    },
+    "name": "Bro",
+    "loginPin": "2026",
+    "role": "staff",
+    "storeId": {
+      "$oid": "6b2911fa62059ef21a2458ac"
+    },
+    "storeName": "Globus Supermarket",
+    "isActive": true,
+    "approvalStatus": "approved",
+    "createdBy": {
+      "$oid": "6b2911f962059ef21a2458aa"
+    },
+    "lastLogin": {
+      "$date": {
+        "$numberLong": "1797858604597"
+      }
+    },
+    "permissions": {
+      "viewProducts": true,
+      "scanProducts": true,
+      "registerProducts": true,
+      "addProducts": true,
+      "processSales": true
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1797857226678"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1797858604597"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  }
+]

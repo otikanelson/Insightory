@@ -1,0 +1,26 @@
+[
+  {
+    "_id": {
+      "$oid": "6b2911fa62059ef21a2458ac"
+    },
+    "name": "Globus Supermarket",
+    "ownerId": {
+      "$oid": "6b2911f962059ef21a2458aa"
+    },
+    "isActive": true,
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1797853690061"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1797853691005"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    },
+    "joinCode": "335W5J"
+  }
+]

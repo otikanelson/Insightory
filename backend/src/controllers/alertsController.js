@@ -22,7 +22,7 @@ const getEffectiveThresholds = async (product, globalThresholds) => {
   
   // Priority 2: Category-specific thresholds
   if (product.category) {
-    const category = await Category.findOne({ name: product.category });
+    const category = await Category.findOne({ name: product.category, storeId: product.storeId });
     if (category && category.customAlertThresholds?.enabled) {
       return {
         critical: category.customAlertThresholds.critical || globalThresholds.critical,

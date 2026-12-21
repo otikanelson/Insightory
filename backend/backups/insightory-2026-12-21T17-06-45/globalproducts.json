@@ -1,0 +1,571 @@
+[
+  {
+    "_id": {
+      "$oid": "69da0dde4cf21ff131c4b5c5"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "barcode": "5060340392413",
+    "name": "RIGGS London Body Spray",
+    "category": "Cosmetics",
+    "imageUrl": "https://res.cloudinary.com/dqwa8w9wb/image/upload/v1775898077/inventiease/product_1775898076939_k2vnio6a7.jpg",
+    "genericPrice": null,
+    "isPerishable": false,
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1775898078569"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1775898078569"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f4078f657e29540d601a47"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "barcode": "6154000021726",
+    "name": "Campus sketch pad",
+    "category": "Stationary",
+    "imageUrl": "https://res.cloudinary.com/dqwa8w9wb/image/upload/v1777600398/inventiease/product_1777600398274_ofswo3env.jpg",
+    "genericPrice": null,
+    "isPerishable": false,
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777600399545"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777600399545"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f4144fcdf44ef018a7e7e4"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "barcode": "1234567890123",
+    "name": "Organic Bananas",
+    "category": "Fruits",
+    "imageUrl": "https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=400&h=400&fit=crop",
+    "genericPrice": null,
+    "isPerishable": true,
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603663160"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777603663160"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f4144fcdf44ef018a7e7e8"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "barcode": "1234567890124",
+    "name": "Fresh Milk",
+    "category": "Dairy",
+    "imageUrl": "https://images.unsplash.com/photo-1550583724-b2692b85b150?w=400&h=400&fit=crop",
+    "genericPrice": null,
+    "isPerishable": true,
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603663864"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777603663864"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f41450cdf44ef018a7e7ec"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "barcode": "1234567890125",
+    "name": "Whole Wheat Bread",
+    "category": "Bakery",
+    "imageUrl": "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&h=400&fit=crop",
+    "genericPrice": null,
+    "isPerishable": true,
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603664587"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777603664587"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f41451cdf44ef018a7e7f0"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "barcode": "1234567890126",
+    "name": "Greek Yogurt",
+    "category": "Dairy",
+    "imageUrl": "https://images.unsplash.com/photo-1488477181946-6428a0291777?w=400&h=400&fit=crop",
+    "genericPrice": null,
+    "isPerishable": true,
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603665349"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777603665349"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f41452cdf44ef018a7e7f4"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "barcode": "1234567890127",
+    "name": "Chicken Breast",
+    "category": "Meat",
+    "imageUrl": "https://images.unsplash.com/photo-1604503468506-a8da13d82791?w=400&h=400&fit=crop",
+    "genericPrice": null,
+    "isPerishable": true,
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603666052"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777603666052"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f41452cdf44ef018a7e7f8"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "barcode": "1234567890128",
+    "name": "Fresh Salmon",
+    "category": "Seafood",
+    "imageUrl": "https://images.unsplash.com/photo-1544943910-4c1dc44aab44?w=400&h=400&fit=crop",
+    "genericPrice": null,
+    "isPerishable": true,
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603666754"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777603666754"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f41453cdf44ef018a7e7fc"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "barcode": "1234567890129",
+    "name": "Cheddar Cheese",
+    "category": "Dairy",
+    "imageUrl": "https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?w=400&h=400&fit=crop",
+    "genericPrice": null,
+    "isPerishable": true,
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603667464"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777603667464"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f41454cdf44ef018a7e800"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "barcode": "1234567890130",
+    "name": "Coca Cola",
+    "category": "Beverages",
+    "imageUrl": "https://images.unsplash.com/photo-1561758033-d89a9ad46330?w=400&h=400&fit=crop",
+    "genericPrice": null,
+    "isPerishable": false,
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603668175"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777603668175"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f41454cdf44ef018a7e804"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "barcode": "1234567890131",
+    "name": "Potato Chips",
+    "category": "Snacks",
+    "imageUrl": "https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=400&h=400&fit=crop",
+    "genericPrice": null,
+    "isPerishable": false,
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603668885"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777603668885"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f41455cdf44ef018a7e808"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "barcode": "1234567890132",
+    "name": "Pasta",
+    "category": "Pantry",
+    "imageUrl": "https://images.unsplash.com/photo-1551892374-ecf8754cf8b0?w=400&h=400&fit=crop",
+    "genericPrice": null,
+    "isPerishable": false,
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603669617"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777603669617"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f41456cdf44ef018a7e80c"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "barcode": "1234567890133",
+    "name": "Olive Oil",
+    "category": "Pantry",
+    "imageUrl": "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=400&h=400&fit=crop",
+    "genericPrice": null,
+    "isPerishable": false,
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603670322"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777603670322"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f41457cdf44ef018a7e810"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "barcode": "1234567890134",
+    "name": "Coffee Beans",
+    "category": "Beverages",
+    "imageUrl": "https://images.unsplash.com/photo-1559056199-641a0ac8b55e?w=400&h=400&fit=crop",
+    "genericPrice": null,
+    "isPerishable": false,
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603671044"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777603671044"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f41457cdf44ef018a7e814"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "barcode": "1234567890135",
+    "name": "Chocolate Bar",
+    "category": "Snacks",
+    "imageUrl": "https://images.unsplash.com/photo-1511381939415-e44015466834?w=400&h=400&fit=crop",
+    "genericPrice": null,
+    "isPerishable": false,
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603671757"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777603671757"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f41458cdf44ef018a7e818"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "barcode": "1234567890136",
+    "name": "Rice",
+    "category": "Pantry",
+    "imageUrl": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&h=400&fit=crop",
+    "genericPrice": null,
+    "isPerishable": false,
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603672469"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777603672469"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f41459cdf44ef018a7e81c"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "barcode": "1234567890137",
+    "name": "Cereal",
+    "category": "Breakfast",
+    "imageUrl": "https://images.unsplash.com/photo-1517686469429-8bdb88b9f907?w=400&h=400&fit=crop",
+    "genericPrice": null,
+    "isPerishable": false,
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603673212"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777603673212"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f41459cdf44ef018a7e820"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "barcode": "1234567890138",
+    "name": "Peanut Butter",
+    "category": "Pantry",
+    "imageUrl": "https://images.unsplash.com/photo-1559181567-c3190ca9959b?w=400&h=400&fit=crop",
+    "genericPrice": null,
+    "isPerishable": false,
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603673917"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777603673917"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f4145acdf44ef018a7e824"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "barcode": "1234567890139",
+    "name": "Orange Juice",
+    "category": "Beverages",
+    "imageUrl": "https://images.unsplash.com/photo-1621506289937-a8e4df240d0b?w=400&h=400&fit=crop",
+    "genericPrice": null,
+    "isPerishable": true,
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777603674646"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777603674646"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69fb719ffd965bb5131dea35"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "barcode": "6033000680457",
+    "name": "Nescafe original 3 in 1",
+    "category": "Beverages",
+    "imageUrl": "https://res.cloudinary.com/dqwa8w9wb/image/upload/v1778086302/inventiease/product_1778086301840_el3zeuzvf.jpg",
+    "genericPrice": null,
+    "isPerishable": true,
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1778086303341"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1778086303341"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6a0cc77d3bee6340a84e8168"
+    },
+    "storeId": {
+      "$oid": "6a0cb50c3213823e9d99ab9e"
+    },
+    "barcode": "102111111",
+    "name": "Avocado",
+    "category": "Fruits",
+    "imageUrl": "cube",
+    "genericPrice": {
+      "$numberInt": "1000"
+    },
+    "isPerishable": true,
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1779222397775"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1779222422081"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  }
+]

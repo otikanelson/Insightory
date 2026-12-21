@@ -18,6 +18,12 @@ const {
 router.use(authenticate);
 router.use(tenantFilter);
 
+// Categories belong to one shop. An account without a shop gets nothing, rather than everyone's.
+router.use((req, res, next) => {
+  if (req.user && req.user.storeId) return next();
+  return res.status(403).json({ success: false, error: 'No shop on this account' });
+});
+
 // @route   GET /api/categories
 // @desc    Get all categories
 router.get('/', getCategories);

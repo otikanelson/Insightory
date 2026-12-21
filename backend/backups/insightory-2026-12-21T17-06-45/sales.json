@@ -1,0 +1,1172 @@
+[
+  {
+    "_id": {
+      "$oid": "69f415a646edfa9bfc4dacdb"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69f4128bcdf44ef018a7e6c3"
+    },
+    "productName": "Rice",
+    "batchNumber": "BN-1777603211115",
+    "category": "Pantry",
+    "quantitySold": {
+      "$numberInt": "2"
+    },
+    "priceAtSale": {
+      "$numberDouble": "4.99"
+    },
+    "totalAmount": {
+      "$numberDouble": "9.98"
+    },
+    "saleDate": {
+      "$date": {
+        "$numberLong": "1777604006453"
+      }
+    },
+    "paymentMethod": "cash",
+    "__v": {
+      "$numberInt": "0"
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777604006865"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777604006865"
+      }
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f415a646edfa9bfc4dacdf"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69f41286cdf44ef018a7e6a0"
+    },
+    "productName": "Cheddar Cheese",
+    "batchNumber": "BN-1777603206115",
+    "category": "Dairy",
+    "quantitySold": {
+      "$numberInt": "1"
+    },
+    "priceAtSale": {
+      "$numberDouble": "5.99"
+    },
+    "totalAmount": {
+      "$numberDouble": "5.99"
+    },
+    "saleDate": {
+      "$date": {
+        "$numberLong": "1777604006628"
+      }
+    },
+    "paymentMethod": "cash",
+    "__v": {
+      "$numberInt": "0"
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777604006865"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777604006865"
+      }
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f415a646edfa9bfc4dace3"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69f41283cdf44ef018a7e691"
+    },
+    "productName": "Greek Yogurt",
+    "batchNumber": "BN-1777603203926",
+    "category": "Dairy",
+    "quantitySold": {
+      "$numberInt": "1"
+    },
+    "priceAtSale": {
+      "$numberDouble": "4.99"
+    },
+    "totalAmount": {
+      "$numberDouble": "4.99"
+    },
+    "saleDate": {
+      "$date": {
+        "$numberLong": "1777604006865"
+      }
+    },
+    "paymentMethod": "cash",
+    "__v": {
+      "$numberInt": "0"
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777604006865"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777604006865"
+      }
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f4429d60f7aaa13f5c3844"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69f4128bcdf44ef018a7e6c8"
+    },
+    "productName": "Cereal",
+    "batchNumber": "BN-1777603211826",
+    "category": "Breakfast",
+    "quantitySold": {
+      "$numberInt": "1"
+    },
+    "priceAtSale": {
+      "$numberDouble": "4.49"
+    },
+    "totalAmount": {
+      "$numberDouble": "4.49"
+    },
+    "saleDate": {
+      "$date": {
+        "$numberLong": "1777615517654"
+      }
+    },
+    "paymentMethod": "cash",
+    "__v": {
+      "$numberInt": "0"
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777615517831"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777615517831"
+      }
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69f4429d60f7aaa13f5c3848"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69f4128acdf44ef018a7e6be"
+    },
+    "productName": "Chocolate Bar",
+    "batchNumber": "BN-1777603210405",
+    "category": "Snacks",
+    "quantitySold": {
+      "$numberInt": "1"
+    },
+    "priceAtSale": {
+      "$numberDouble": "2.99"
+    },
+    "totalAmount": {
+      "$numberDouble": "2.99"
+    },
+    "saleDate": {
+      "$date": {
+        "$numberLong": "1777615517829"
+      }
+    },
+    "paymentMethod": "cash",
+    "__v": {
+      "$numberInt": "0"
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1777615517831"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1777615517831"
+      }
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69fb5545c30c9e750f48f704"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69f4128bcdf44ef018a7e6c8"
+    },
+    "productName": "Cereal",
+    "batchNumber": "BN-1777603211826",
+    "category": "Breakfast",
+    "quantitySold": {
+      "$numberInt": "1"
+    },
+    "priceAtSale": {
+      "$numberDouble": "4.49"
+    },
+    "totalAmount": {
+      "$numberDouble": "4.49"
+    },
+    "saleDate": {
+      "$date": {
+        "$numberLong": "1778079045265"
+      }
+    },
+    "paymentMethod": "cash",
+    "soldBy": {
+      "userId": {
+        "$oid": "69d6e562afff37647e12eaa7"
+      },
+      "role": "admin"
+    },
+    "__v": {
+      "$numberInt": "0"
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1778079045621"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1778079045621"
+      }
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69fb5545c30c9e750f48f708"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69f4128bcdf44ef018a7e6c3"
+    },
+    "productName": "Rice",
+    "batchNumber": "BN-1777603211115",
+    "category": "Pantry",
+    "quantitySold": {
+      "$numberInt": "1"
+    },
+    "priceAtSale": {
+      "$numberDouble": "4.99"
+    },
+    "totalAmount": {
+      "$numberDouble": "4.99"
+    },
+    "saleDate": {
+      "$date": {
+        "$numberLong": "1778079045441"
+      }
+    },
+    "paymentMethod": "cash",
+    "soldBy": {
+      "userId": {
+        "$oid": "69d6e562afff37647e12eaa7"
+      },
+      "role": "admin"
+    },
+    "__v": {
+      "$numberInt": "0"
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1778079045622"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1778079045622"
+      }
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69fb5545c30c9e750f48f70c"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69f41286cdf44ef018a7e6a0"
+    },
+    "productName": "Cheddar Cheese",
+    "batchNumber": "BN-1777603206115",
+    "category": "Dairy",
+    "quantitySold": {
+      "$numberInt": "1"
+    },
+    "priceAtSale": {
+      "$numberDouble": "5.99"
+    },
+    "totalAmount": {
+      "$numberDouble": "5.99"
+    },
+    "saleDate": {
+      "$date": {
+        "$numberLong": "1778079045619"
+      }
+    },
+    "paymentMethod": "cash",
+    "soldBy": {
+      "userId": {
+        "$oid": "69d6e562afff37647e12eaa7"
+      },
+      "role": "admin"
+    },
+    "__v": {
+      "$numberInt": "0"
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1778079045622"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1778079045622"
+      }
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69fdbf1f238f568a7b9bb518"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69fb71cf9fd266ae52973c5c"
+    },
+    "productName": "Nescafe original 3 in 1",
+    "batchNumber": "BN-1778086351378",
+    "category": "Beverages",
+    "quantitySold": {
+      "$numberInt": "1"
+    },
+    "priceAtSale": {
+      "$numberInt": "6000"
+    },
+    "totalAmount": {
+      "$numberInt": "6000"
+    },
+    "saleDate": {
+      "$date": {
+        "$numberLong": "1778237215302"
+      }
+    },
+    "paymentMethod": "cash",
+    "soldBy": {
+      "userId": {
+        "$oid": "69d6eadabc9dd55741113039"
+      },
+      "role": "staff"
+    },
+    "__v": {
+      "$numberInt": "0"
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1778237215305"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1778237215305"
+      }
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69fdbf9ab2a63da68c885cc1"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69fb71cf9fd266ae52973c5c"
+    },
+    "productName": "Nescafe original 3 in 1",
+    "batchNumber": "BN-1778086351378",
+    "category": "Beverages",
+    "quantitySold": {
+      "$numberInt": "1"
+    },
+    "priceAtSale": {
+      "$numberInt": "6000"
+    },
+    "totalAmount": {
+      "$numberInt": "6000"
+    },
+    "saleDate": {
+      "$date": {
+        "$numberLong": "1778237338180"
+      }
+    },
+    "paymentMethod": "cash",
+    "soldBy": {
+      "userId": {
+        "$oid": "69d6eadabc9dd55741113039"
+      },
+      "role": "staff"
+    },
+    "__v": {
+      "$numberInt": "0"
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1778237338183"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1778237338183"
+      }
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69fdc00bdb7e310dee4083ae"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69fb71cf9fd266ae52973c5c"
+    },
+    "productName": "Nescafe original 3 in 1",
+    "batchNumber": "BN-1778086351378",
+    "category": "Beverages",
+    "quantitySold": {
+      "$numberInt": "1"
+    },
+    "priceAtSale": {
+      "$numberInt": "6000"
+    },
+    "totalAmount": {
+      "$numberInt": "6000"
+    },
+    "saleDate": {
+      "$date": {
+        "$numberLong": "1778237451329"
+      }
+    },
+    "paymentMethod": "cash",
+    "soldBy": {
+      "userId": {
+        "$oid": "69d6eadabc9dd55741113039"
+      },
+      "role": "staff"
+    },
+    "__v": {
+      "$numberInt": "0"
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1778237451332"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1778237451332"
+      }
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69fdc03fb2a63da68c885d31"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69fb71cf9fd266ae52973c5c"
+    },
+    "productName": "Nescafe original 3 in 1",
+    "batchNumber": "BN-1778086351378",
+    "category": "Beverages",
+    "quantitySold": {
+      "$numberInt": "1"
+    },
+    "priceAtSale": {
+      "$numberInt": "6000"
+    },
+    "totalAmount": {
+      "$numberInt": "6000"
+    },
+    "saleDate": {
+      "$date": {
+        "$numberLong": "1778237503637"
+      }
+    },
+    "paymentMethod": "cash",
+    "soldBy": {
+      "userId": {
+        "$oid": "69d6eadabc9dd55741113039"
+      },
+      "role": "staff"
+    },
+    "__v": {
+      "$numberInt": "0"
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1778237503638"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1778237503638"
+      }
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69fe06a19189753950a7d71f"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69f41286cdf44ef018a7e6a0"
+    },
+    "productName": "Cheddar Cheese",
+    "batchNumber": "BN-1777603206115",
+    "category": "Dairy",
+    "quantitySold": {
+      "$numberInt": "6"
+    },
+    "priceAtSale": {
+      "$numberDouble": "5.99"
+    },
+    "totalAmount": {
+      "$numberDouble": "35.94"
+    },
+    "saleDate": {
+      "$date": {
+        "$numberLong": "1778255521588"
+      }
+    },
+    "paymentMethod": "cash",
+    "soldBy": {
+      "userId": {
+        "$oid": "69d6e562afff37647e12eaa7"
+      },
+      "role": "admin"
+    },
+    "__v": {
+      "$numberInt": "0"
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1778255521591"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1778255521591"
+      }
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69fe06c29189753950a7d733"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69f41286cdf44ef018a7e6a0"
+    },
+    "productName": "Cheddar Cheese",
+    "batchNumber": "BN-1777603206115",
+    "category": "Dairy",
+    "quantitySold": {
+      "$numberInt": "4"
+    },
+    "priceAtSale": {
+      "$numberDouble": "5.99"
+    },
+    "totalAmount": {
+      "$numberDouble": "23.96"
+    },
+    "saleDate": {
+      "$date": {
+        "$numberLong": "1778255554278"
+      }
+    },
+    "paymentMethod": "cash",
+    "soldBy": {
+      "userId": {
+        "$oid": "69d6e562afff37647e12eaa7"
+      },
+      "role": "admin"
+    },
+    "__v": {
+      "$numberInt": "0"
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1778255554979"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1778255554979"
+      }
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69fe06c29189753950a7d73b"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69f4128bcdf44ef018a7e6c8"
+    },
+    "productName": "Cereal",
+    "batchNumber": "BN-1777603211826",
+    "category": "Breakfast",
+    "quantitySold": {
+      "$numberInt": "2"
+    },
+    "priceAtSale": {
+      "$numberDouble": "4.49"
+    },
+    "totalAmount": {
+      "$numberDouble": "8.98"
+    },
+    "saleDate": {
+      "$date": {
+        "$numberLong": "1778255554628"
+      }
+    },
+    "paymentMethod": "cash",
+    "soldBy": {
+      "userId": {
+        "$oid": "69d6e562afff37647e12eaa7"
+      },
+      "role": "admin"
+    },
+    "__v": {
+      "$numberInt": "0"
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1778255554979"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1778255554979"
+      }
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69fe06c29189753950a7d744"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69f41285cdf44ef018a7e69b"
+    },
+    "productName": "Fresh Salmon",
+    "batchNumber": "BN-1777603205397",
+    "category": "Seafood",
+    "quantitySold": {
+      "$numberInt": "2"
+    },
+    "priceAtSale": {
+      "$numberDouble": "12.99"
+    },
+    "totalAmount": {
+      "$numberDouble": "25.98"
+    },
+    "saleDate": {
+      "$date": {
+        "$numberLong": "1778255554978"
+      }
+    },
+    "paymentMethod": "cash",
+    "soldBy": {
+      "userId": {
+        "$oid": "69d6e562afff37647e12eaa7"
+      },
+      "role": "admin"
+    },
+    "__v": {
+      "$numberInt": "0"
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1778255554979"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1778255554979"
+      }
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69fe06c29189753950a7d740"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69da0e149eb6d8c9c3c0db25"
+    },
+    "productName": "RIGGS London Body Spray",
+    "batchNumber": "BN-1775898132483",
+    "category": "Cosmetics",
+    "quantitySold": {
+      "$numberInt": "3"
+    },
+    "priceAtSale": {
+      "$numberInt": "2500"
+    },
+    "totalAmount": {
+      "$numberInt": "7500"
+    },
+    "saleDate": {
+      "$date": {
+        "$numberLong": "1778255554802"
+      }
+    },
+    "paymentMethod": "cash",
+    "soldBy": {
+      "userId": {
+        "$oid": "69d6e562afff37647e12eaa7"
+      },
+      "role": "admin"
+    },
+    "__v": {
+      "$numberInt": "0"
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1778255554979"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1778255554979"
+      }
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69fe06c29189753950a7d737"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69f4128acdf44ef018a7e6be"
+    },
+    "productName": "Chocolate Bar",
+    "batchNumber": "BN-1777603210405",
+    "category": "Snacks",
+    "quantitySold": {
+      "$numberInt": "5"
+    },
+    "priceAtSale": {
+      "$numberDouble": "2.99"
+    },
+    "totalAmount": {
+      "$numberDouble": "14.950000000000001"
+    },
+    "saleDate": {
+      "$date": {
+        "$numberLong": "1778255554452"
+      }
+    },
+    "paymentMethod": "cash",
+    "soldBy": {
+      "userId": {
+        "$oid": "69d6e562afff37647e12eaa7"
+      },
+      "role": "admin"
+    },
+    "__v": {
+      "$numberInt": "0"
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1778255554979"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1778255554979"
+      }
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69ff223a86889d9662354b73"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69f41285cdf44ef018a7e69b"
+    },
+    "productName": "Fresh Salmon",
+    "batchNumber": "BN-1777603205397",
+    "category": "Seafood",
+    "quantitySold": {
+      "$numberInt": "1"
+    },
+    "priceAtSale": {
+      "$numberDouble": "12.99"
+    },
+    "totalAmount": {
+      "$numberDouble": "12.99"
+    },
+    "saleDate": {
+      "$date": {
+        "$numberLong": "1778328122085"
+      }
+    },
+    "paymentMethod": "cash",
+    "soldBy": {
+      "userId": {
+        "$oid": "69d6eadabc9dd55741113039"
+      },
+      "role": "staff"
+    },
+    "__v": {
+      "$numberInt": "0"
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1778328122088"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1778328122088"
+      }
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69ff225386889d9662354bbc"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69f4128acdf44ef018a7e6be"
+    },
+    "productName": "Chocolate Bar",
+    "batchNumber": "BN-1777603210405",
+    "category": "Snacks",
+    "quantitySold": {
+      "$numberInt": "2"
+    },
+    "priceAtSale": {
+      "$numberDouble": "2.99"
+    },
+    "totalAmount": {
+      "$numberDouble": "5.98"
+    },
+    "saleDate": {
+      "$date": {
+        "$numberLong": "1778328147672"
+      }
+    },
+    "paymentMethod": "cash",
+    "soldBy": {
+      "userId": {
+        "$oid": "69d6eadabc9dd55741113039"
+      },
+      "role": "staff"
+    },
+    "__v": {
+      "$numberInt": "0"
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1778328148198"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1778328148198"
+      }
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69ff225486889d9662354bc4"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69f41286cdf44ef018a7e6a0"
+    },
+    "productName": "Cheddar Cheese",
+    "batchNumber": "BN-1777603206115",
+    "category": "Dairy",
+    "quantitySold": {
+      "$numberInt": "2"
+    },
+    "priceAtSale": {
+      "$numberDouble": "5.99"
+    },
+    "totalAmount": {
+      "$numberDouble": "11.98"
+    },
+    "saleDate": {
+      "$date": {
+        "$numberLong": "1778328148021"
+      }
+    },
+    "paymentMethod": "cash",
+    "soldBy": {
+      "userId": {
+        "$oid": "69d6eadabc9dd55741113039"
+      },
+      "role": "staff"
+    },
+    "__v": {
+      "$numberInt": "0"
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1778328148198"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1778328148198"
+      }
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69ff225386889d9662354bc0"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69f41285cdf44ef018a7e69b"
+    },
+    "productName": "Fresh Salmon",
+    "batchNumber": "BN-1777603205397",
+    "category": "Seafood",
+    "quantitySold": {
+      "$numberInt": "2"
+    },
+    "priceAtSale": {
+      "$numberDouble": "12.99"
+    },
+    "totalAmount": {
+      "$numberDouble": "25.98"
+    },
+    "saleDate": {
+      "$date": {
+        "$numberLong": "1778328147846"
+      }
+    },
+    "paymentMethod": "cash",
+    "soldBy": {
+      "userId": {
+        "$oid": "69d6eadabc9dd55741113039"
+      },
+      "role": "staff"
+    },
+    "__v": {
+      "$numberInt": "0"
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1778328148198"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1778328148198"
+      }
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69ff225486889d9662354bc9"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69fb71cf9fd266ae52973c5c"
+    },
+    "productName": "Nescafe original 3 in 1",
+    "batchNumber": "BN-1778086351378",
+    "category": "Beverages",
+    "quantitySold": {
+      "$numberInt": "2"
+    },
+    "priceAtSale": {
+      "$numberInt": "6000"
+    },
+    "totalAmount": {
+      "$numberInt": "12000"
+    },
+    "saleDate": {
+      "$date": {
+        "$numberLong": "1778328148196"
+      }
+    },
+    "paymentMethod": "cash",
+    "soldBy": {
+      "userId": {
+        "$oid": "69d6eadabc9dd55741113039"
+      },
+      "role": "staff"
+    },
+    "__v": {
+      "$numberInt": "0"
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1778328148198"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1778328148198"
+      }
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69ff225386889d9662354bb3"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69f4128bcdf44ef018a7e6c8"
+    },
+    "productName": "Cereal",
+    "batchNumber": "BN-1777603211826",
+    "category": "Breakfast",
+    "quantitySold": {
+      "$numberInt": "1"
+    },
+    "priceAtSale": {
+      "$numberDouble": "4.49"
+    },
+    "totalAmount": {
+      "$numberDouble": "4.49"
+    },
+    "saleDate": {
+      "$date": {
+        "$numberLong": "1778328147324"
+      }
+    },
+    "paymentMethod": "cash",
+    "soldBy": {
+      "userId": {
+        "$oid": "69d6eadabc9dd55741113039"
+      },
+      "role": "staff"
+    },
+    "__v": {
+      "$numberInt": "0"
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1778328148198"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1778328148198"
+      }
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69ff225386889d9662354bb8"
+    },
+    "storeId": {
+      "$oid": "69d6e562afff37647e12eaac"
+    },
+    "productId": {
+      "$oid": "69da0e149eb6d8c9c3c0db25"
+    },
+    "productName": "RIGGS London Body Spray",
+    "batchNumber": "BN-1775898132483",
+    "category": "Cosmetics",
+    "quantitySold": {
+      "$numberInt": "1"
+    },
+    "priceAtSale": {
+      "$numberInt": "2500"
+    },
+    "totalAmount": {
+      "$numberInt": "2500"
+    },
+    "saleDate": {
+      "$date": {
+        "$numberLong": "1778328147498"
+      }
+    },
+    "paymentMethod": "cash",
+    "soldBy": {
+      "userId": {
+        "$oid": "69d6eadabc9dd55741113039"
+      },
+      "role": "staff"
+    },
+    "__v": {
+      "$numberInt": "0"
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1778328148198"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1778328148198"
+      }
+    }
+  }
+]
