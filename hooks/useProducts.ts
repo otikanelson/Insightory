@@ -99,7 +99,7 @@ export const useProducts = () => {
   const fetchRecentlySold = useCallback(async () => {
     try {
       // Use shorter timeout and don't block on failure
-      const response = await axios.get(`${API_URL}/recently-sold?limit=10`, { 
+      const response = await axios.get(`${API_URL}/analytics/recently-sold?limit=10`, { 
         timeout: 5000 
       });
       

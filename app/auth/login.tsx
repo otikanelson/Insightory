@@ -52,7 +52,6 @@ export default function LoginScreen() {
   const busyRef = useRef(false);
   const [pinKey, setPinKey] = useState(0);
   const [lastPin, setLastPin] = useState(''); // only kept to "Check again" while waiting for approval
-  const [showAuthorLogin, setShowAuthorLogin] = useState(false);
 
   // Already signed in: go to the app.
   useEffect(() => {
@@ -366,7 +365,6 @@ const styles = StyleSheet.create({
   footer: { alignItems: 'center', paddingTop: 4 },
   links: { flexDirection: 'row', gap: 8, alignItems: 'center' },
   link: { fontSize: 15, fontWeight: '600' },
-  author: { marginTop: 12 },
   small: { fontSize: 14 },
   center: { textAlign: 'center', lineHeight: 22 },
   tiny: { fontSize: 13 },

@@ -203,6 +203,14 @@ export default function ScanScreen() {
           setCart([]);
         }
 
+        // Opened for a specific job (e.g. "Start a sale" on the home screen)
+        const wanted = params.initialTab;
+        if (wanted === "lookup" || wanted === "sales" || wanted === "registry") {
+          setTab(wanted);
+          router.setParams({ initialTab: undefined }); // apply once, not on every later visit
+        }
+
+
         // Force camera remount by changing key
         setCameraKey((prev) => {
           const newKey = prev + 1;
@@ -219,7 +227,7 @@ export default function ScanScreen() {
         // Cleanup on unmount
         setTorch(false);
       };
-    }, [params.clearCart]),
+    }, [params.clearCart, params.initialTab]),
   );
 
   // Additional safety: Reset when tab changes

@@ -45,14 +45,14 @@ export default function TabsLayout() {
         <Tabs.Screen
           name="index"
           options={{
-            title: "Dashboard",
+            title: "Home",
             tabBarIcon: ({ color, focused }) => (
               <View style={focused ? {
                 backgroundColor: theme.primaryLight,
                 borderRadius: 10,
                 padding: 4,
               } : { padding: 4 }}>
-                <Ionicons name={focused ? "grid" : "grid-outline"} size={20} color={color} />
+                <Ionicons name={focused ? "home" : "home-outline"} size={20} color={color} />
               </View>
             ),
           }}
