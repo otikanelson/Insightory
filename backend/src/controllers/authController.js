@@ -5,59 +5,6 @@ const { ensureShopCode } = require('../services/shopCode');
 const jwt = require('jsonwebtoken');
 const mongoose = require('mongoose');
 
-// Author login with secret key
-exports.authorLogin = async (req, res) => {
-  try {
-    const { secretKey } = req.body;
-
-    if (!secretKey) {
-      return res.status(400).json({
-        success: false,
-        error: 'Secret key is required'
-      });
-    }
-
-    // Hardcoded author password for simplicity
-    const validSecretKey = 'RADson29';
-    
-    if (secretKey !== validSecretKey) {
-      console.log('Invalid secret key provided');
-      return res.status(401).json({
-        success: false,
-        error: 'Invalid credentials'
-      });
-    }
-
-    // Generate JWT token for author
-    const sessionToken = jwt.sign(
-      { 
-        userId: 'author',
-        role: 'author'
-      },
-      process.env.JWT_SECRET || 'your-secret-key',
-      { expiresIn: '7d' }
-    );
-
-    res.json({
-      success: true,
-      data: {
-        user: {
-          id: 'author',
-          name: 'Author',
-          role: 'author'
-        },
-        sessionToken
-      }
-    });
-  } catch (error) {
-    console.error('Author login error:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Authentication failed'
-    });
-  }
-};
-
 // Login user
 exports.login = async (req, res) => {
   // Newer app versions sign in a specific person picked from the shop's team.

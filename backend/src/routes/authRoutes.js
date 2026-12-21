@@ -8,8 +8,6 @@ const tenantFilter = require('../middleware/tenantFilter');
 console.log('🔐 Auth routes module loaded');
 
 // Public routes (no authentication required)
-// Author login
-router.post('/author/login', authController.authorLogin);
 
 // Login
 router.post('/login', (req, res, next) => {

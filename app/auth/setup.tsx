@@ -1,4 +1,3 @@
-import { AuthorLogin } from '@/components/AuthorLogin';
 import { API_URL } from '@/config/api';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -105,7 +104,6 @@ export default function SetupScreen() {
   const [pinError, setPinError] = useState(false);
   const [isFirstPin, setIsFirstPin] = useState(true);
   const [pinKey, setPinKey] = useState(0); // Key to force PinInput reset
-  const [showAuthorLogin, setShowAuthorLogin] = useState(false);
 
   const handlePinComplete = async (pin: string) => {
     // Handle Login PIN step
@@ -438,16 +436,6 @@ export default function SetupScreen() {
                 </ThemedText>
               </ThemedText>
             </Pressable>
-
-            {/* Author Login Link */}
-            <Pressable 
-              style={styles.authorLink}
-              onPress={() => setShowAuthorLogin(true)}
-            >
-              <ThemedText style={[styles.authorLinkText, { color: theme.subtext + '80' }]}>
-                Author
-              </ThemedText>
-            </Pressable>
           </>
         )}
 
@@ -666,9 +654,6 @@ export default function SetupScreen() {
           )}
         </ScrollView>
       </KeyboardAvoidingView>
-
-      {/* Author Login Modal */}
-      <AuthorLogin visible={showAuthorLogin} onClose={() => setShowAuthorLogin(false)} />
     </View>
   );
 }
