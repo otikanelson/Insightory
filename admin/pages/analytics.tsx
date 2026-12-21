@@ -7,7 +7,8 @@ import { useApi } from "@/lib/useApi";
 
 const DAY = 86400000;
 type Trends = {
-  chartData: { date: string; totalSales: number; totalUnits?: number; transactionCount?: number }[];
+  // The backend calls the day's revenue `sales` (older versions: `totalSales`).
+  chartData: { date: string; sales?: number; totalSales?: number; units?: number; transactions?: number }[];
   summary: { totalSales: number; totalUnits: number; totalTransactions: number; averageDailySales: number };
 };
 type Dashboard = {
@@ -39,7 +40,7 @@ export default function Analytics() {
 
   // One column per day, including days with no sales.
   const salesDays = useMemo(() => {
-    const byDate = new Map((trends.data?.chartData ?? []).map((d) => [d.date, d.totalSales]));
+    const byDate = new Map((trends.data?.chartData ?? []).map((d) => [d.date, d.sales ?? d.totalSales ?? 0]));
     const today = startOfDay().getTime();
     return Array.from({ length: days }, (_, i) => {
       const d = new Date(today - (days - 1 - i) * DAY);

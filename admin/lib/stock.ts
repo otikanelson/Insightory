@@ -15,8 +15,14 @@ export function soonestExpiry(p: Product): number | null {
   return best;
 }
 
-export const isOut = (p: Product) => (p.totalQuantity || 0) === 0;
-export const isLow = (p: Product) => p.totalQuantity > 0 && p.totalQuantity < LOW_STOCK_BELOW;
+/** Units in stock, added up from the batches (GET /products doesn't send totalQuantity). */
+export const unitsOf = (p: Product) => (p.batches || []).reduce((s, b) => s + (Number(b.quantity) || 0), 0);
+
+export const isOut = (p: Product) => unitsOf(p) === 0;
+export const isLow = (p: Product) => {
+  const n = unitsOf(p);
+  return n > 0 && n < LOW_STOCK_BELOW;
+};
 export const isExpiring = (p: Product) => {
   const d = soonestExpiry(p);
   return d !== null && d > 0 && d <= EXPIRING_WITHIN_DAYS;
@@ -29,7 +35,7 @@ export const isExpired = (p: Product) => {
 export function stockCounts(products: Product[] = []) {
   return {
     total: products.length,
-    units: products.reduce((s, p) => s + (p.totalQuantity || 0), 0),
+    units: products.reduce((s, p) => s + unitsOf(p), 0),
     expiring: products.filter(isExpiring).length,
     expired: products.filter(isExpired).length,
     low: products.filter(isLow).length,

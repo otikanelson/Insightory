@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { Shell } from "@/components/Shell";
 import { naira, nairaShort } from "@/lib/format";
-import { isExpired, isExpiring, isLow, isOut, soonestExpiry, stockCounts, stockValue } from "@/lib/stock";
+import { isExpired, isExpiring, isLow, isOut, soonestExpiry, stockCounts, stockValue, unitsOf } from "@/lib/stock";
 import type { Product } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
 
@@ -47,7 +47,7 @@ export default function Stock() {
       .filter((p) => (needle ? p.name.toLowerCase().includes(needle) || (p.barcode || "").includes(needle) : true))
       .sort((a, b) => {
         if (view === "expiring") return (soonestExpiry(a) ?? 1e9) - (soonestExpiry(b) ?? 1e9);
-        if (view === "low") return a.totalQuantity - b.totalQuantity;
+        if (view === "low") return unitsOf(a) - unitsOf(b);
         return a.name.localeCompare(b.name);
       });
   }, [list, view, cat, q]);
@@ -137,7 +137,7 @@ export default function Stock() {
                       </td>
                       <td className="muted">{p.category || "—"}</td>
                       <td className="num">
-                        {isOut(p) ? <span className="badge bad">Out</span> : isLow(p) ? <span className="badge warn">{p.totalQuantity}</span> : p.totalQuantity}
+                        {isOut(p) ? <span className="badge bad">Out</span> : isLow(p) ? <span className="badge warn">{unitsOf(p)}</span> : unitsOf(p)}
                       </td>
                       <td>
                         {d === null ? (

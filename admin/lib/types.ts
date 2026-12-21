@@ -4,7 +4,9 @@ export type Product = {
   name: string;
   barcode?: string;
   category?: string;
-  totalQuantity: number;
+  /** Not sent by GET /products; use unitsOf() from lib/stock. */
+  totalQuantity?: number;
+  quantity?: number;
   batches: Batch[];
   isPerishable?: boolean;
   genericPrice?: number;

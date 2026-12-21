@@ -14,7 +14,7 @@ export default function DemoFrame({ demo }: { demo: DashboardDemo }) {
           Rotara dashboard <b>{demo.page}</b>
         </span>
       </div>
-      <div className="demo-screen">
+      <div className={`demo-screen${demo.video ? " has-video" : ""}`}>
         {demo.video ? (
           <video src={demo.video} poster={demo.poster} autoPlay muted loop playsInline aria-label={demo.alt} />
         ) : (

@@ -16,7 +16,8 @@ const DAY = 86400000;
 export default function Overview() {
   const { user } = useAuth();
   const shop = useShopCounts();
-  const sales = useApi<Sale[]>("/analytics/all-sales?limit=1000&days=31", (b) => b?.data?.sales ?? []);
+  // A busy shop makes thousands of sale lines a month; a low limit cut the chart off after a few days.
+  const sales = useApi<Sale[]>("/analytics/all-sales?limit=20000&days=31", (b) => b?.data?.sales ?? []);
   const activity = useApi<Activity[]>("/activity?limit=8");
 
   const products = shop.products.data ?? [];
