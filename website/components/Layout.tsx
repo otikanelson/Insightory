@@ -8,7 +8,7 @@ type Props = { title?: string; description?: string; dark?: boolean; children: R
 export default function Layout({ title, description = SITE.description, dark = false, children }: Props) {
   const fullTitle = title
     ? `${title} | ${SITE.name}`
-    : `${SITE.name} (${SITE.storeName}): inventory that sells the oldest stock first`;
+    : `${SITE.name} (${SITE.storeName} app)`;
 
   return (
     <>
