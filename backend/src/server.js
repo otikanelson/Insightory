@@ -115,7 +115,6 @@ app.get('/api', (req, res) => {
 console.log('📍 Mounting API routes...');
 app.use('/api/auth', require('./routes/authRoutes'));
 console.log('✅ Auth routes mounted at /api/auth');
-app.use('/api/author', require('./routes/authorRoutes'));
 app.use('/api/stores', require('./routes/storeRoutes'));
 app.use('/api/upload', require('./routes/uploadRoutes'));
 app.use('/api/products', require('./routes/productRoutes'));
