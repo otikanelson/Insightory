@@ -34,9 +34,9 @@ export const SHOWCASE:
 /**
  * The two dashboard demos.
  *
- * `href` is where "Watch the demo" goes: a YouTube or Loom link, for example. It's a placeholder (#) for now.
- * To play a demo on the page instead, put the video in public/media/ and set `video`, e.g. '/media/dashboard-overview.mp4'.
- * The poster shows until the video loads, and on its own while `video` is empty.
+ * `video` plays in the browser frame (muted, looping). The videos live in public/media/.
+ * `poster` shows until the video has loaded, and if the browser can't play it.
+ * `href` is only used when there's no `video`: it's where the "Watch the demo" button goes.
  */
 export type DashboardDemo = {
   id: string;
@@ -60,6 +60,7 @@ export const DASHBOARD_DEMOS: DashboardDemo[] = [
     poster: '/images/dashboard/overview.jpg',
     alt: 'The dashboard overview: today’s sales, a 30-day sales chart, a list of things that need attention, recent activity and best sellers',
     href: '#',
+    video: '/media/overview.mp4',
     page: 'Overview',
   },
   {
@@ -70,6 +71,7 @@ export const DASHBOARD_DEMOS: DashboardDemo[] = [
     poster: '/images/dashboard/staff.jpg',
     alt: 'A staff member’s page on the dashboard: what they sold, a chart of sales per day and a list of their recent activity',
     href: '#',
+    video: '/media/team.mp4',
     page: 'Team',
   },
 ];
