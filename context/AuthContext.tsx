@@ -1,7 +1,7 @@
+import { API_URL } from "@/config/api";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { createContext, useContext, useEffect, useState } from "react";
 import Toast from "react-native-toast-message";
-import { API_URL } from "@/config/api";
 import axios from "../utils/axiosConfig";
 import { migrateAdminPins } from "../utils/pinMigration";
 
@@ -20,6 +20,13 @@ interface User {
     registerProducts?: boolean;
     addProducts?: boolean;
     processSales?: boolean;
+    viewInventory?: boolean;
+    editProducts?: boolean;
+    deleteProducts?: boolean;
+    scanBarcodes?: boolean;
+    viewAnalytics?: boolean;
+    exportData?: boolean;
+    manageCategories?: boolean;
   };
 }
 
