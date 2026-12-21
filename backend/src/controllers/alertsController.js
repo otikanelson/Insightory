@@ -167,6 +167,25 @@ exports.getAlerts = async (req, res) => {
     // sold out (quantity 0) still raised alerts. Now: any batch that still has stock and has a date.
     const products = await Product.find({ ...req.tenantFilter, totalQuantity: { $gt: 0 } }).lean();
 
+    // Categories with their own alert timing, fetched once (asking the database once per product
+    // made this request slow enough for the app to give up waiting).
+    const customCategories = await Category.find({
+      storeId,
+      'customAlertThresholds.enabled': true,
+    }).lean();
+    const categoryTiming = new Map(customCategories.map((c) => [c.name, c.customAlertThresholds]));
+    const timingFor = (product) => {
+      const own = product.customAlertThresholds?.enabled ? product.customAlertThresholds : null;
+      const custom = own || categoryTiming.get(product.category);
+      if (!custom) return { ...thresholds, isCustom: false };
+      return {
+        critical: custom.critical || thresholds.critical,
+        highUrgency: custom.highUrgency || thresholds.highUrgency,
+        earlyWarning: custom.earlyWarning || thresholds.earlyWarning,
+        isCustom: true,
+      };
+    };
+
     const alerts = [];
     const withExpiryAlert = new Set();
 
@@ -174,7 +193,7 @@ exports.getAlerts = async (req, res) => {
       const datedBatches = (product.batches || []).filter((b) => b.expiryDate && Number(b.quantity) > 0);
       if (datedBatches.length === 0) continue;
 
-      const effectiveThresholds = await getEffectiveThresholds(product, thresholds);
+      const effectiveThresholds = timingFor(product);
 
       for (const batch of datedBatches) {
         const daysLeft = Math.ceil((new Date(batch.expiryDate) - now) / DAY);

@@ -73,8 +73,10 @@ export const useAlerts = () => {
   const fetchAlerts = useCallback(async () => {
     try {
       setLoading(true);
-      // Use shorter timeout for alerts
-      const response = await axios.get(API_URL, { timeout: 8000 });
+      setError(null);
+      // The server checks every batch in the shop, and on Vercel the first request after a quiet
+      // spell also has to start the server, so give it time (8 seconds was often not enough).
+      const response = await axios.get(API_URL, { timeout: 30000 });
 
       // The backend returns { success: true, data: { alerts: [], summary: {}, thresholds: {} } }
       const backendData = response.data.data;
@@ -100,8 +102,10 @@ export const useAlerts = () => {
         setError("Authentication required. Please log in.");
       } else if (err.response?.status === 500) {
         setError("Server error. Please try again later.");
-      } else if (err.code === 'ECONNABORTED' || err.code === 'ERR_NETWORK') {
-        setError("Unable to reach server. Check your connection.");
+      } else if (err.code === 'ECONNABORTED') {
+        setError("The server took too long to answer.");
+      } else if (err.code === 'ERR_NETWORK') {
+        setError("Unable to reach the server. Check your connection.");
       } else {
         setError("Failed to fetch alerts");
       }

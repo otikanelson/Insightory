@@ -207,51 +207,45 @@ const server = http.createServer(app);
 const { initializeWebSocket } = require('./services/websocketService');
 initializeWebSocket(server);
 
-// Cache warming function
+// Prediction warm-up.
+//
+// This used to run on every start and again every 5 minutes: it recalculated forecasts for 50
+// products at once, across every shop. With real sales history (and USE_TENSORFLOW=true, which trains
+// a model per product) that kept the server busy for minutes at a time, so ordinary requests like
+// /api/alerts timed out. Forecasts are already updated after each sale and worked out when a
+// product's analytics are opened, so the warm-up is now off unless you ask for it:
+//
+//   PREDICTION_WARMUP=true   in backend/.env
+//
+// When it is on, it runs one product at a time, gives other requests a turn between products,
+// and repeats every 6 hours instead of every 5 minutes.
+const WARMUP_ON = process.env.PREDICTION_WARMUP === 'true';
+const WARMUP_EVERY = 6 * 60 * 60 * 1000;
+let warmupRunning = false;
+
 const warmupCache = async () => {
-  // Check if DB is connected before warming cache
-  if (!isDBConnected) {
-    console.log('⏸️  Skipping cache warmup - waiting for database connection');
-    return;
-  }
-
+  if (!isDBConnected || warmupRunning) return;
+  warmupRunning = true;
+  const started = Date.now();
   try {
-    console.log('🔥 Starting cache warmup...');
-    
-    const { getQuickInsights, batchUpdatePredictions } = require('./services/predicitveAnalytics');
-    const cacheService = require('./services/cacheService');
+    const { savePredictionToDatabase } = require('./services/predicitveAnalytics');
     const Product = require('./models/Product');
-    
-    // Warm up quick insights (dashboard)
-    await cacheService.getOrSet(
-      cacheService.CACHE_KEYS.quickInsights,
-      async () => await getQuickInsights(),
-      30
-    );
-    
-    // Get all active products
-    const products = await Product.find().limit(50); // Limit to top 50 for initial warmup
-    const productIds = products.map(p => p._id.toString());
-    
-    // Batch update predictions (creates if not exists)
-    if (productIds.length > 0) {
-      await batchUpdatePredictions(productIds);
-      console.log(`✅ Cache warmed with ${productIds.length} product predictions`);
+    const products = await Product.find({}, '_id').sort({ updatedAt: -1 }).limit(50).lean();
+    let done = 0;
+    for (const p of products) {
+      await savePredictionToDatabase(p._id).catch(() => null);
+      done++;
+      // Let waiting requests run before the next product.
+      await new Promise((resolve) => setImmediate(resolve));
     }
-    
-    console.log('✅ Cache warmup completed');
+    console.log(`Prediction warm-up: ${done} products in ${Math.round((Date.now() - started) / 1000)}s`);
   } catch (error) {
-    console.error('❌ Cache warmup failed:', error.message);
+    console.error('Prediction warm-up failed:', error.message);
+  } finally {
+    warmupRunning = false;
   }
 };
 
-// Schedule cache refresh every 5 minutes
-const scheduleCacheRefresh = () => {
-  setInterval(async () => {
-    console.log('🔄 Refreshing cache...');
-    await warmupCache();
-  }, 5 * 60 * 1000); // 5 minutes
-};
 server.listen(PORT, async () => {
   console.log(`Server running on port ${PORT}`);
   console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
@@ -259,22 +253,16 @@ server.listen(PORT, async () => {
   console.log(`Cloudinary Status: ${process.env.CLOUDINARY_CLOUD_NAME ? '✅ Configured' : '❌ Not Configured'}`);
   console.log(`WebSocket: ✅ Enabled (Real-time predictions active)`);
   
-  // Wait for DB connection before warming cache
-  const waitForDB = setInterval(() => {
-    if (isDBConnected) {
-      clearInterval(waitForDB);
-      console.log('🔥 Database connected, starting cache warmup...');
-      warmupCache().then(() => {
-        scheduleCacheRefresh();
-      });
-    }
-  }, 1000); // Check every second
-  
-  // Timeout after 60 seconds
-  setTimeout(() => {
-    clearInterval(waitForDB);
-    if (!isDBConnected) {
-      console.log('⚠️  Cache warmup skipped - database connection timeout');
-    }
-  }, 60000);
+  if (!WARMUP_ON) {
+    console.log('Prediction warm-up: off (set PREDICTION_WARMUP=true in .env to turn it on)');
+  } else {
+    // Wait for the database, then warm up once and every 6 hours after that.
+    const waitForDB = setInterval(() => {
+      if (isDBConnected) {
+        clearInterval(waitForDB);
+        warmupCache().then(() => setInterval(warmupCache, WARMUP_EVERY));
+      }
+    }, 1000);
+    setTimeout(() => clearInterval(waitForDB), 60000);
+  }
 });
