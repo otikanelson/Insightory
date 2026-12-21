@@ -1,6 +1,7 @@
 import { API_BASE } from '@/config/api';
 import { ModalToast, useModalToast } from "@/components/ModalToast";
 import { Ionicons } from "@expo/vector-icons";
+import axios from "axios";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
@@ -26,7 +27,7 @@ export default function Alerts() {
   const modalToast = useModalToast();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { alerts, summary, loading, refresh, acknowledgeAlert } = useAlerts();
+  const { alerts, summary, loading, error, refresh, acknowledgeAlert } = useAlerts();
   const { validatePin } = useAdminAuth();
 
   const [selectedLevel, setSelectedLevel] = useState<string>("all");
@@ -81,14 +82,12 @@ export default function Alerts() {
     try {
       if (selectedAction.type === 'remove') {
         // Remove only the specific batch, not the entire product
-        const response = await fetch(
-          `${API_BASE}/products/${selectedAlert.productId}/batches/${selectedAlert.batchNumber}`,
-          { method: 'DELETE' }
+        // axios adds the session token (plain fetch didn't, so the server refused it).
+        const { data } = await axios.delete(
+          `${API_BASE}/products/${selectedAlert.productId}/batches/${encodeURIComponent(selectedAlert.batchNumber)}`
         );
-        
-        const data = await response.json();
-        
-        if (response.ok && data.success) {
+
+        if (data?.success) {
           modalToast.show({ type: "success", title: "Batch Removed", message: `Batch ${selectedAlert.batchNumber} of ${selectedAlert.productName} has been deleted` });
           await acknowledgeAlert(selectedAlert.alertId, "Removed");
           refresh();
@@ -112,19 +111,9 @@ export default function Alerts() {
           url: `${API_BASE}/products/${selectedAlert.productId}/discount`
         });
         
-        const response = await fetch(
-          `${API_BASE}/products/${selectedAlert.productId}/discount`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ discountPercent })
-          }
-        );
-        
-        const data = await response.json();
-        console.log('Discount response:', { status: response.status, data });
-        
-        if (response.ok && data.success) {
+        const { data } = await axios.post(`${API_BASE}/products/${selectedAlert.productId}/discount`, { discountPercent });
+
+        if (data?.success) {
           modalToast.show({ type: "success", title: "Discount Applied", message: `${discountPercent}% discount applied to ${selectedAlert.productName}` });
           await acknowledgeAlert(selectedAlert.alertId, "Discounted");
           refresh();
@@ -138,7 +127,8 @@ export default function Alerts() {
       setAdminPin("");
     } catch (error: any) {
       console.error('Action error:', error);
-      modalToast.show({ type: "error", title: "Action Failed", message: error.message || "Please try again" });
+      const message = error?.response?.data?.error || error?.response?.data?.message || error?.message;
+      modalToast.show({ type: "error", title: "Action Failed", message: message || "Please try again" });
     }
   };
 
@@ -307,6 +297,35 @@ export default function Alerts() {
             </Pressable>
           ))}
         </ScrollView>
+
+        {/* Loading, error and empty states, so the list is never just blank. */}
+        {filteredAlerts.length === 0 ? (
+          <View style={[styles.emptyCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            <Ionicons
+              name={loading ? "hourglass-outline" : error ? "cloud-offline-outline" : "checkmark-circle-outline"}
+              size={28}
+              color={error && !loading ? theme.danger : theme.subtext}
+            />
+            <ThemedText style={[styles.emptyTitle, { color: theme.text }]}>
+              {loading
+                ? "Checking your stock…"
+                : error
+                  ? "Couldn’t load alerts"
+                  : alerts.length === 0
+                    ? "No alerts right now"
+                    : "Nothing matches"}
+            </ThemedText>
+            <ThemedText style={[styles.emptyText, { color: theme.subtext }]}>
+              {loading
+                ? " "
+                : error
+                  ? `${error} Pull down to try again.`
+                  : alerts.length === 0
+                    ? "Nothing is past its date or close to it, and nothing is sitting unsold."
+                    : "Try another filter, or clear the search."}
+            </ThemedText>
+          </View>
+        ) : null}
 
         {filteredAlerts.map((alert) => (
           <View
@@ -499,6 +518,9 @@ export default function Alerts() {
 }
 
 const styles = StyleSheet.create({
+  emptyCard: { alignItems: "center", gap: 6, borderWidth: 1, borderRadius: 16, paddingVertical: 28, paddingHorizontal: 20, marginTop: 8 },
+  emptyTitle: { fontSize: 16, fontWeight: "600", marginTop: 4 },
+  emptyText: { fontSize: 14, lineHeight: 20, textAlign: "center" },
   container: { flex: 1 },
   scrollContent: {
     padding: 20,
@@ -662,4 +684,3 @@ const styles = StyleSheet.create({
     flex: 1,
   },
 });
-

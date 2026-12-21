@@ -1,6 +1,7 @@
 // backend/src/controllers/alertsController.js
 // Multi-threshold alert system controller
 
+const mongoose = require('mongoose');
 const Product = require('../models/Product');
 const AlertSettings = require('../models/AlertSettings');
 const Category = require('../models/Category');
@@ -136,228 +137,168 @@ const getRecommendedActions = (alertLevel, daysLeft, quantity) => {
 exports.getAlerts = async (req, res) => {
   try {
     const { level, category, sortBy = 'urgency' } = req.query;
-    
-    console.log('getAlerts - tenantFilter:', req.tenantFilter);
-    console.log('getAlerts - user:', { storeId: req.user?.storeId, role: req.user?.role });
-    
-    // Get storeId from authenticated user
+
     const storeId = req.user.storeId;
-    
     if (!storeId) {
-      console.log('getAlerts - No storeId found for user');
-      return res.status(400).json({
-        success: false,
-        error: 'Store ID is required'
-      });
+      return res.status(400).json({ success: false, error: 'Store ID is required' });
     }
-    
-    // Get or create store-specific settings
+
+    // This shop's alert timing (made with the defaults the first time).
     let settings = await AlertSettings.findOne({ storeId });
     if (!settings) {
-      console.log('getAlerts - Creating new alert settings for store:', storeId);
       settings = await AlertSettings.create({
         storeId,
         userId: 'admin',
-        thresholds: { critical: 7, highUrgency: 14, earlyWarning: 30 }
+        thresholds: { critical: 7, highUrgency: 14, earlyWarning: 30 },
       });
     }
-    
-    const thresholds = settings.thresholds;
+    // Plain numbers, so they can be copied and compared safely (with the defaults as a fallback).
+    const t = settings.thresholds || {};
+    const thresholds = {
+      critical: Number(t.critical) || 7,
+      highUrgency: Number(t.highUrgency) || 14,
+      earlyWarning: Number(t.earlyWarning) || 30,
+    };
     const now = new Date();
-    
-    // Get all perishable products with batches, filtered by store
-    const query = {
-      isPerishable: true,
-      'batches.0': { $exists: true },
-      ...req.tenantFilter
-    };
-    
-    console.log('getAlerts - Query:', JSON.stringify(query));
-    
-    const products = await Product.find(query);
-    
-    console.log('getAlerts - Found', products.length, 'perishable products');
-    
+    const DAY = 1000 * 60 * 60 * 24;
+
+    // Every product with stock in this shop. Expiry alerts used to look only at products marked
+    // "perishable", so a batch of anything else could expire without an alert; and batches that had
+    // sold out (quantity 0) still raised alerts. Now: any batch that still has stock and has a date.
+    const products = await Product.find({ ...req.tenantFilter, totalQuantity: { $gt: 0 } }).lean();
+
     const alerts = [];
-    
-    // Generate alerts from each batch
+    const withExpiryAlert = new Set();
+
     for (const product of products) {
-      // Get effective thresholds for this product
+      const datedBatches = (product.batches || []).filter((b) => b.expiryDate && Number(b.quantity) > 0);
+      if (datedBatches.length === 0) continue;
+
       const effectiveThresholds = await getEffectiveThresholds(product, thresholds);
-      
-      for (const batch of product.batches) {
-        if (!batch.expiryDate) continue;
-        
-        const expiryDate = new Date(batch.expiryDate);
-        const daysLeft = Math.ceil((expiryDate - now) / (1000 * 60 * 60 * 24));
-        
-        // Only include items within earlyWarning threshold or expired
-        if (daysLeft <= effectiveThresholds.earlyWarning || daysLeft < 0) {
-          const alertInfo = getAlertLevel(daysLeft, effectiveThresholds);
-          const actions = getRecommendedActions(alertInfo.level, daysLeft, batch.quantity);
-          
-          alerts.push({
-            alertId: `${product._id}_${batch.batchNumber}`,
-            productId: product._id,
-            productName: product.name,
-            category: product.category,
-            batchNumber: batch.batchNumber,
-            quantity: batch.quantity,
-            expiryDate: batch.expiryDate,
-            daysLeft,
-            level: alertInfo.level,
-            color: alertInfo.color,
-            priority: alertInfo.priority,
-            actions,
-            imageUrl: product.imageUrl,
-            barcode: product.barcode,
-            hasCustomThresholds: effectiveThresholds.isCustom
-          });
-        }
+
+      for (const batch of datedBatches) {
+        const daysLeft = Math.ceil((new Date(batch.expiryDate) - now) / DAY);
+        if (daysLeft > effectiveThresholds.earlyWarning) continue;
+
+        const alertInfo = getAlertLevel(daysLeft, effectiveThresholds);
+        alerts.push({
+          alertId: `${product._id}_${batch.batchNumber}`,
+          productId: product._id,
+          productName: product.name,
+          category: product.category,
+          batchNumber: batch.batchNumber,
+          quantity: batch.quantity,
+          expiryDate: batch.expiryDate,
+          daysLeft,
+          level: alertInfo.level,
+          color: alertInfo.color,
+          priority: alertInfo.priority,
+          actions: getRecommendedActions(alertInfo.level, daysLeft, batch.quantity),
+          imageUrl: product.imageUrl,
+          barcode: product.barcode,
+          hasCustomThresholds: effectiveThresholds.isCustom,
+        });
+        withExpiryAlert.add(String(product._id));
       }
     }
-    
-    // ============================================================================
-    // NEW: Slow-Moving Non-Perishable Product Detection (AI Analytics)
-    // ============================================================================
+
+    // Slow sellers: long-life products selling under half a unit a day for 30+ days.
+    // (Products that already have an expiry alert are left out, so they don't show twice.)
     const Sale = require('../models/Sale');
-    
-    // Get all non-perishable products with tenant filter
-    const nonPerishableQuery = {
-      isPerishable: false,
-      totalQuantity: { $gt: 0 },
-      ...req.tenantFilter
-    };
-    const nonPerishableProducts = await Product.find(nonPerishableQuery);
-    
-    // Calculate sales velocity for each non-perishable product
-    const thirtyDaysAgo = new Date();
-    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-    
-    for (const product of nonPerishableProducts) {
-      // Get sales in last 30 days with tenant filter
-      const salesQuery = {
-        productId: product._id,
-        saleDate: { $gte: thirtyDaysAgo },
-        ...req.tenantFilter
-      };
-      const sales = await Sale.find(salesQuery);
-      
-      const totalSold = sales.reduce((sum, sale) => sum + sale.quantitySold, 0);
-      const velocity = totalSold / 30; // units per day
-      
-      // Flag as slow-moving if velocity < 0.5 units/day and has been in stock for 30+ days
-      if (velocity < 0.5 && product.totalQuantity > 5) {
-        // Check if product has been in inventory for at least 30 days
-        const oldestBatch = product.batches.reduce((oldest, batch) => {
-          const receivedDate = batch.receivedDate ? new Date(batch.receivedDate) : new Date();
-          return receivedDate < oldest ? receivedDate : oldest;
-        }, new Date());
-        
-        const daysInStock = Math.ceil((now - oldestBatch) / (1000 * 60 * 60 * 24));
-        
-        if (daysInStock >= 30) {
-          alerts.push({
-            alertId: `slow_${product._id}`,
-            productId: product._id,
-            productName: product.name,
-            category: product.category,
-            batchNumber: 'N/A',
-            quantity: product.totalQuantity,
-            expiryDate: null,
-            daysLeft: null,
-            level: 'slow-moving',
-            color: '#9B59B6', // Purple color for slow-moving
-            priority: 2, // Medium priority
-            actions: [
-              {
-                type: 'promote',
-                label: 'Promote Product',
-                icon: 'megaphone',
-                description: 'Feature in promotions',
-                urgent: false
-              },
-              {
-                type: 'markdown',
-                label: 'Apply Discount',
-                icon: 'pricetag',
-                description: 'Boost sales with discount',
-                urgent: false
-              },
-              {
-                type: 'review',
-                label: 'Review Pricing',
-                icon: 'analytics',
-                description: 'Check if price is competitive',
-                urgent: false
-              }
-            ],
-            imageUrl: product.imageUrl,
-            barcode: product.barcode,
-            hasCustomThresholds: false,
-            // Additional metadata for slow-moving products
-            velocity: velocity.toFixed(2),
-            daysInStock,
-            salesLast30Days: totalSold
-          });
-        }
+    const thirtyDaysAgo = new Date(now.getTime() - 30 * DAY);
+    const candidates = products.filter(
+      (p) => !p.isPerishable && p.totalQuantity > 5 && !withExpiryAlert.has(String(p._id))
+    );
+    if (candidates.length > 0) {
+      // One query for all their sales, instead of one per product.
+      const sold = await Sale.aggregate([
+        {
+          $match: {
+            storeId: new mongoose.Types.ObjectId(String(storeId)),
+            productId: { $in: candidates.map((p) => p._id) },
+            saleDate: { $gte: thirtyDaysAgo },
+          },
+        },
+        { $group: { _id: '$productId', units: { $sum: '$quantitySold' } } },
+      ]);
+      const unitsByProduct = new Map(sold.map((s) => [String(s._id), s.units]));
+
+      for (const product of candidates) {
+        const totalSold = unitsByProduct.get(String(product._id)) || 0;
+        const velocity = totalSold / 30;
+        if (velocity >= 0.5) continue;
+
+        const received = (product.batches || [])
+          .map((b) => (b.receivedDate ? new Date(b.receivedDate) : null))
+          .filter(Boolean);
+        const oldest = received.length ? new Date(Math.min(...received)) : new Date(product.createdAt || now);
+        const daysInStock = Math.ceil((now - oldest) / DAY);
+        if (daysInStock < 30) continue;
+
+        alerts.push({
+          alertId: `slow_${product._id}`,
+          productId: product._id,
+          productName: product.name,
+          category: product.category,
+          batchNumber: 'N/A',
+          quantity: product.totalQuantity,
+          expiryDate: null,
+          daysLeft: null,
+          level: 'slow-moving',
+          color: '#9B59B6',
+          priority: 2,
+          actions: [
+            { type: 'promote', label: 'Promote Product', icon: 'megaphone', description: 'Feature in promotions', urgent: false },
+            { type: 'markdown', label: 'Apply Discount', icon: 'pricetag', description: 'Boost sales with discount', urgent: false },
+            { type: 'review', label: 'Review Pricing', icon: 'analytics', description: 'Check if price is competitive', urgent: false },
+          ],
+          imageUrl: product.imageUrl,
+          barcode: product.barcode,
+          hasCustomThresholds: false,
+          velocity: velocity.toFixed(2),
+          daysInStock,
+          salesLast30Days: totalSold,
+        });
       }
     }
-    
-    // Apply filters
+
+    // Filters.
     let filtered = alerts;
-    
-    if (level && level !== 'all') {
-      filtered = filtered.filter(a => a.level === level);
-    }
-    
+    if (level && level !== 'all') filtered = filtered.filter((a) => a.level === level);
     if (category && category !== 'all') {
-      filtered = filtered.filter(a => 
-        a.category?.toLowerCase() === category.toLowerCase()
-      );
+      filtered = filtered.filter((a) => a.category?.toLowerCase() === String(category).toLowerCase());
     }
-    
-    // Sort alerts
+
+    // Sort. Slow sellers have no date, so they go after dated alerts of the same priority.
+    const days = (a) => (a.daysLeft === null || a.daysLeft === undefined ? Infinity : a.daysLeft);
     filtered.sort((a, b) => {
-      if (sortBy === 'urgency') {
-        if (b.priority !== a.priority) return b.priority - a.priority;
-        return a.daysLeft - b.daysLeft;
-      } else if (sortBy === 'expiry') {
-        return a.daysLeft - b.daysLeft;
-      } else if (sortBy === 'quantity') {
-        return b.quantity - a.quantity;
-      }
-      return 0;
+      if (sortBy === 'quantity') return b.quantity - a.quantity;
+      if (sortBy === 'expiry') return days(a) - days(b);
+      if (b.priority !== a.priority) return b.priority - a.priority;
+      return days(a) - days(b);
     });
-    
-    // Calculate summary
+
+    const urgent = alerts.filter((a) => a.priority >= 3).length;
     const summary = {
       total: alerts.length,
-      expired: alerts.filter(a => a.level === 'expired').length,
-      critical: alerts.filter(a => a.level === 'critical').length,
-      high: alerts.filter(a => a.level === 'high').length,
-      early: alerts.filter(a => a.level === 'early').length,
-      slowMoving: alerts.filter(a => a.level === 'slow-moving').length,
-      totalUnits: alerts.reduce((sum, a) => sum + a.quantity, 0),
-      urgentCount: alerts.filter(a => a.priority >= 3).length
+      expired: alerts.filter((a) => a.level === 'expired').length,
+      critical: alerts.filter((a) => a.level === 'critical').length,
+      high: alerts.filter((a) => a.level === 'high').length,
+      early: alerts.filter((a) => a.level === 'early').length,
+      slowMoving: alerts.filter((a) => a.level === 'slow-moving').length,
+      totalUnits: alerts.reduce((sum, a) => sum + (Number(a.quantity) || 0), 0),
+      urgentCount: urgent,
+      // The app reads this name.
+      urgentActions: urgent,
     };
-    
+
     res.status(200).json({
       success: true,
-      data: {
-        alerts: filtered,
-        summary,
-        thresholds,
-        filters: { level, category, sortBy }
-      }
+      data: { alerts: filtered, summary, thresholds, filters: { level, category, sortBy } },
     });
-    
   } catch (error) {
     console.error('Get Alerts Error:', error);
-    res.status(500).json({
-      success: false,
-      error: error.message
-    });
+    res.status(500).json({ success: false, error: error.message });
   }
 };
 

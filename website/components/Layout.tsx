@@ -19,7 +19,7 @@ export default function Layout({ title, description = SITE.description, dark = f
         <meta property="og:title" content={fullTitle} />
         <meta property="og:description" content={description} />
         <meta property="og:type" content="website" />
-        <meta property="og:image" content="/images/Logo_Light.png" />
+        <meta property="og:image" content="/images/mark.png" />
       </Head>
 
       <a className="skip" href="#main">Skip to content</a>
