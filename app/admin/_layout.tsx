@@ -18,6 +18,7 @@ import { AdminTourOverlay } from "../../components/AdminTourOverlay";
 import { ThemedText } from '../../components/ThemedText';
 import { AdminTourProvider } from "../../context/AdminTourContext";
 import { useTheme } from "../../context/ThemeContext";
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 export default function AdminLayout() {
   const { theme } = useTheme();
@@ -191,6 +192,7 @@ export default function AdminLayout() {
       <View style={{ flex: 1, backgroundColor: theme.background }}>
         {/* PIN Auth Modal - shown when security PIN is required */}
         <Modal visible={showPinModal && !isAuthenticated && hasPin} transparent animationType="slide">
+          <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
           <View style={styles.modalOverlay}>
             <View style={[styles.modalContent, { backgroundColor: theme.surface }]}>
               <View style={[styles.iconBox, { backgroundColor: theme.primary + "15" }]}>
@@ -233,6 +235,7 @@ export default function AdminLayout() {
             </View>
             <ModalToast toast={modalToast} />
           </View>
+          </KeyboardAvoidingView>
         </Modal>
 
         <Tabs
@@ -408,6 +411,7 @@ export default function AdminLayout() {
 
       {/* First-Time PIN Setup Modal */}
       <Modal visible={showSetupModal} transparent animationType="slide">
+        <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <View style={styles.modalOverlay}>
           <View style={[styles.modalContent, { backgroundColor: theme.surface }]}>
             <View style={[styles.iconBox, { backgroundColor: theme.primary + "15" }]}>
@@ -469,6 +473,7 @@ export default function AdminLayout() {
           </View>
           <ModalToast toast={modalToast} />
         </View>
+        </KeyboardAvoidingView>
       </Modal>
       </View>
     </AdminTourProvider>

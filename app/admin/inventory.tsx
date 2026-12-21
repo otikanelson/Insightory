@@ -1,3 +1,4 @@
+import { API_BASE } from '@/config/api';
 import { API_URL } from '@/config/api';
 import { ProductCard } from "@/components/ProductCard";
 import { Ionicons } from "@expo/vector-icons";
@@ -53,8 +54,8 @@ export default function AdminInventory() {
   // Separate analytics fetch function
   const fetchAnalytics = async () => {
     try {
-      console.log('Fetching analytics from:', `${process.env.EXPO_PUBLIC_API_URL}/analytics/dashboard`);
-      const response = await axios.get(`${process.env.EXPO_PUBLIC_API_URL}/analytics/dashboard`);
+      console.log('Fetching analytics from:', `${API_BASE}/analytics/dashboard`);
+      const response = await axios.get(`${API_BASE}/analytics/dashboard`);
       console.log('Analytics response:', response.data);
       if (response.data.success) {
         const analyticsMap: Record<string, { velocity: number; riskScore: number }> = {};
@@ -105,7 +106,7 @@ export default function AdminInventory() {
     setLoadingGlobal(true);
     try {
       const response = await axios.get(
-        `${process.env.EXPO_PUBLIC_API_URL}/products/registry/all`
+        `${API_BASE}/products/registry/all`
       );
       const globalData = response.data.data || [];
       setGlobalProducts(globalData);
@@ -126,7 +127,7 @@ export default function AdminInventory() {
   const fetchGlobalProductCount = async () => {
     try {
       const response = await axios.get(
-        `${process.env.EXPO_PUBLIC_API_URL}/products/registry/all`
+        `${API_BASE}/products/registry/all`
       );
       setGlobalProductCount((response.data.data || []).length);
     } catch (error) {

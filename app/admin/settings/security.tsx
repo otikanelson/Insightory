@@ -19,6 +19,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Toast from "react-native-toast-message";
 import { ThemedText } from '../../../components/ThemedText';
 import { useTheme } from "../../../context/ThemeContext";
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 
 
@@ -508,6 +509,7 @@ export default function SecuritySettingsScreen() {
 
       {/* LOGIN PIN UPDATE MODAL */}
       <Modal visible={showLoginPinModal} transparent animationType="slide">
+        <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <View style={styles.modalOverlay}>
           <View style={[styles.modalContent, { backgroundColor: theme.surface }]}>
             <View style={[styles.modalIconBox, { backgroundColor: theme.primary + "15" }]}>
@@ -581,10 +583,12 @@ export default function SecuritySettingsScreen() {
           </View>
           <ModalToast toast={modalToast} />
         </View>
+        </KeyboardAvoidingView>
       </Modal>
 
       {/* SECURITY PIN UPDATE MODAL */}
       <Modal visible={showSecurityPinModal} transparent animationType="slide">
+        <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <View style={styles.modalOverlay}>
           <View style={[styles.modalContent, { backgroundColor: theme.surface }]}>
             <View style={[styles.modalIconBox, { backgroundColor: theme.primary + "15" }]}>
@@ -660,10 +664,12 @@ export default function SecuritySettingsScreen() {
           </View>
           <ModalToast toast={modalToast} />
         </View>
+        </KeyboardAvoidingView>
       </Modal>
 
       {/* REMOVE SECURITY PIN MODAL */}
       <Modal visible={showRemoveSecurityPinModal} transparent animationType="slide">
+        <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <View style={styles.modalOverlay}>
           <View style={[styles.modalContent, { backgroundColor: theme.surface }]}>
             <View style={[styles.modalIconBox, { backgroundColor: '#FF4444' + "15" }]}>
@@ -708,6 +714,7 @@ export default function SecuritySettingsScreen() {
           </View>
           <ModalToast toast={modalToast} />
         </View>
+        </KeyboardAvoidingView>
       </Modal>
 
       {/* PIN Reset Modal */}

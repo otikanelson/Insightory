@@ -1,3 +1,4 @@
+import { API_BASE } from '@/config/api';
 import { API_URL } from '@/config/api';
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -26,6 +27,7 @@ import { useAIPredictions } from "../../../hooks/useAIPredictions";
 import { useFeatureAccess } from "../../../hooks/useFeatureAccess";
 import { useImageUpload } from "../../../hooks/useImageUpload";
 import { useProducts } from "../../../hooks/useProducts";
+import { KeyboardAvoidingView, KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 const { width } = Dimensions.get("window");
 
@@ -109,7 +111,7 @@ export default function AdminProductDetails() {
   const { 
     uploadImage, 
     isUploading: isUploadingImage 
-  } = useImageUpload(process.env.EXPO_PUBLIC_API_URL!);
+  } = useImageUpload(API_BASE);
 
   // Price edit modal
   const [showPriceModal, setShowPriceModal] = useState(false);
@@ -138,7 +140,7 @@ export default function AdminProductDetails() {
     useCallback(() => {
       const fetchCategories = async () => {
         try {
-          const response = await axios.get(`${process.env.EXPO_PUBLIC_API_URL}/categories`);
+          const response = await axios.get(`${API_BASE}/categories`);
           if (response.data.success) {
             setAdminCategories(response.data.data.map((cat: any) => cat.name).sort());
           }
@@ -174,7 +176,7 @@ export default function AdminProductDetails() {
     // If not in inventory, try global registry
     try {
       const response = await axios.get(
-        `${process.env.EXPO_PUBLIC_API_URL}/products/registry/${id}`
+        `${API_BASE}/products/registry/${id}`
       );
       
       if (response.data.success) {
@@ -263,7 +265,7 @@ export default function AdminProductDetails() {
           });
 
           const uploadResponse = await axios.post(
-            `${process.env.EXPO_PUBLIC_API_URL}/upload/image`,
+            `${API_BASE}/upload/image`,
             {
               image: `data:image/jpeg;base64,${base64}`,
               folder: 'inventiease',
@@ -295,8 +297,8 @@ export default function AdminProductDetails() {
       // Save product with final image URL (either Cloudinary or existing URL)
       // Use different endpoint based on whether it's a global product
       const endpoint = isGlobalProduct
-        ? `${process.env.EXPO_PUBLIC_API_URL}/products/registry/${id}`
-        : `${process.env.EXPO_PUBLIC_API_URL}/products/${id}`;
+        ? `${API_BASE}/products/registry/${id}`
+        : `${API_BASE}/products/${id}`;
       
       // Build update payload - only include category if it's not empty
       const updatePayload: any = {
@@ -344,8 +346,8 @@ export default function AdminProductDetails() {
     try {
       // Use different endpoint based on whether it's a global product
       const endpoint = isGlobalProduct
-        ? `${process.env.EXPO_PUBLIC_API_URL}/products/registry/${id}`
-        : `${process.env.EXPO_PUBLIC_API_URL}/products/${id}/generic-price`;
+        ? `${API_BASE}/products/registry/${id}`
+        : `${API_BASE}/products/${id}/generic-price`;
       
       // Use PATCH for global products, PUT for inventory products
       if (isGlobalProduct) {
@@ -399,8 +401,8 @@ export default function AdminProductDetails() {
     try {
       // Use different endpoint based on whether it's a global product
       const endpoint = isGlobalProduct
-        ? `${process.env.EXPO_PUBLIC_API_URL}/products/registry/${id}`
-        : `${process.env.EXPO_PUBLIC_API_URL}/products/${id}`;
+        ? `${API_BASE}/products/registry/${id}`
+        : `${API_BASE}/products/${id}`;
       
       console.log(`Attempting to delete ${isGlobalProduct ? 'global' : 'inventory'} product at:`, endpoint);
       
@@ -516,9 +518,11 @@ export default function AdminProductDetails() {
       <View style={{ flex: 1, backgroundColor: theme.background }}>
       
 
-      <ScrollView
+      <KeyboardAwareScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
+        bottomOffset={24}
+        keyboardShouldPersistTaps="handled"
       >
         {/* Header with Back Button */}
         <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
@@ -1218,10 +1222,11 @@ export default function AdminProductDetails() {
         )}
 
         <View style={{ height: 40 }} />
-      </ScrollView>
+      </KeyboardAwareScrollView>
 
       {/* Price Edit Modal */}
       <Modal visible={showPriceModal} transparent animationType="slide">
+        <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <View style={styles.modalOverlay}>
           <View style={[styles.modalContent, { backgroundColor: theme.surface }]}>
             <View style={[styles.modalIconBox, { backgroundColor: theme.primary + "15" }]}>
@@ -1266,6 +1271,7 @@ export default function AdminProductDetails() {
             </View>
           </View>
         </View>
+        </KeyboardAvoidingView>
       </Modal>
 
       {/* Delete Warning Modal */}
@@ -1300,6 +1306,7 @@ export default function AdminProductDetails() {
 
       {/* PIN Modal */}
       <Modal visible={showPinModal} transparent animationType="slide">
+        <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <View style={styles.modalOverlay}>
           <View style={[styles.modalContent, { backgroundColor: theme.surface }]}>
             <View style={[styles.modalIconBox, { backgroundColor: theme.primary + "15" }]}>
@@ -1343,6 +1350,7 @@ export default function AdminProductDetails() {
             </View>
           </View>
         </View>
+        </KeyboardAvoidingView>
       </Modal>
 
       {/* Category Picker Modal */}

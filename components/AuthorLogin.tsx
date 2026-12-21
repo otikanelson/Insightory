@@ -1,3 +1,4 @@
+import { API_BASE } from '@/config/api';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
@@ -14,8 +15,9 @@ import {
 import Toast from 'react-native-toast-message';
 import { ThemedText } from '../components/ThemedText';
 import { useTheme } from '../context/ThemeContext';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:8000/api';
+const API_URL = API_BASE;
 
 interface AuthorLoginProps {
   visible: boolean;
@@ -140,6 +142,7 @@ export function AuthorLogin({ visible, onClose }: AuthorLoginProps) {
 
   return (
     <Modal visible={visible} transparent animationType="fade">
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
       <View style={styles.overlay}>
         <Pressable style={StyleSheet.absoluteFill} onPress={handleClose} />
         <View style={[styles.container, { backgroundColor: theme.surface }]}>
@@ -220,6 +223,7 @@ export function AuthorLogin({ visible, onClose }: AuthorLoginProps) {
           </View>
         </View>
       </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

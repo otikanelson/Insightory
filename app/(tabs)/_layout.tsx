@@ -1,12 +1,19 @@
 ﻿import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 import { View } from "react-native";
+import { useAuth } from '../../context/AuthContext';
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "../../context/ThemeContext";
 
 export default function TabsLayout() {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
+  const { isAuthenticated, loading } = useAuth();
+
+  // The staff home is the app's first screen, so it loads for a moment even when nobody is
+  // signed in (before they're sent to onboarding or sign-in). Render nothing until someone is,
+  // so its screens don't fire off requests the server will refuse.
+  if (loading || !isAuthenticated) return null;
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.background }}>

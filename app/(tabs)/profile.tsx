@@ -17,6 +17,7 @@ import {
 import { ThemedText } from '../../components/ThemedText';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 export default function ProfileScreen() {
   const { theme, isDark } = useTheme();
@@ -304,6 +305,7 @@ export default function ProfileScreen() {
 
       {/* PIN Update Modal */}
       <Modal visible={showPinModal} transparent animationType="slide">
+        <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <View style={styles.modalOverlay}>
           <View style={[styles.modalContent, { backgroundColor: theme.surface }]}>
             <View style={[styles.modalIconBox, { backgroundColor: theme.primary + '15' }]}>
@@ -379,6 +381,7 @@ export default function ProfileScreen() {
           </View>
           <ModalToast toast={modalToast} />
         </View>
+        </KeyboardAvoidingView>
       </Modal>
       <ConfirmationModal
         visible={showLogoutModal}

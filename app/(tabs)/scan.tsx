@@ -1,3 +1,4 @@
+import { API_BASE } from '@/config/api';
 import { API_URL } from '@/config/api';
 import { AddProductModal } from "@/components/AddProductModal";
 import AdminSecurityPINWarning from "@/components/AdminSecurityPINWarning";
@@ -31,6 +32,7 @@ import Toast from "react-native-toast-message";
 import { ThemedText } from "../../components/ThemedText";
 import { useTheme } from "../../context/ThemeContext";
 import { hasSecurityPIN } from "../../utils/securityPINCheck";
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 const { height } = Dimensions.get("window");
 
@@ -284,7 +286,7 @@ export default function ScanScreen() {
       try {
         console.log("🌐 [SCAN] Fetching registry data for barcode:", data);
         response = await axios.get(
-          `${process.env.EXPO_PUBLIC_API_URL}/products/registry/lookup/${data}`,
+          `${API_BASE}/products/registry/lookup/${data}`,
           { timeout: 3000 },
         );
         console.log(
@@ -317,7 +319,7 @@ export default function ScanScreen() {
           );
           // Product exists in registry - now find it in local inventory
           const localProductResponse = await axios.get(
-            `${process.env.EXPO_PUBLIC_API_URL}/products/barcode/${data}`,
+            `${API_BASE}/products/barcode/${data}`,
           );
 
           if (
@@ -385,7 +387,7 @@ export default function ScanScreen() {
           // First, get the product from local inventory to get accurate stock info
           try {
             const localProductResponse = await axios.get(
-              `${process.env.EXPO_PUBLIC_API_URL}/products/barcode/${data}`,
+              `${API_BASE}/products/barcode/${data}`,
             );
 
             if (
@@ -654,7 +656,7 @@ export default function ScanScreen() {
       let verified = false;
       try {
         const response = await axios.post(
-          `${process.env.EXPO_PUBLIC_API_URL}/auth/verify-admin-security-pin`,
+          `${API_BASE}/auth/verify-admin-security-pin`,
           { pin: adminPin, storeId },
         );
         verified = response.data.success;
@@ -885,7 +887,7 @@ export default function ScanScreen() {
 
       // Process the sale
       await axios.post(
-        `${process.env.EXPO_PUBLIC_API_URL}/products/process-sale`,
+        `${API_BASE}/products/process-sale`,
         { items: saleData },
       );
 
@@ -1438,6 +1440,7 @@ export default function ScanScreen() {
 
         {/* ADMIN PIN MODAL */}
         <Modal visible={pinModal} transparent animationType="slide">
+          <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
           <View style={styles.modalOverlay}>
             <View
               style={[styles.modalContent, { backgroundColor: theme.surface }]}
@@ -1502,6 +1505,7 @@ export default function ScanScreen() {
             </View>
             <ModalToast toast={modalToast} />
           </View>
+          </KeyboardAvoidingView>
         </Modal>
 
         {/* SECURITY PIN WARNING MODAL */}

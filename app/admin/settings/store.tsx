@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Toast from "react-native-toast-message";
 import { ThemedText } from '../../../components/ThemedText';
 import { useTheme } from "../../../context/ThemeContext";
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 export default function StoreSettingsScreen() {
   const { theme, isDark } = useTheme();
@@ -105,7 +106,7 @@ export default function StoreSettingsScreen() {
       <View style={{ flex: 1, backgroundColor: theme.background }}>
       
 
-      <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+      <KeyboardAwareScrollView style={styles.container} showsVerticalScrollIndicator={false} bottomOffset={24} keyboardShouldPersistTaps="handled">
         {/* Header with Back Button */}
         <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
           <Pressable 
@@ -262,7 +263,7 @@ export default function StoreSettingsScreen() {
         </View>
 
         <View style={{ height: 100 }} />
-      </ScrollView>
+      </KeyboardAwareScrollView>
     </View>
     </View>
   );

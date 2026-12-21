@@ -1,3 +1,4 @@
+import { API_BASE } from '@/config/api';
 // Goal List for useInventoryActions.ts
 // - Centralized Mutations: Manage all Create, Update, and Delete (CRUD) operations for inventory.
 // - Product Initialization: Handle the logic for registering a new product in the Global Registry.
@@ -28,7 +29,7 @@ export const useInventoryActions = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
-  const API_URL = `${process.env.EXPO_PUBLIC_API_URL}/products`;
+  const API_URL = `${API_BASE}/products`;
 
   // Helper: Generate a unique ID for items without barcodes
   const generateInternalCode = (): string => {

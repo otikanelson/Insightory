@@ -1,3 +1,4 @@
+import { API_BASE } from '@/config/api';
 import { API_URL } from '@/config/api';
 import { Ionicons } from '@expo/vector-icons';
 import axios from 'axios';
@@ -56,7 +57,7 @@ export default function StaffPermissionsScreen() {
   const fetchStaffDetails = async () => {
     try {
       setLoading(true);
-      const response = await axios.get(`${process.env.EXPO_PUBLIC_API_URL}/auth/staff/${id}`);
+      const response = await axios.get(`${API_BASE}/auth/staff/${id}`);
       if (response.data.success) {
         const staffData = response.data.data;
         setStaff(staffData);
@@ -110,7 +111,7 @@ export default function StaffPermissionsScreen() {
     setSaving(true);
     try {
       const response = await axios.patch(
-        `${process.env.EXPO_PUBLIC_API_URL}/auth/staff/${staff._id}/permissions`,
+        `${API_BASE}/auth/staff/${staff._id}/permissions`,
         { permissions }
       );
 

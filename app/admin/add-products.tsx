@@ -1,3 +1,4 @@
+import { API_BASE } from '@/config/api';
 import { API_URL } from '@/config/api';
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -15,7 +16,6 @@ import {
     BackHandler,
     FlatList,
     Image,
-    KeyboardAvoidingView,
     Modal,
     Platform,
     Pressable,
@@ -33,6 +33,7 @@ import { ThemedText } from "../../components/ThemedText";
 import { useTheme } from "../../context/ThemeContext";
 import { useProducts } from "../../hooks/useProducts";
 import { hasSecurityPIN } from "../../utils/securityPINCheck";
+import { KeyboardAvoidingView, KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 export default function AddProducts() {
   const { theme, isDark } = useTheme();
@@ -123,7 +124,7 @@ export default function AddProducts() {
     try {
       const token = await AsyncStorage.getItem("auth_session_token");
       const response = await fetch(
-        `${process.env.EXPO_PUBLIC_API_URL}/categories`,
+        `${API_BASE}/categories`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -940,11 +941,11 @@ export default function AddProducts() {
           // Upload to backend using the correct endpoint
           console.log(
             "Sending upload request to:",
-            `${process.env.EXPO_PUBLIC_API_URL}/upload/image`,
+            `${API_BASE}/upload/image`,
           );
 
           const uploadResponse = await axios.post(
-            `${process.env.EXPO_PUBLIC_API_URL}/upload/image`,
+            `${API_BASE}/upload/image`,
             {
               image: base64Data,
               folder: "inventiease",
@@ -1189,14 +1190,14 @@ export default function AddProducts() {
         </View>
       </View>
 
-      <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
+      <View
         style={{ flex: 1 }}
       >
-        <ScrollView
+        <KeyboardAwareScrollView
           contentContainerStyle={styles.container}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
+          bottomOffset={24}
         >
           <View style={styles.headerRow}>
             <View style={{ flex: 1 }}></View>
@@ -2228,8 +2229,8 @@ export default function AddProducts() {
               </ThemedText>
             </View>
           </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
+        </KeyboardAwareScrollView>
+      </View>
 
       {/* Refresh Confirmation Modal */}
       <Modal visible={showRefreshConfirm} transparent animationType="fade">
@@ -2376,6 +2377,7 @@ export default function AddProducts() {
       </Modal>
 
       <Modal visible={showCategoryPicker} transparent animationType="slide">
+        <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <View style={styles.pickerOverlay}>
           <View
             style={[styles.categoryModal, { backgroundColor: theme.surface }]}
@@ -2591,6 +2593,7 @@ export default function AddProducts() {
             }
           </View>
         </View>
+        </KeyboardAvoidingView>
       </Modal>
 
       <Modal visible={showExitModal} transparent animationType="fade">
@@ -2644,6 +2647,7 @@ export default function AddProducts() {
 
       {/* Product Selector Modal for Manual Batch Addition */}
       <Modal visible={showProductSelector} transparent animationType="slide">
+        <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <View style={styles.pickerOverlay}>
           <View
             style={[styles.categoryModal, { backgroundColor: theme.surface }]}
@@ -2869,6 +2873,7 @@ export default function AddProducts() {
             }
           </View>
         </View>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );

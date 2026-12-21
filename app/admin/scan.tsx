@@ -1,3 +1,4 @@
+import { API_BASE } from '@/config/api';
 import { API_URL } from '@/config/api';
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -221,7 +222,7 @@ export default function AdminScanScreen() {
       try {
         console.log('🌐 [ADMIN-SCAN] Fetching registry data...');
         response = await axios.get(
-          `${process.env.EXPO_PUBLIC_API_URL}/products/registry/lookup/${data}`,
+          `${API_BASE}/products/registry/lookup/${data}`,
           { timeout: 3000 }
         );
         console.log('✅ [ADMIN-SCAN] Registry response:', response.data.found ? 'FOUND' : 'NOT FOUND');
@@ -247,7 +248,7 @@ export default function AdminScanScreen() {
           // Product exists in registry - now find it in local inventory
           try {
             const localProductResponse = await axios.get(
-              `${process.env.EXPO_PUBLIC_API_URL}/products/barcode/${data}`
+              `${API_BASE}/products/barcode/${data}`
             );
             
             if (localProductResponse.data.success && localProductResponse.data.product) {
@@ -330,7 +331,7 @@ export default function AdminScanScreen() {
           // First, get the product from local inventory to get accurate stock info
           try {
             const localProductResponse = await axios.get(
-              `${process.env.EXPO_PUBLIC_API_URL}/products/barcode/${data}`
+              `${API_BASE}/products/barcode/${data}`
             );
             
             if (localProductResponse.data.success && localProductResponse.data.product) {

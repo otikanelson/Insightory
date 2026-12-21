@@ -1,3 +1,4 @@
+import { API_BASE } from '@/config/api';
 import { API_URL } from '@/config/api';
 import { Ionicons } from "@expo/vector-icons";
 import axios from "axios";
@@ -52,14 +53,14 @@ export default function ProductSalesDetails() {
       
       // Fetch product details
       const productResponse = await axios.get(
-        `${process.env.EXPO_PUBLIC_API_URL}/products/${id}`
+        `${API_BASE}/products/${id}`
       );
       setProduct(productResponse.data.data);
 
       // Fetch sales history for this product
       try {
         const salesResponse = await axios.get(
-          `${process.env.EXPO_PUBLIC_API_URL}/analytics/product-sales/${id}`
+          `${API_BASE}/analytics/product-sales/${id}`
         );
         setSalesHistory(salesResponse.data.data || []);
       } catch (salesError: any) {

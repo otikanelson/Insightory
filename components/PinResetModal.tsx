@@ -1,3 +1,4 @@
+import { API_BASE } from '@/config/api';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
@@ -6,8 +7,9 @@ import { Modal, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 import { ModalToast, useModalToast } from './ModalToast';
 import { ThemedText } from './ThemedText';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:8000/api';
+const API_URL = API_BASE;
 
 interface PinResetModalProps {
   visible: boolean;
@@ -87,6 +89,7 @@ export function PinResetModal({
 
   return (
     <Modal visible={visible} transparent animationType="fade">
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
       <View style={styles.modalOverlay}>
         <View style={[styles.modalContent, { backgroundColor: theme.surface }]}>
           <View style={[styles.modalIconBox, { backgroundColor: theme.primary + '15' }]}>
@@ -162,6 +165,7 @@ export function PinResetModal({
 
         <ModalToast toast={toast} />
       </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

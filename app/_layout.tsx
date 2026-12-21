@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { FirstLaunchIntros } from "@/components/FirstLaunchIntros";
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { Stack, useRouter, useSegments } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
@@ -316,6 +317,7 @@ export default function RootLayout() {
 
   return (
     <ErrorBoundary>
+      <KeyboardProvider>
       <AppReadyProvider>
         <ThemeProvider>
           <AuthProvider>
@@ -337,6 +339,7 @@ export default function RootLayout() {
           </AuthProvider>
         </ThemeProvider>
       </AppReadyProvider>
+      </KeyboardProvider>
     </ErrorBoundary>
   );
 }

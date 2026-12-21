@@ -1,3 +1,4 @@
+import { API_BASE } from '@/config/api';
 import { API_URL } from '@/config/api';
 import { Ionicons } from "@expo/vector-icons";
 import axios from "axios";
@@ -86,7 +87,7 @@ export default function AdminSales() {
     setLoadingHistory(true);
     try {
       const response = await axios.get(
-        `${process.env.EXPO_PUBLIC_API_URL}/analytics/all-sales?limit=100&days=365`,
+        `${API_BASE}/analytics/all-sales?limit=100&days=365`,
       );
       if (response.data.success) {
         const salesData = response.data.data?.sales || response.data.data || [];
@@ -190,7 +191,7 @@ export default function AdminSales() {
         };
       });
       await axios.post(
-        `${process.env.EXPO_PUBLIC_API_URL}/products/process-sale`,
+        `${API_BASE}/products/process-sale`,
         { items: saleData },
       );
       setCart([]);

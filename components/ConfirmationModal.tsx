@@ -3,6 +3,7 @@ import { Modal, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 import { ModalToast, useModalToast } from './ModalToast';
 import { ThemedText } from './ThemedText';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 interface ConfirmationModalProps {
   visible: boolean;
@@ -66,6 +67,7 @@ export function ConfirmationModal({
 
   return (
     <Modal visible={visible} transparent animationType="fade">
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
       <View style={styles.modalOverlay}>
         <View style={[styles.modalContent, { backgroundColor: theme.surface }]}>
           <View style={[styles.modalIconBox, { backgroundColor: color + '15' }]}>
@@ -158,6 +160,7 @@ export function ConfirmationModal({
         {/* Toast rendered inside the Modal layer so it appears above the overlay */}
         <ModalToast toast={toast} />
       </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

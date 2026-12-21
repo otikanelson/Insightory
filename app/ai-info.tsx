@@ -1,3 +1,4 @@
+import { API_BASE } from '@/config/api';
 import { API_URL } from '@/config/api';
 import { Ionicons } from '@expo/vector-icons';
 import axios from 'axios';
@@ -26,7 +27,7 @@ export default function AIInfoScreen() {
   const fetchAIStatus = async () => {
     try {
       const response = await axios.get(
-        `${process.env.EXPO_PUBLIC_API_URL}/analytics/ai-status`
+        `${API_BASE}/analytics/ai-status`
       );
       if (response.data.success) {
         setAiStatus(response.data.data);

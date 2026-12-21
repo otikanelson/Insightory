@@ -1,4 +1,5 @@
-﻿import { Ionicons } from '@expo/vector-icons';
+﻿import { API_BASE } from '@/config/api';
+import { Ionicons } from '@expo/vector-icons';
 import axios from 'axios';
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -42,7 +43,7 @@ export const AIStatusIndicator: React.FC<AIStatusIndicatorProps> = ({
   const fetchAIStatus = async () => {
     try {
       const response = await axios.get(
-        `${process.env.EXPO_PUBLIC_API_URL}/analytics/ai-status`
+        `${API_BASE}/analytics/ai-status`
       );
       
       if (response.data.success) {

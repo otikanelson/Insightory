@@ -1,3 +1,4 @@
+import { API_BASE } from '@/config/api';
 import { API_URL } from '@/config/api';
 import { ProductCard } from "@/components/ProductCard";
 import { useAuth } from "@/context/AuthContext";
@@ -57,10 +58,10 @@ export default function InventoryScreen() {
     try {
       console.log(
         "Fetching analytics from:",
-        `${process.env.EXPO_PUBLIC_API_URL}/analytics/dashboard`,
+        `${API_BASE}/analytics/dashboard`,
       );
       const response = await axios.get(
-        `${process.env.EXPO_PUBLIC_API_URL}/analytics/dashboard`,
+        `${API_BASE}/analytics/dashboard`,
       );
       console.log("Analytics response:", response.data);
       if (response.data.success) {

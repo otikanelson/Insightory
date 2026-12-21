@@ -12,6 +12,7 @@ import {
 import { ThemedText } from '../components/ThemedText';
 import { useTheme } from "../context/ThemeContext";
 import { useState } from "react";
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 const { width } = Dimensions.get("window");
 
@@ -66,6 +67,7 @@ export const AddProductModal = ({
 
   return (
     <Modal visible={visible} transparent animationType="slide">
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
       <View style={styles.modalOverlay}>
         <View style={[styles.modalContent, { backgroundColor: theme.surface }]}>
           {/* Header */}
@@ -164,6 +166,7 @@ export const AddProductModal = ({
           />
         </View>
       </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 };

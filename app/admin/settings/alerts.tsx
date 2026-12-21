@@ -22,6 +22,7 @@ import { ThemedText } from '../../../components/ThemedText';
 import { useTheme } from "../../../context/ThemeContext";
 import { useAlerts } from "../../../hooks/useAlerts";
 import { useFeatureAccess } from "../../../hooks/useFeatureAccess";
+import { KeyboardAvoidingView, KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 
 
@@ -511,7 +512,7 @@ export default function AlertSettingsScreen() {
       <View style={{ flex: 1, backgroundColor: theme.background }}>
       
 
-      <ScrollView 
+      <KeyboardAwareScrollView 
         style={styles.container} 
         showsVerticalScrollIndicator={false}
         refreshControl={
@@ -522,6 +523,8 @@ export default function AlertSettingsScreen() {
             colors={[theme.primary]}
           />
         }
+        bottomOffset={24}
+        keyboardShouldPersistTaps="handled"
       >
         {/* Header with Back Button */}
         <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
@@ -772,10 +775,11 @@ export default function AlertSettingsScreen() {
         </View>
 
         <View style={{ height: 100 }} />
-      </ScrollView>
+      </KeyboardAwareScrollView>
 
       {/* CATEGORY MODAL */}
       <Modal visible={categoryModalVisible} transparent animationType="slide">
+        <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <View style={styles.modalOverlay}>
           <View style={[styles.modalContent, { backgroundColor: theme.surface }]}>
             <View style={[styles.modalIconBox, { backgroundColor: theme.primary + "15" }]}>
@@ -906,6 +910,7 @@ export default function AlertSettingsScreen() {
             )}
           </View>
         </View>
+        </KeyboardAvoidingView>
       </Modal>
 
       {/* PRODUCT REASSIGNMENT MODAL */}

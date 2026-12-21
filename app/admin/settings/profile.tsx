@@ -1,3 +1,4 @@
+import { API_BASE } from '@/config/api';
 import { ConfirmationModal } from '@/components/ConfirmationModal';
 import { ModalToast, useModalToast } from '@/components/ModalToast';
 import { PinResetModal } from '@/components/PinResetModal';
@@ -21,6 +22,7 @@ import { ThemedText } from '../../../components/ThemedText';
 import { useAuth } from '../../../context/AuthContext';
 import { useTheme } from '../../../context/ThemeContext';
 import { showErrorToast, showSuccessToast } from '../../../utils/errorHandler';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 interface StaffMember {
   _id: string;
@@ -86,7 +88,7 @@ export default function AdminProfileScreen() {
   const fetchStaffMembers = async () => {
     setLoadingStaff(true);
     try {
-      const response = await axios.get(`${process.env.EXPO_PUBLIC_API_URL}/auth/staff`);
+      const response = await axios.get(`${API_BASE}/auth/staff`);
       if (response.data.success) {
         setStaffMembers(response.data.data);
       }
@@ -114,7 +116,7 @@ export default function AdminProfileScreen() {
     setDeletingStaff(true);
     try {
       const response = await axios.delete(
-        `${process.env.EXPO_PUBLIC_API_URL}/auth/staff/${staffToDelete._id}`
+        `${API_BASE}/auth/staff/${staffToDelete._id}`
       );
 
       if (response.data.success) {
@@ -436,6 +438,7 @@ export default function AdminProfileScreen() {
 
       {/* PIN Update Modal */}
       <Modal visible={showPinModal} transparent animationType="slide">
+        <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <View style={styles.modalOverlay}>
           <View style={[styles.modalContent, { backgroundColor: theme.surface }]}>
             <View style={[styles.modalIconBox, { backgroundColor: theme.primary + '15' }]}>
@@ -511,6 +514,7 @@ export default function AdminProfileScreen() {
           </View>
           <ModalToast toast={modalToast} />
         </View>
+        </KeyboardAvoidingView>
       </Modal>
 
       {/* Delete Staff Confirmation Modal */}

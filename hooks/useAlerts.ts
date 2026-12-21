@@ -1,3 +1,4 @@
+import { API_BASE } from '@/config/api';
 import axios from "axios";
 import { useCallback, useEffect, useState } from "react";
 import { API_URL } from '@/config/api';
@@ -67,7 +68,7 @@ export const useAlerts = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const API_URL = `${process.env.EXPO_PUBLIC_API_URL}/alerts`;
+  const API_URL = `${API_BASE}/alerts`;
 
   const fetchAlerts = useCallback(async () => {
     try {

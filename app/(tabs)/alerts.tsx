@@ -1,3 +1,4 @@
+import { API_BASE } from '@/config/api';
 import { ModalToast, useModalToast } from "@/components/ModalToast";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -17,6 +18,7 @@ import { ThemedText } from '../../components/ThemedText';
 import { useTheme } from "../../context/ThemeContext";
 import { useAdminAuth } from "../../hooks/useAdminAuth";
 import { Alert, AlertAction, useAlerts } from "../../hooks/useAlerts";
+import { KeyboardAvoidingView, KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 export default function Alerts() {
   const { theme } = useTheme();
@@ -79,7 +81,7 @@ export default function Alerts() {
       if (selectedAction.type === 'remove') {
         // Remove only the specific batch, not the entire product
         const response = await fetch(
-          `${process.env.EXPO_PUBLIC_API_URL}/products/${selectedAlert.productId}/batches/${selectedAlert.batchNumber}`,
+          `${API_BASE}/products/${selectedAlert.productId}/batches/${selectedAlert.batchNumber}`,
           { method: 'DELETE' }
         );
         
@@ -106,11 +108,11 @@ export default function Alerts() {
         console.log('Applying discount:', {
           productId: selectedAlert.productId,
           discountPercent,
-          url: `${process.env.EXPO_PUBLIC_API_URL}/products/${selectedAlert.productId}/discount`
+          url: `${API_BASE}/products/${selectedAlert.productId}/discount`
         });
         
         const response = await fetch(
-          `${process.env.EXPO_PUBLIC_API_URL}/products/${selectedAlert.productId}/discount`,
+          `${API_BASE}/products/${selectedAlert.productId}/discount`,
           {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -154,7 +156,7 @@ export default function Alerts() {
   return (
     <View style={{ flex: 1, backgroundColor: theme.background }}>
       <View style={[styles.container, { backgroundColor: theme.background }]}>
-        <ScrollView
+        <KeyboardAwareScrollView
         contentContainerStyle={[styles.scrollContent, { paddingTop: insets.top + 16 }]}
         refreshControl={
           <RefreshControl
@@ -164,6 +166,8 @@ export default function Alerts() {
           />
         }
         showsVerticalScrollIndicator={false}
+          bottomOffset={24}
+          keyboardShouldPersistTaps="handled"
       >
         <View style={styles.header}>
           <View>
@@ -400,7 +404,7 @@ export default function Alerts() {
             </View>
           </View>
         ))}
-      </ScrollView>
+      </KeyboardAwareScrollView>
 
       <Modal visible={actionModalVisible} transparent animationType="fade">
         <View style={styles.modalOverlay}>
@@ -436,6 +440,7 @@ export default function Alerts() {
 
       {/* Admin Password Modal */}
       <Modal visible={passwordModalVisible} transparent animationType="fade">
+        <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <View style={styles.modalOverlay}>
           <View
             style={[styles.modalContent, { backgroundColor: theme.surface }]}
@@ -498,6 +503,7 @@ export default function Alerts() {
             </View>
           </View>
         </View>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
     </View>

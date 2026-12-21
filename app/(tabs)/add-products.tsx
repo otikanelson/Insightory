@@ -1,3 +1,4 @@
+import { API_BASE } from '@/config/api';
 import { API_URL } from '@/config/api';
 import { useAuth } from "@/context/AuthContext";
 import { useFeatureAccess } from "@/hooks/useFeatureAccess";
@@ -17,7 +18,6 @@ import {
     BackHandler,
     FlatList,
     Image,
-    KeyboardAvoidingView,
     Modal,
     Platform,
     Pressable,
@@ -41,6 +41,7 @@ import {
 import { useTheme } from "../../context/ThemeContext";
 import { useProducts } from "../../hooks/useProducts";
 import { hasSecurityPIN } from "../../utils/securityPINCheck";
+import { KeyboardAvoidingView, KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 export default function AddProducts() {
   const { theme, isDark } = useTheme();
@@ -116,14 +117,14 @@ export default function AddProducts() {
   // Check for Admin Security PIN on mount
   useEffect(() => {
     const checkSecurityPIN = async () => {
-      console.log("ðŸ” Add-Products - Starting security PIN check...");
+      console.log("Add-Products - Starting security PIN check...");
       const hasPIN = await hasSecurityPIN();
-      console.log("ðŸ” Add-Products - PIN check result:", hasPIN);
+      console.log("Add-Products - PIN check result:", hasPIN);
       if (!hasPIN) {
-        console.log("âš ï¸ Add-Products - No PIN found, showing warning");
+        console.log("Add-Products - No PIN found, showing warning");
         setShowSecurityPINWarning(true);
       } else {
-        console.log("âœ… Add-Products - PIN found, NOT showing warning");
+        console.log("Add-Products - PIN found, NOT showing warning");
       }
     };
     checkSecurityPIN();
@@ -272,10 +273,10 @@ export default function AddProducts() {
       // Always reset form when focusing without scan params
       // This ensures clean state when navigating back from scanner or after submission
       if (!params.barcode && !params.mode) {
-        console.log("ðŸ“ Add-Products - Resetting form (no params)");
+        console.log("Add-Products - Resetting form (no params)");
         resetForm();
       } else if (params.barcode) {
-        console.log("ðŸ“ Add-Products - Has barcode param, keeping form data");
+        console.log("Add-Products - Has barcode param, keeping form data");
       }
       return () => {};
     }, [params.barcode, params.mode]),
@@ -1225,14 +1226,14 @@ export default function AddProducts() {
       </View>
 
       <View style={{ flex: 1, backgroundColor: theme.background }}>
-        <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : "height"}
+        <View
           style={{ flex: 1 }}
         >
-          <ScrollView
+          <KeyboardAwareScrollView
             contentContainerStyle={styles.container}
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
+            bottomOffset={24}
           >
             <View style={styles.headerRow}>
               <View style={{ flex: 1 }}></View>
@@ -2364,8 +2365,8 @@ export default function AddProducts() {
                 </ThemedText>
               </View>
             </View>
-          </ScrollView>
-        </KeyboardAvoidingView>
+          </KeyboardAwareScrollView>
+        </View>
 
         {/* Refresh Confirmation Modal */}
         <Modal visible={showRefreshConfirm} transparent animationType="fade">
@@ -2699,6 +2700,7 @@ export default function AddProducts() {
 
         {/* Product Selector Modal for Manual Batch Addition */}
         <Modal visible={showProductSelector} transparent animationType="slide">
+          <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
           <View style={styles.pickerOverlay}>
             <View
               style={[styles.categoryModal, { backgroundColor: theme.surface }]}
@@ -2887,7 +2889,7 @@ export default function AddProducts() {
                                 <ThemedText
                                   style={{ color: theme.subtext, fontSize: 12 }}
                                 >
-                                  â€¢
+                                  •
                                 </ThemedText>
                                 <ThemedText
                                   style={{ color: theme.subtext, fontSize: 12 }}
@@ -2928,6 +2930,7 @@ export default function AddProducts() {
               }
             </View>
           </View>
+          </KeyboardAvoidingView>
         </Modal>
       </View>
     </View>

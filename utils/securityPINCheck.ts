@@ -1,3 +1,4 @@
+import { API_BASE } from '@/config/api';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import { API_URL } from '@/config/api';
@@ -26,7 +27,7 @@ export const hasSecurityPIN = async (): Promise<boolean> => {
       try {
         console.log('🌐 hasSecurityPIN - Querying backend...');
         const response = await axios.get(
-          `${process.env.EXPO_PUBLIC_API_URL}/auth/check-admin-security-pin/${storeId}`
+          `${API_BASE}/auth/check-admin-security-pin/${storeId}`
         );
         
         console.log('📥 hasSecurityPIN - Backend response:', response.data);

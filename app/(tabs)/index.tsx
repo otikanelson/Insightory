@@ -1,3 +1,4 @@
+import { API_BASE } from '@/config/api';
 import { API_URL } from '@/config/api';
 import { useFeatureAccess } from "@/hooks/useFeatureAccess";
 import { Ionicons } from "@expo/vector-icons";
@@ -112,7 +113,7 @@ export default function DashboardScreen() {
     setLoadingSales(true);
     try {
       const response = await axios.get(
-        `${process.env.EXPO_PUBLIC_API_URL}/analytics/all-sales?limit=5&days=30`,
+        `${API_BASE}/analytics/all-sales?limit=5&days=30`,
       );
       if (response.data.success) {
         const salesData: SaleRecord[] =
