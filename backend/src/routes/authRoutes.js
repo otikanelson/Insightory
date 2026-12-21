@@ -3,6 +3,7 @@ const router = express.Router();
 const authController = require('../controllers/authController');
 const authenticate = require('../middleware/authenticate');
 const tenantFilter = require('../middleware/tenantFilter');
+const { track, simple } = require('../middleware/activityLog');
 
 // Log when routes are loaded
 console.log('🔐 Auth routes module loaded');
@@ -10,7 +11,7 @@ console.log('🔐 Auth routes module loaded');
 // Public routes (no authentication required)
 
 // Login
-router.post('/login', (req, res, next) => {
+router.post('/login', track('sign_in', () => ({ summary: 'Signed in' })), (req, res, next) => {
   console.log('🔐 Login route hit!');
   authController.login(req, res, next);
 });
@@ -44,14 +45,14 @@ router.get('/admin-info/:storeId', authController.getAdminInfo);
 router.get('/check-admin-security-pin/:storeId', authController.checkAdminSecurityPin);
 
 // Staff management
-router.post('/staff', authenticate, tenantFilter, authController.createStaff);
+router.post('/staff', authenticate, tenantFilter, track('staff_added', (req) => ({ summary: `Added ${req.body.name || 'a staff member'}` })), authController.createStaff);
 router.post('/staff/join', authController.joinStore); // Public - staff joining existing store
 router.post('/staff/verify-store', authController.verifyStore); // Public - verify store + admin PIN
 router.get('/staff', authenticate, tenantFilter, authController.getStaff);
 router.get('/staff/:id', authenticate, tenantFilter, authController.getStaffById);
 router.put('/staff/:id', authenticate, tenantFilter, authController.updateStaff);
-router.patch('/staff/:id/permissions', authenticate, tenantFilter, authController.updateStaffPermissions);
-router.delete('/staff/:id', authenticate, tenantFilter, authController.deleteStaff);
+router.patch('/staff/:id/permissions', authenticate, tenantFilter, track('permissions_changed', (req) => ({ summary: 'Changed what a staff member can do', details: { staffId: req.params.id, permissions: req.body.permissions } })), authController.updateStaffPermissions);
+router.delete('/staff/:id', authenticate, tenantFilter, track('staff_removed', simple('Removed a staff member')), authController.deleteStaff);
 
 // Admin impersonate staff
 router.get('/staff/:staffId/activity', authenticate, tenantFilter, authController.getStaffActivity);
@@ -78,7 +79,7 @@ router.post('/shops/:code/join', shopAccess.requestToJoin);
 router.get('/shop/code', authenticate, tenantFilter, shopAccess.getMyShopCode);
 router.post('/shop/code/reset', authenticate, tenantFilter, shopAccess.resetMyShopCode);
 router.get('/shop/pending', authenticate, tenantFilter, shopAccess.getPending);
-router.post('/shop/pending/:id/approve', authenticate, tenantFilter, shopAccess.approve);
+router.post('/shop/pending/:id/approve', authenticate, tenantFilter, track('staff_approved', simple('Let a new staff member in')), shopAccess.approve);
 router.delete('/shop/pending/:id', authenticate, tenantFilter, shopAccess.decline);
 
 module.exports = router;

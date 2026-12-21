@@ -29,6 +29,9 @@ import { DisabledFeatureOverlay } from "../../components/DisabledFeatureOverlay"
 import { useTheme } from "../../context/ThemeContext";
 import { useFeatureAccess } from "../../hooks/useFeatureAccess";
 import { useProducts } from "../../hooks/useProducts";
+import { useAlerts } from "../../hooks/useAlerts";
+import { Group, Row } from "../../components/settings/SettingsKit";
+import { ScreenHeader } from "../../components/ScreenHeader";
 
 const { width } = Dimensions.get("window");
 
@@ -58,7 +61,8 @@ interface RevenueStats {
 export default function AdminSales() {
   const { theme, isDark } = useTheme();
   const router = useRouter();
-  const { products, refresh } = useProducts();
+  const { products, refresh, inventoryStats } = useProducts();
+  const { summary: alertSummary } = useAlerts();
   const { cartData } = useLocalSearchParams();
   const insets = useSafeAreaInsets();
 
@@ -285,244 +289,134 @@ export default function AdminSales() {
   // ─── Dashboard Tab ───────────────────────────────────────────────────────────
   const renderDashboard = () => {
     const chartData = getWeeklyChartData();
-    const maxVal = Math.max(...chartData.map(d => d.value), 1);
+    const maxVal = Math.max(...chartData.map((d) => d.value), 1);
     const recentSales = salesHistory.slice(0, 5);
+    const now = new Date();
+    const todayCount = salesHistory.filter((s) => {
+      const d = new Date(s.saleDate);
+      return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+    }).length;
+
+    // What the owner should look at, and nothing when all is well.
+    const expiring = inventoryStats?.expiringSoonCount ?? 0;
+    const outOfStock = inventoryStats?.outOfStockCount ?? 0;
+    const lowStock = inventoryStats?.lowStockCount ?? 0;
+    const alertCount = alertSummary?.total ?? 0;
+    const urgent = (alertSummary?.expired ?? 0) + (alertSummary?.critical ?? 0);
+    const attention: { key: string; icon: any; tone: "danger" | "warning" | "primary"; title: string; href: any }[] = [];
+    if (expiring > 0) attention.push({ key: "exp", icon: "hourglass-outline", tone: "warning", title: `${expiring} ${expiring === 1 ? "product expires" : "products expire"} soon`, href: "/admin/inventory" });
+    if (outOfStock > 0) attention.push({ key: "out", icon: "close-circle-outline", tone: "danger", title: `${outOfStock} out of stock`, href: "/admin/inventory" });
+    if (lowStock > 0) attention.push({ key: "low", icon: "trending-down-outline", tone: "warning", title: `${lowStock} running low`, href: "/admin/inventory" });
+    if (alertCount > 0) attention.push({ key: "alerts", icon: "notifications-outline", tone: urgent > 0 ? "danger" : "primary", title: urgent > 0 ? `${alertCount} alerts, ${urgent} urgent` : `${alertCount} alerts`, href: "/alerts" });
+
+    const sellerOf = (item: SaleRecord) =>
+      item.soldBy?.role === "admin"
+        ? "you"
+        : typeof item.soldBy?.userId === "object" && item.soldBy?.userId?.name
+          ? item.soldBy.userId.name.split(" ")[0]
+          : item.soldBy?.role === "staff"
+            ? "staff"
+            : null;
 
     return (
       <ScrollView
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={styles.dashScroll}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={loadingHistory} onRefresh={fetchSalesHistory} tintColor={theme.primary} />}
       >
-        {/* Greeting */}
-        <View style={styles.greetingRow}>
-          <View>
-            <ThemedText style={[styles.greetingName, { color: theme.text }]}>
-              Hey, {firstName} 👋
-            </ThemedText>
-            <ThemedText style={[styles.greetingSubtitle, { color: theme.subtext }]}>
-              How the shop is selling
-            </ThemedText>
-          </View>
-          <Pressable
-            style={[styles.newSaleBtn, { borderColor: theme.border, backgroundColor: theme.surface }]}
-            onPress={() => setShowCheckout(true)}
-            accessibilityRole="button"
-            accessibilityLabel="Sell"
-          >
-            <Ionicons name="cart-outline" size={15} color={theme.text} />
-            <ThemedText style={[styles.newSaleBtnText, { color: theme.text }]}>Sell</ThemedText>
-          </Pressable>
-        </View>
-
-        {/* KPI Cards Row 1 */}
-        <View style={styles.kpiRow}>
-          <View style={[styles.kpiCardLarge, { backgroundColor: theme.primary }]}>
-            <View style={styles.kpiCardHeader}>
-              <View style={[styles.kpiIconBox, { backgroundColor: "rgba(255,255,255,0.2)" }]}>
-                <Ionicons name="today-outline" size={18} color="#FFF" />
-              </View>
-              <ThemedText style={styles.kpiLabelWhite}>TODAY</ThemedText>
-            </View>
-            <ThemedText style={styles.kpiValueWhiteLarge}>
-              {formatCurrencyShort(revenueStats.today)}
-            </ThemedText>
-            <ThemedText style={styles.kpiSubWhite}>
-              {salesHistory.filter(s => {
-                const d = new Date(s.saleDate);
-                const today = new Date();
-                return d.getDate() === today.getDate() && d.getMonth() === today.getMonth();
-              }).length} transactions
-            </ThemedText>
-          </View>
-
-          <View style={styles.kpiColumnRight}>
-            <View style={[styles.kpiCardSmall, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-              <View style={styles.kpiCardHeader}>
-                <View style={[styles.kpiIconBox, { backgroundColor: "#34C75918" }]}>
-                  <Ionicons name="calendar-outline" size={15} color="#34C759" />
-                </View>
-                <ThemedText style={[styles.kpiLabelSmall, { color: theme.subtext }]}>WEEK</ThemedText>
-              </View>
-              <ThemedText style={[styles.kpiValueSmall, { color: theme.text }]}>
-                {formatCurrencyShort(revenueStats.week)}
-              </ThemedText>
-            </View>
-            <View style={[styles.kpiCardSmall, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-              <View style={styles.kpiCardHeader}>
-                <View style={[styles.kpiIconBox, { backgroundColor: "#FF950018" }]}>
-                  <Ionicons name="stats-chart-outline" size={15} color="#FF9500" />
-                </View>
-                <ThemedText style={[styles.kpiLabelSmall, { color: theme.subtext }]}>MONTH</ThemedText>
-              </View>
-              <ThemedText style={[styles.kpiValueSmall, { color: theme.text }]}>
-                {formatCurrencyShort(revenueStats.month)}
-              </ThemedText>
-            </View>
-          </View>
-        </View>
-
-        {/* Total Transactions Card */}
-        <View style={[styles.totalCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-          <View style={styles.totalCardLeft}>
-            <View style={[styles.kpiIconBox, { backgroundColor: theme.primary + "18" }]}>
-              <Ionicons name="receipt-outline" size={18} color={theme.primary} />
-            </View>
-            <View>
-              <ThemedText style={[styles.totalLabel, { color: theme.subtext }]}>TOTAL TRANSACTIONS</ThemedText>
-              <ThemedText style={[styles.totalValue, { color: theme.text }]}>{revenueStats.totalSales}</ThemedText>
-            </View>
-          </View>
-          <Pressable
-            style={[styles.viewAllBtn, { borderColor: theme.border }]}
-            onPress={() => setActiveTab("history")}
-          >
-            <ThemedText style={[styles.viewAllText, { color: theme.primary }]}>View All</ThemedText>
-            <Ionicons name="arrow-forward" size={14} color={theme.primary} />
-          </Pressable>
-        </View>
-
-        {/* 7-Day Bar Chart */}
-        <View style={[styles.chartCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-          <View style={styles.chartCardHeader}>
-            <ThemedText style={[styles.sectionTitle, { color: theme.text }]}>7-Day Revenue</ThemedText>
-            <ThemedText style={[styles.chartTotal, { color: theme.subtext }]}>
-              {formatCurrencyShort(revenueStats.week)} this week
-            </ThemedText>
-          </View>
-          <View style={styles.barChart}>
-            {chartData.map((day, i) => {
-              const barHeight = maxVal > 0 ? Math.max((day.value / maxVal) * 90, day.value > 0 ? 6 : 2) : 2;
-              const isToday = i === 6;
-              return (
-                <View key={i} style={styles.barColumn}>
-                  <ThemedText style={[styles.barValue, { color: isToday ? theme.primary : theme.subtext }]}>
-                    {day.value > 0 ? formatCurrencyShort(day.value) : ''}
-                  </ThemedText>
-                  <View style={styles.barWrapper}>
-                    <View
-                      style={[
-                        styles.bar,
-                        {
-                          height: barHeight,
-                          backgroundColor: isToday ? theme.primary : theme.primary + "40",
-                          borderRadius: 4,
-                        },
-                      ]}
-                    />
-                  </View>
-                  <ThemedText style={[styles.barLabel, { color: isToday ? theme.primary : theme.subtext }]}>
-                    {day.label}
-                  </ThemedText>
-                </View>
-              );
-            })}
-          </View>
-        </View>
-
-        {/* Quick Actions */}
-        <ThemedText style={[styles.sectionTitle, { color: theme.text, marginBottom: 12 }]}>Quick Actions</ThemedText>
-        <View style={styles.actionGrid}>
-          <Pressable
-            style={[styles.actionTile, { backgroundColor: theme.surface, borderColor: theme.border, borderWidth: 1 }]}
-            onPress={() => setActiveTab("history")}
-          >
-            <View style={[styles.actionTileIcon, { backgroundColor: "#FF950018" }]}>
-              <Ionicons name="time-outline" size={22} color="#FF9500" />
-            </View>
-            <ThemedText style={[styles.actionTileText, { color: theme.text }]}>History</ThemedText>
-            <ThemedText style={[styles.actionTileSub, { color: theme.subtext }]}>All transactions</ThemedText>
-          </Pressable>
-
-          <Pressable
-            style={[styles.actionTile, { backgroundColor: theme.surface, borderColor: theme.border, borderWidth: 1 }]}
-            onPress={() => router.push("/admin/stats")}
-          >
-            <View style={[styles.actionTileIcon, { backgroundColor: theme.primary + "18" }]}>
-              <Ionicons name="analytics-outline" size={22} color={theme.primary} />
-            </View>
-            <ThemedText style={[styles.actionTileText, { color: theme.text }]}>Analytics</ThemedText>
-            <ThemedText style={[styles.actionTileSub, { color: theme.subtext }]}>AI insights</ThemedText>
-          </Pressable>
-        </View>
-
-        {/* Recent Transactions */}
-        <View style={styles.recentHeader}>
-          <ThemedText style={[styles.sectionTitle, { color: theme.text }]}>Recent Transactions</ThemedText>
-          {salesHistory.length > 5 && (
-            <Pressable onPress={() => setActiveTab("history")}>
-              <ThemedText style={[styles.seeAllText, { color: theme.primary }]}>See all</ThemedText>
-            </Pressable>
-          )}
-        </View>
-
-        {loadingHistory ? (
-          <View style={styles.miniLoader}>
-            <ActivityIndicator size="small" color={theme.primary} />
-          </View>
-        ) : recentSales.length === 0 ? (
-          <View style={[styles.emptyRecentCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            <Ionicons name="receipt-outline" size={36} color={theme.subtext + "50"} />
-            <ThemedText style={[styles.emptyRecentText, { color: theme.subtext }]}>No transactions yet</ThemedText>
-            <ThemedText style={[styles.emptyRecentHint, { color: theme.subtext }]}>
-              Complete a sale to see it here
-            </ThemedText>
-          </View>
-        ) : (
-          recentSales.map(item => (
-            <Pressable
-              key={item._id}
-              style={[styles.saleCard, { backgroundColor: theme.surface, borderColor: theme.border }]}
-              onPress={() => { setSelectedSale(item); setShowSaleDetails(true); }}
-            >
-              <View style={styles.saleCardLeft}>
-                <View style={[styles.saleIconBox, { backgroundColor: theme.primary + "18" }]}>
-                  <Ionicons name="receipt-outline" size={18} color={theme.primary} />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 2 }}>
-                    <ThemedText style={[styles.saleName, { color: theme.text, flexShrink: 1 }]} numberOfLines={1}>
-                      {item.productName}
-                    </ThemedText>
-                    {item.soldBy?.role === 'admin' && (
-                      <View style={[styles.roleBadge, { backgroundColor: theme.primary + "18" }]}>
-                        <ThemedText style={[styles.roleBadgeText, { color: theme.primary }]}>
-                          ADMIN
-                        </ThemedText>
-                      </View>
-                    )}
-                    {item.soldBy?.role === 'staff' && (
-                      <View style={[styles.roleBadge, { backgroundColor: "#10B981" + "18" }]}>
-                        <ThemedText style={[styles.roleBadgeText, { color: "#10B981" }]}>
-                          {typeof item.soldBy.userId === 'object' && item.soldBy.userId?.name 
-                            ? item.soldBy.userId.name.split(' ')[0].toUpperCase()
-                            : 'STAFF'}
-                        </ThemedText>
-                      </View>
-                    )}
-                  </View>
-                  <ThemedText style={[styles.saleDate, { color: theme.subtext }]}>
-                    {formatDate(item.saleDate)} · {item.quantitySold} units
-                  </ThemedText>
-                </View>
-              </View>
-              <View style={styles.saleCardRight}>
-                <ThemedText style={[styles.saleAmount, { color: theme.primary }]}>
-                  {formatCurrency(item.totalAmount)}
-                </ThemedText>
-                <Ionicons name="chevron-forward" size={14} color={theme.subtext} />
-              </View>
-            </Pressable>
-          ))
-        )}
-
-        {/* FEFO Info */}
-        <View style={[styles.infoPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-          <Ionicons name="information-circle-outline" size={18} color={theme.primary} />
-          <ThemedText style={[styles.infoText, { color: theme.subtext }]}>
-            All sales use FEFO logic — batches closest to expiry are deducted first.
+        {/* Takings */}
+        <View style={[styles.hero, { backgroundColor: theme.primary }]}>
+          <ThemedText style={styles.heroLabel}>Sold today</ThemedText>
+          <ThemedText style={styles.heroValue} adjustsFontSizeToFit numberOfLines={1}>
+            {formatCurrency(revenueStats.today)}
           </ThemedText>
+          <ThemedText style={styles.heroMeta}>
+            {todayCount === 0 ? "No sales yet today" : `${todayCount} ${todayCount === 1 ? "sale" : "sales"} today`}
+          </ThemedText>
+          <View style={styles.heroSplit}>
+            <View style={{ flex: 1 }}>
+              <ThemedText style={styles.heroSmallLabel}>This week</ThemedText>
+              <ThemedText style={styles.heroSmallValue}>{formatCurrencyShort(revenueStats.week)}</ThemedText>
+            </View>
+            <View style={styles.heroDivider} />
+            <View style={{ flex: 1, paddingLeft: 16 }}>
+              <ThemedText style={styles.heroSmallLabel}>This month</ThemedText>
+              <ThemedText style={styles.heroSmallValue}>{formatCurrencyShort(revenueStats.month)}</ThemedText>
+            </View>
+          </View>
         </View>
+
+        {/* Last 7 days */}
+        <Group
+          title="Last 7 days"
+          right={<ThemedText style={[styles.groupValue, { color: theme.subtext }]}>{formatCurrencyShort(revenueStats.week)}</ThemedText>}
+        >
+          <View style={styles.chartBody}>
+            <View style={styles.barChart}>
+              {chartData.map((day, i) => {
+                const barHeight = Math.max((day.value / maxVal) * 96, day.value > 0 ? 6 : 3);
+                const isToday = i === 6;
+                return (
+                  <View key={i} style={styles.barColumn}>
+                    <View style={styles.barWrapper}>
+                      <View
+                        style={[
+                          styles.bar,
+                          { height: barHeight, backgroundColor: isToday ? theme.primary : theme.primary + "40", borderRadius: 6 },
+                        ]}
+                      />
+                    </View>
+                    <ThemedText style={[styles.barLabel, { color: isToday ? theme.primary : theme.subtext }]}>{day.label}</ThemedText>
+                  </View>
+                );
+              })}
+            </View>
+          </View>
+        </Group>
+
+        {/* Needs attention */}
+        <Group title="Needs attention">
+          {attention.length === 0 ? (
+            <Row icon="checkmark-circle" tone="success" title="Nothing needs attention" />
+          ) : (
+            attention.map((a) => <Row key={a.key} icon={a.icon} tone={a.tone} title={a.title} onPress={() => router.push(a.href)} />)
+          )}
+        </Group>
+
+        {/* Recent sales */}
+        <Group
+          title="Recent sales"
+          right={
+            salesHistory.length > 0 ? (
+              <Pressable onPress={() => setActiveTab("history")} hitSlop={8} accessibilityRole="button">
+                <ThemedText style={[styles.seeAllText, { color: theme.primary }]}>See all</ThemedText>
+              </Pressable>
+            ) : undefined
+          }
+          footer="Each sale takes stock from the batch that expires first."
+        >
+          {loadingHistory && recentSales.length === 0 ? (
+            <Row icon="receipt-outline" title="Loading sales" loading />
+          ) : recentSales.length === 0 ? (
+            <Row icon="receipt-outline" tone="neutral" title="No sales yet" subtitle="Sales from you and your staff show up here" />
+          ) : (
+            recentSales.map((item) => (
+              <Row
+                key={item._id}
+                icon="receipt-outline"
+                title={item.productName}
+                subtitle={[`${item.quantitySold} ${item.quantitySold === 1 ? "unit" : "units"}`, formatDate(item.saleDate), sellerOf(item)]
+                  .filter(Boolean)
+                  .join(", ")}
+                value={formatCurrency(item.totalAmount)}
+                onPress={() => {
+                  setSelectedSale(item);
+                  setShowSaleDetails(true);
+                }}
+              />
+            ))
+          )}
+        </Group>
       </ScrollView>
     );
   };
@@ -649,66 +543,50 @@ export default function AdminSales() {
   );
 
   // ─── History Tab ──────────────────────────────────────────────────────────────
-  const renderHistory = () => (
-    <View style={{ flex: 1 }}>
-      {/* Stats Strip */}
-      <View style={[styles.historyStatsStrip, { backgroundColor: theme.surface, borderBottomColor: theme.border }]}>
-        <View style={styles.historyStatItem}>
-          <ThemedText style={[styles.historyStatValue, { color: theme.primary }]}>
-            {formatCurrencyShort(revenueStats.today)}
-          </ThemedText>
-          <ThemedText style={[styles.historyStatLabel, { color: theme.subtext }]}>Today</ThemedText>
-        </View>
-        <View style={[styles.historyStatDivider, { backgroundColor: theme.border }]} />
-        <View style={styles.historyStatItem}>
-          <ThemedText style={[styles.historyStatValue, { color: theme.text }]}>
-            {formatCurrencyShort(revenueStats.week)}
-          </ThemedText>
-          <ThemedText style={[styles.historyStatLabel, { color: theme.subtext }]}>This Week</ThemedText>
-        </View>
-        <View style={[styles.historyStatDivider, { backgroundColor: theme.border }]} />
-        <View style={styles.historyStatItem}>
-          <ThemedText style={[styles.historyStatValue, { color: theme.text }]}>
-            {formatCurrencyShort(revenueStats.month)}
-          </ThemedText>
-          <ThemedText style={[styles.historyStatLabel, { color: theme.subtext }]}>This Month</ThemedText>
-        </View>
-        <View style={[styles.historyStatDivider, { backgroundColor: theme.border }]} />
-        <View style={styles.historyStatItem}>
-          <ThemedText style={[styles.historyStatValue, { color: theme.text }]}>
-            {revenueStats.totalSales}
-          </ThemedText>
-          <ThemedText style={[styles.historyStatLabel, { color: theme.subtext }]}>Total</ThemedText>
-        </View>
-      </View>
-
-      {loadingHistory ? (
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={theme.primary} />
-          <ThemedText style={[styles.loadingText, { color: theme.subtext }]}>Loading history...</ThemedText>
-        </View>
-      ) : salesHistory.length === 0 ? (
-        <View style={styles.emptyHistoryState}>
-          <Ionicons name="receipt-outline" size={64} color={theme.subtext + "40"} />
-          <ThemedText style={[styles.emptyText, { color: theme.subtext }]}>No sales recorded</ThemedText>
-          <ThemedText style={[styles.emptyHint, { color: theme.subtext }]}>
-            Completed transactions will appear here
-          </ThemedText>
-        </View>
-      ) : (
-        <FlatList
-          data={salesHistory}
-          renderItem={renderSaleItem}
-          keyExtractor={(item) => item._id}
-          contentContainerStyle={styles.salesListContent}
-          showsVerticalScrollIndicator={false}
-          refreshControl={
-            <RefreshControl refreshing={loadingHistory} onRefresh={fetchSalesHistory} tintColor={theme.primary} />
-          }
-        />
-      )}
-    </View>
-  );
+  const renderHistory = () => {
+    const sellerOf = (item: SaleRecord) =>
+      item.soldBy?.role === "admin"
+        ? "you"
+        : typeof item.soldBy?.userId === "object" && item.soldBy?.userId?.name
+          ? item.soldBy.userId.name.split(" ")[0]
+          : item.soldBy?.role === "staff"
+            ? "staff"
+            : null;
+    return (
+      <ScrollView
+        contentContainerStyle={styles.dashScroll}
+        showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={loadingHistory} onRefresh={fetchSalesHistory} tintColor={theme.primary} />}
+      >
+        <Group
+          title={`${revenueStats.totalSales} ${revenueStats.totalSales === 1 ? "sale" : "sales"}`}
+          right={<ThemedText style={[styles.groupValue, { color: theme.subtext }]}>{formatCurrencyShort(revenueStats.month)} this month</ThemedText>}
+        >
+          {loadingHistory && salesHistory.length === 0 ? (
+            <Row icon="receipt-outline" title="Loading sales" loading />
+          ) : salesHistory.length === 0 ? (
+            <Row icon="receipt-outline" tone="neutral" title="No sales yet" subtitle="Sales from you and your staff show up here" />
+          ) : (
+            salesHistory.map((item) => (
+              <Row
+                key={item._id}
+                icon="receipt-outline"
+                title={item.productName}
+                subtitle={[`${item.quantitySold} ${item.quantitySold === 1 ? "unit" : "units"}`, formatDate(item.saleDate), sellerOf(item)]
+                  .filter(Boolean)
+                  .join(", ")}
+                value={formatCurrency(item.totalAmount)}
+                onPress={() => {
+                  setSelectedSale(item);
+                  setShowSaleDetails(true);
+                }}
+              />
+            ))
+          )}
+        </Group>
+      </ScrollView>
+    );
+  };
 
   // ─── Main Render ──────────────────────────────────────────────────────────────
   return (
@@ -718,49 +596,39 @@ export default function AdminSales() {
       ) : (
         <View style={{ flex: 1, backgroundColor: theme.background }}>
 
-          {/* Header */}
-          <View style={[styles.header, { backgroundColor: theme.primary, paddingTop: insets.top + 12 }]}>
-            <View style={styles.headerTop}>
-              <View>
-                <ThemedText style={[styles.headerEyebrow, { color: isDark ? "#000" : "rgba(255,255,255,0.75)" }]}>
-                  YOUR SHOP
-                </ThemedText>
-                <ThemedText style={[styles.headerTitle, { color: "#000" }]}>
-                  {activeTab === "dashboard" ? "Overview" : "Sales history"}
-                </ThemedText>
-              </View>
-              <View style={styles.headerIcons}>
-                <Pressable style={styles.headerIconBtn} onPress={() => router.push("/admin/settings/profile")}>
-                  <Ionicons name="person-outline" size={20} color={"#FFF"} />
-                </Pressable>
-                <Pressable style={styles.headerIconBtn} onPress={() => router.push("/admin/settings")}>
-                  <Ionicons name="settings-outline" size={20} color={"#FFF"} />
-                </Pressable>
-              </View>
-            </View>
-          </View>
+          <ScreenHeader
+            title={activeTab === "dashboard" ? `Hey, ${firstName}` : "Sales history"}
+            subtitle={user?.storeName || "How the shop is selling"}
+            actions={[
+              { icon: "cart-outline", label: "Sell", onPress: () => setShowCheckout(true) },
+              { icon: "person-outline", label: "Profile", onPress: () => router.push("/admin/settings/profile") },
+              { icon: "settings-outline", label: "Settings", onPress: () => router.push("/admin/settings") },
+            ]}
+          />
 
           {/* Someone asked to join with the shop code */}
           <PendingJoinBanner />
 
-          {/* Tab Bar */}
-          <View style={[styles.tabBar, { backgroundColor: theme.background, borderBottomColor: theme.border }]}>
-            {(["dashboard", "history"] as const).map((tab) => (
-              <Pressable
-                key={tab}
-                style={[styles.tabBarItem, activeTab === tab && { borderBottomColor: theme.primary }]}
-                onPress={() => setActiveTab(tab)}
-              >
-                <Ionicons
-                  name={tab === "dashboard" ? "grid-outline" : "time-outline"}
-                  size={16}
-                  color={activeTab === tab ? theme.primary : theme.subtext}
-                />
-                <ThemedText style={[styles.tabBarText, { color: activeTab === tab ? theme.primary : theme.subtext }]}>
-                  {tab === "dashboard" ? "Overview" : "History"}
-                </ThemedText>
-              </Pressable>
-            ))}
+          {/* Overview / history */}
+          <View style={styles.segmentWrap}>
+            <View style={[styles.segment, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+              {(["dashboard", "history"] as const).map((tab) => {
+                const active = activeTab === tab;
+                return (
+                  <Pressable
+                    key={tab}
+                    onPress={() => setActiveTab(tab)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
+                    style={[styles.segmentOption, active && { backgroundColor: theme.primary }]}
+                  >
+                    <ThemedText style={[styles.segmentText, { color: active ? "#FFF" : theme.text }]}>
+                      {tab === "dashboard" ? "Overview" : "History"}
+                    </ThemedText>
+                  </Pressable>
+                );
+              })}
+            </View>
           </View>
 
           {/* Tab Content */}
@@ -871,6 +739,21 @@ export default function AdminSales() {
 }
 
 const styles = StyleSheet.create({
+  dashScroll: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 48 },
+  segmentWrap: { paddingHorizontal: 20 },
+  segment: { flexDirection: "row", borderWidth: 1, borderRadius: 12, padding: 3 },
+  segmentOption: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 9, borderRadius: 9 },
+  segmentText: { fontSize: 14, fontWeight: "600" },
+  hero: { borderRadius: 22, padding: 20, marginBottom: 28 },
+  heroLabel: { color: "rgba(255,255,255,0.8)", fontSize: 15 },
+  heroValue: { color: "#FFF", fontSize: 40, lineHeight: 48, fontWeight: "700", marginTop: 2 },
+  heroMeta: { color: "rgba(255,255,255,0.8)", fontSize: 14, marginTop: 2 },
+  heroSplit: { flexDirection: "row", marginTop: 18, paddingTop: 14, borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.2)" },
+  heroDivider: { width: 1, backgroundColor: "rgba(255,255,255,0.2)" },
+  heroSmallLabel: { color: "rgba(255,255,255,0.75)", fontSize: 13 },
+  heroSmallValue: { color: "#FFF", fontSize: 20, fontWeight: "700", marginTop: 2 },
+  groupValue: { fontSize: 14, fontWeight: "600" },
+  chartBody: { paddingHorizontal: 14, paddingTop: 18, paddingBottom: 12 },
   // ── Header ──────────────────────────────────────────────────────────────────
   header: {
     paddingHorizontal: 20,

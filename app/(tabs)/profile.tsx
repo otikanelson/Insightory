@@ -18,6 +18,8 @@ import { ThemedText } from '../../components/ThemedText';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import { ScreenHeader } from "../../components/ScreenHeader";
+import { Group, Row, SettingsScroll } from "../../components/settings/SettingsKit";
 
 export default function ProfileScreen() {
   const { theme, isDark } = useTheme();
@@ -171,137 +173,68 @@ export default function ProfileScreen() {
       <View style={{ flex: 1, backgroundColor: theme.background }}>
       
 
-      <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-        {/* Header */}
-        <View style={styles.header}>
-          <Pressable onPress={() => router.back()} style={styles.backButton}>
-            <Ionicons name="arrow-back" size={24} color={theme.text} />
-          </Pressable>
-          <ThemedText style={[styles.headerTitle, { color: theme.text }]}>Profile</ThemedText>
-          <View style={{ width: 40 }} />
-        </View>
+      <ScreenHeader title="Profile" back />
 
-        {/* Profile Card */}
-        <View style={[styles.profileCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-          <View style={[styles.avatarContainer, { backgroundColor: getRoleColor() + '20' }]}>
-            <Ionicons name="person" size={48} color={getRoleColor()} />
+      <SettingsScroll>
+        <View style={styles.identity}>
+          <View style={[styles.avatar, { backgroundColor: theme.primary + "1A" }]}>
+            <ThemedText style={[styles.avatarText, { color: theme.primary }]}>
+              {(user?.name || "?").split(" ").map((w: string) => w[0]).slice(0, 2).join("").toUpperCase()}
+            </ThemedText>
           </View>
-
-          <ThemedText style={[styles.userName, { color: theme.text }]}>{user?.name || 'User'}</ThemedText>
-
-          <View style={[styles.roleBadge, { backgroundColor: getRoleColor() + '20' }]}>
-            <Ionicons name={role === 'admin' ? 'shield-checkmark' : 'person'} size={16} color={getRoleColor()} />
-            <ThemedText style={[styles.roleText, { color: getRoleColor() }]}>{getRoleDisplay()}</ThemedText>
-          </View>
-
-          <ThemedText style={[styles.userId, { color: theme.subtext }]}>ID: {user?.id || 'N/A'}</ThemedText>
-        </View>
-
-        {/* Account Settings */}
-        <View style={styles.section}>
-          <ThemedText style={[styles.sectionTitle, { color: theme.primary }]}>ACCOUNT SETTINGS</ThemedText>
-
-          <Pressable
-            style={[styles.settingRow, { backgroundColor: theme.surface, borderColor: theme.border }]}
-            onPress={() => setShowPinModal(true)}
-          >
-            <View style={[styles.iconBox, { backgroundColor: theme.primary + '15' }]}>
-              <Ionicons name="key-outline" size={22} color={theme.primary} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <ThemedText style={[styles.settingLabel, { color: theme.text }]}>Change PIN</ThemedText>
-              <ThemedText style={[styles.settingDesc, { color: theme.subtext }]}>Update your 4-digit access code</ThemedText>
-            </View>
-            <Ionicons name="chevron-forward" size={20} color={theme.subtext} />
-          </Pressable>
-
-          {role === 'admin' && (
-            <Pressable
-              style={[styles.settingRow, { backgroundColor: theme.surface, borderColor: theme.border }]}
-              onPress={() => router.push('/admin/settings' as any)}
-            >
-              <View style={[styles.iconBox, { backgroundColor: theme.primary + '15' }]}>
-                <Ionicons name="settings-outline" size={22} color={theme.primary} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <ThemedText style={[styles.settingLabel, { color: theme.text }]}>Admin Settings</ThemedText>
-                <ThemedText style={[styles.settingDesc, { color: theme.subtext }]}>Manage system configuration</ThemedText>
-              </View>
-              <Ionicons name="chevron-forward" size={20} color={theme.subtext} />
-            </Pressable>
-          )}
-        </View>
-
-        {/* Permissions */}
-        <View style={styles.section}>
-          <ThemedText style={[styles.sectionTitle, { color: theme.primary }]}>YOUR PERMISSIONS</ThemedText>
-
-          <View style={[styles.permissionsCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            {role === 'admin' ? (
-              <>
-                <PermissionItem icon="checkmark-circle" label="Full system access" granted theme={theme} />
-                <PermissionItem icon="checkmark-circle" label="Manage inventory" granted theme={theme} />
-                <PermissionItem icon="checkmark-circle" label="Process sales" granted theme={theme} />
-                <PermissionItem icon="checkmark-circle" label="View analytics" granted theme={theme} />
-                <PermissionItem icon="checkmark-circle" label="Manage staff" granted theme={theme} />
-                <PermissionItem icon="checkmark-circle" label="System settings" granted theme={theme} />
-              </>
-            ) : (
-              <>
-                <PermissionItem 
-                  icon={user?.permissions?.viewProducts ? "checkmark-circle" : "close-circle"} 
-                  label="View Products" 
-                  granted={user?.permissions?.viewProducts ?? true} 
-                  theme={theme} 
-                />
-                <PermissionItem 
-                  icon={user?.permissions?.scanProducts ? "checkmark-circle" : "close-circle"} 
-                  label="Scan Products" 
-                  granted={user?.permissions?.scanProducts ?? true} 
-                  theme={theme} 
-                />
-                <PermissionItem 
-                  icon={user?.permissions?.registerProducts ? "checkmark-circle" : "close-circle"} 
-                  label="Register Products" 
-                  granted={user?.permissions?.registerProducts ?? true} 
-                  theme={theme} 
-                />
-                <PermissionItem 
-                  icon={user?.permissions?.addProducts ? "checkmark-circle" : "close-circle"} 
-                  label="Add Inventory" 
-                  granted={user?.permissions?.addProducts ?? true} 
-                  theme={theme} 
-                />
-                <PermissionItem 
-                  icon={user?.permissions?.processSales ? "checkmark-circle" : "close-circle"} 
-                  label="Process Sales" 
-                  granted={user?.permissions?.processSales ?? true} 
-                  theme={theme} 
-                />
-              </>
-            )}
+          <View style={{ flex: 1 }}>
+            <ThemedText style={[styles.name, { color: theme.text }]} numberOfLines={1}>{user?.name || "You"}</ThemedText>
+            <ThemedText style={[styles.identitySub, { color: theme.subtext }]} numberOfLines={1}>
+              {role === "admin" ? "Owner" : "Staff"}{user?.storeName ? ` at ${user.storeName}` : ""}
+            </ThemedText>
           </View>
         </View>
 
-        {/* Logout Button */}
-        <Pressable style={[styles.logoutBtn, { borderColor: '#FF4444' }]} onPress={handleLogout}>
-          <Ionicons name="log-out-outline" size={22} color="#FF4444" />
-          <ThemedText style={styles.logoutText}>Logout from Store</ThemedText>
-        </Pressable>
+        <Group title="Account">
+          <Row icon="key-outline" title="Change PIN" subtitle="Your 4-digit sign-in code" onPress={() => setShowPinModal(true)} />
+          {role === "admin" ? (
+            <Row icon="settings-outline" title="Owner settings" onPress={() => router.push("/admin/settings")} />
+          ) : null}
+        </Group>
 
-        {/* Delete Account Button */}
-        {role === 'staff' && (
-          <Pressable 
-            style={[styles.deleteBtn, { borderColor: '#FF3B30', backgroundColor: '#FF3B30' + '10' }]} 
-            onPress={handleDeleteAccount}
-          >
-            <Ionicons name="trash-outline" size={22} color="#FF3B30" />
-            <ThemedText style={[styles.deleteText, { color: '#FF3B30' }]}>Delete Account Permanently</ThemedText>
-          </Pressable>
-        )}
+        <Group
+          title="What you can do"
+          footer={role === "admin" ? "As the owner you can do everything." : "Your manager decides these. Ask them if you need more."}
+        >
+          {(role === "admin"
+            ? [
+                { label: "See products", ok: true },
+                { label: "Sell", ok: true },
+                { label: "Use the scanner", ok: true },
+                { label: "Add stock", ok: true },
+                { label: "Register new products", ok: true },
+                { label: "Manage staff and settings", ok: true },
+              ]
+            : [
+                { label: "See products", ok: user?.permissions?.viewProducts ?? true },
+                { label: "Sell", ok: user?.permissions?.processSales ?? true },
+                { label: "Use the scanner", ok: user?.permissions?.scanProducts ?? true },
+                { label: "Add stock", ok: user?.permissions?.addProducts ?? true },
+                { label: "Register new products", ok: user?.permissions?.registerProducts ?? true },
+              ]
+          ).map((p) => (
+            <Row
+              key={p.label}
+              icon={p.ok ? "checkmark-circle" : "close-circle"}
+              tone={p.ok ? "success" : "neutral"}
+              title={p.label}
+              value={p.ok ? undefined : "Not allowed"}
+            />
+          ))}
+        </Group>
 
-        <View style={{ height: 50 }} />
-      </ScrollView>
+        <Group>
+          <Row icon="log-out-outline" title="Sign out" destructive onPress={handleLogout} />
+          {role === "staff" ? (
+            <Row icon="trash-outline" title="Delete my account" subtitle="Removes you from this shop" destructive onPress={handleDeleteAccount} />
+          ) : null}
+        </Group>
+      </SettingsScroll>
 
       {/* PIN Update Modal */}
       <Modal visible={showPinModal} transparent animationType="slide">
@@ -433,6 +366,11 @@ const PermissionItem: React.FC<PermissionItemProps> = ({ icon, label, granted, t
 );
 
 const styles = StyleSheet.create({
+  identity: { flexDirection: "row", alignItems: "center", gap: 14, marginBottom: 28, paddingHorizontal: 4 },
+  avatar: { width: 60, height: 60, borderRadius: 30, alignItems: "center", justifyContent: "center" },
+  avatarText: { fontSize: 22, fontWeight: "700" },
+  name: { fontSize: 22, fontWeight: "700" },
+  identitySub: { fontSize: 14, marginTop: 2 },
   container: {
     flex: 1,
     paddingHorizontal: 20,

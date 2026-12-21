@@ -121,6 +121,7 @@ app.use('/api/products', require('./routes/productRoutes'));
 app.use('/api/analytics', require('./routes/analyticsRoutes'));
 app.use('/api/alerts', require('./routes/alertsRoutes'));
 app.use('/api/categories', require('./routes/categoryRoutes'));
+app.use('/api/activity', require('./routes/activityRoutes'));
 console.log('✅ All API routes mounted');
 
 // Lightweight health check for uptime monitoring (must be after other routes)

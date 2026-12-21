@@ -19,6 +19,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { useAdminAuth } from "../../hooks/useAdminAuth";
 import { Alert, AlertAction, useAlerts } from "../../hooks/useAlerts";
 import { KeyboardAvoidingView, KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { ScreenHeader } from "../../components/ScreenHeader";
 
 export default function Alerts() {
   const { theme } = useTheme();
@@ -156,8 +157,33 @@ export default function Alerts() {
   return (
     <View style={{ flex: 1, backgroundColor: theme.background }}>
       <View style={[styles.container, { backgroundColor: theme.background }]}>
+        <ScreenHeader
+          title="Alerts"
+          subtitle="Products that need attention"
+          back
+          titleAccessory={
+            <HelpTooltip
+              title="Alert System"
+              content={[
+                "Alerts notify you about products that need attention based on expiry dates, stock levels, and sales velocity.",
+                "Alert Levels: Expired (past expiry), Critical (<7 days), High (7-14 days), Early (14-30 days), Slow-Moving (low sales velocity).",
+                "Slow-Moving: Non-perishable products with velocity < 0.5 units/day for 30+ days. AI analyzes sales patterns to identify these.",
+                "Actions: Each alert suggests actions like discounting, removing, or restocking. Some actions require admin PIN.",
+                "Thresholds: Alert thresholds are configured by admin in Admin Settings. They can set global defaults and category-specific thresholds."
+              ]}
+              icon="help-circle-outline"
+              iconSize={18}
+              iconColor={theme.subtext}
+            />
+          }
+          actions={[
+            { icon: showInfoCard ? "chevron-up" : "information-circle-outline", label: showInfoCard ? "Hide the guide" : "What the levels mean", onPress: () => setShowInfoCard(!showInfoCard) },
+            { icon: "settings-outline", label: "Settings", onPress: () => router.push("/settings") },
+          ]}
+        />
+
         <KeyboardAwareScrollView
-        contentContainerStyle={[styles.scrollContent, { paddingTop: insets.top + 16 }]}
+        contentContainerStyle={[styles.scrollContent, { paddingTop: 8 }]}
         refreshControl={
           <RefreshControl
             refreshing={loading}
@@ -169,44 +195,6 @@ export default function Alerts() {
           bottomOffset={24}
           keyboardShouldPersistTaps="handled"
       >
-        <View style={styles.header}>
-          <View>
-            <ThemedText style={[styles.subtitle, { color: theme.primary }]}>
-              NOTIFICATION_CENTER
-            </ThemedText>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <ThemedText style={[styles.title, { color: theme.text }]}>
-                ALERTS
-              </ThemedText>
-              <Pressable onPress={() => setShowInfoCard(!showInfoCard)}>
-                <Ionicons 
-                  name={showInfoCard ? "chevron-up-circle" : "information-circle-outline"} 
-                  size={18} 
-                  color={theme.primary} 
-                />
-              </Pressable>
-              <HelpTooltip
-                title="Alert System"
-                content={[
-                  "Alerts notify you about products that need attention based on expiry dates, stock levels, and sales velocity.",
-                  "Alert Levels: Expired (past expiry), Critical (<7 days), High (7-14 days), Early (14-30 days), Slow-Moving (low sales velocity).",
-                  "Slow-Moving: Non-perishable products with velocity < 0.5 units/day for 30+ days. AI analyzes sales patterns to identify these.",
-                  "Actions: Each alert suggests actions like discounting, removing, or restocking. Some actions require admin PIN.",
-                  "Thresholds: Alert thresholds are configured by admin in Admin Settings. They can set global defaults and category-specific thresholds."
-                ]}
-                icon="help-circle-outline"
-                iconSize={15}
-                iconColor={theme.primary}
-              />
-            </View>
-          </View>
-          <Pressable
-            onPress={() => router.push("/settings")}
-            style={[styles.settingsBtn, { backgroundColor: theme.surface }]}
-          >
-            <Ionicons name="settings-outline" size={20} color={theme.text} />
-          </Pressable>
-        </View>
 
         <View style={styles.summaryGrid}>
           {[

@@ -21,6 +21,8 @@ import { DisabledButton } from "../../../components/DisabledButton";
 import { ThemedText } from '../../../components/ThemedText';
 import { useTheme } from "../../../context/ThemeContext";
 import { useFeatureAccess } from "../../../hooks/useFeatureAccess";
+import { ScreenHeader } from "../../../components/ScreenHeader";
+import { Group, Row, SettingsScroll, ToggleRow } from "../../../components/settings/SettingsKit";
 
 
 
@@ -327,91 +329,42 @@ export default function DataSettingsScreen() {
       <View style={{ flex: 1, backgroundColor: theme.background }}>
       
 
-      <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-        {/* Header with Back Button */}
-        <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
-          <Pressable 
-            onPress={() => router.push('/admin/settings')}
-            style={[styles.backButton, { backgroundColor: theme.surface }]}
-          >
-            <Ionicons name="arrow-back" size={24} color={theme.primary} />
-          </Pressable>
-          <View>
-            <ThemedText style={[styles.headerSub, { color: theme.primary }]}>
-              ADMIN_SETTINGS
-            </ThemedText>
-            <ThemedText style={[styles.headerTitle, { color: theme.text }]}>
-              DATA
-            </ThemedText>
-          </View>
-        </View>
+      <ScreenHeader title="Data" back={() => router.push("/admin/settings")} />
 
-        {/* DATA MANAGEMENT SECTION */}
-        <View style={styles.section}>
-          <ThemedText style={[styles.sectionTitle, { color: theme.primary, marginBottom: 15 }]}>
-            DATA EXPORT
-          </ThemedText>
+      <SettingsScroll>
+        <Group
+          title="Backups"
+          footer={exportAccess.isAllowed ? "Backups and exports are saved as files you can share or keep." : exportAccess.reason}
+        >
+          <ToggleRow
+            icon="cloud-upload-outline"
+            title="Back up automatically"
+            subtitle={
+              enableBackup
+                ? lastBackupDate
+                  ? `Last backup ${new Date(lastBackupDate).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" })}`
+                  : "Every 7 days"
+                : "Off"
+            }
+            value={enableBackup}
+            onValueChange={handleAutoBackupToggle}
+          />
+          {!enableBackup ? (
+            <Row icon="save-outline" title="Back up now" disabled={!exportAccess.isAllowed} onPress={performBackup} />
+          ) : null}
+        </Group>
 
-          <View style={[styles.settingsContainer, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            <SettingRow
-              icon="cloud-upload-outline"
-              label="Auto Backup"
-              description={
-                enableBackup 
-                  ? (lastBackupDate 
-                      ? `Last: ${new Date(lastBackupDate).toLocaleDateString()}` 
-                      : "Backs up every 7 days")
-                  : "Enable automatic backups"
-              }
-            >
-              <Switch
-                value={enableBackup}
-                onValueChange={handleAutoBackupToggle}
-                trackColor={{ true: theme.primary }}
-              />
-            </SettingRow>
-
-            {!enableBackup && (
-              <DisabledButton
-                onPress={performBackup}
-                disabled={!exportAccess.isAllowed}
-                disabledReason={exportAccess.reason}
-                style={{ width: '100%' }}
-              >
-                <SettingRow
-                  icon="save-outline"
-                  label="Backup Now"
-                  description="Create manual backup"
-                >
-                  <Ionicons name="chevron-forward" size={20} color={theme.subtext} />
-                </SettingRow>
-              </DisabledButton>
-            )}
-
-            <DisabledButton
-              onPress={handleExportData}
-              disabled={!exportAccess.isAllowed}
-              disabledReason={exportAccess.reason}
-              style={{ width: '100%' }}
-            >
-              <SettingRow
-                icon="download-outline"
-                label="Export Inventory CSV"
-                description="Download inventory as CSV"
-                isLast
-              >
-                {isExporting ? (
-                  <ActivityIndicator size="small" color={theme.primary} />
-                ) : (
-                  <Ionicons name="chevron-forward" size={20} color={theme.subtext} />
-                )}
-              </SettingRow>
-            </DisabledButton>
-          </View>
-        </View>
-
-        <View style={{ height: 100 }} />
-      </ScrollView>
+        <Group title="Export">
+          <Row
+            icon="download-outline"
+            title="Inventory as a spreadsheet"
+            subtitle="A CSV file you can open in Excel or Google Sheets"
+            disabled={!exportAccess.isAllowed}
+            loading={isExporting}
+            onPress={handleExportData}
+          />
+        </Group>
+      </SettingsScroll>
       </View>
     </View>
   );

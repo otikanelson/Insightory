@@ -23,9 +23,14 @@ import { useTheme } from "../../context/ThemeContext";
 import { useAIPredictions } from "../../hooks/useAIPredictions";
 import { useAnalytics } from "../../hooks/useAnalytics";
 import { useFeatureAccess } from "../../hooks/useFeatureAccess";
+import { ScreenHeader } from "../../components/ScreenHeader";
+import { useProducts } from "../../hooks/useProducts";
+import { useAIStatus } from "../../hooks/useAIStatus";
 
 export default function AdminStats() {
   const { theme } = useTheme();
+  const { products } = useProducts();
+  const ai = useAIStatus();
   const router = useRouter();
   const {
     dashboardData,
@@ -190,12 +195,6 @@ export default function AdminStats() {
         csvSections.push("");
       }
 
-      // Prediction Accuracy
-      csvSections.push("PREDICTION ACCURACY");
-      csvSections.push("Metric,Value");
-      csvSections.push("Overall Accuracy,87%");
-      csvSections.push("High Confidence Accuracy,92%");
-      csvSections.push("Improvement,+5%");
 
       const csvContent = csvSections.join("\n");
       const timestamp = new Date().toISOString().split("T")[0];
@@ -347,13 +346,6 @@ export default function AdminStats() {
         });
       }
 
-      reportLines.push("───────────────────────────────────────────────────");
-      reportLines.push("PREDICTION ACCURACY");
-      reportLines.push("───────────────────────────────────────────────────");
-      reportLines.push("Overall Accuracy: 87%");
-      reportLines.push("High Confidence Accuracy: 92%");
-      reportLines.push("Improvement: +5%");
-      reportLines.push("");
 
       reportLines.push("═══════════════════════════════════════════════════");
       reportLines.push("           END OF REPORT");
@@ -415,6 +407,25 @@ export default function AdminStats() {
   };
 
   // Render tab content
+  // The shop's own batches that expire in the next 7 days, soonest first.
+  const expiringSoon = (() => {
+    const DAY = 86400000;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const rows: { name: string; days: number; qty: number; risk: "high" | "medium" | "low" }[] = [];
+    for (const p of products || []) {
+      for (const b of p.batches || []) {
+        if (!b.expiryDate || !(b.quantity > 0)) continue;
+        const exp = new Date(b.expiryDate);
+        exp.setHours(0, 0, 0, 0);
+        const days = Math.round((exp.getTime() - today.getTime()) / DAY);
+        if (days < 0 || days > 7) continue;
+        rows.push({ name: p.name, days, qty: b.quantity, risk: days <= 3 ? "high" : days <= 6 ? "medium" : "low" });
+      }
+    }
+    return rows.sort((a, b) => a.days - b.days).slice(0, 5);
+  })();
+
   const renderTabContent = () => {
     switch (selectedTab) {
       case "overview":
@@ -440,17 +451,17 @@ export default function AdminStats() {
             styles.riskCard,
             {
               backgroundColor: theme.surface,
-              borderColor: "#FF4444",
-              borderWidth: 2,
+              borderColor: theme.border,
+              borderWidth: 1,
             },
           ]}
         >
-          <Ionicons name="alert-circle" size={28} color="#FF4444" />
+          <Ionicons name="alert-circle" size={24} color={theme.danger} />
           <ThemedText style={[styles.riskValue, { color: theme.text }]}>
             {summary?.highRiskProducts || 0}
           </ThemedText>
           <ThemedText style={[styles.riskLabel, { color: theme.subtext }]}>
-            High Risk
+            High risk
           </ThemedText>
         </View>
 
@@ -459,17 +470,17 @@ export default function AdminStats() {
             styles.riskCard,
             {
               backgroundColor: theme.surface,
-              borderColor: "#FF9500",
-              borderWidth: 2,
+              borderColor: theme.border,
+              borderWidth: 1,
             },
           ]}
         >
-          <Ionicons name="warning" size={28} color="#FF9500" />
+          <Ionicons name="warning" size={24} color={theme.warning} />
           <ThemedText style={[styles.riskValue, { color: theme.text }]}>
             {summary?.mediumRiskProducts || 0}
           </ThemedText>
           <ThemedText style={[styles.riskLabel, { color: theme.subtext }]}>
-            Medium Risk
+            Medium risk
           </ThemedText>
         </View>
       </View>
@@ -481,8 +492,8 @@ export default function AdminStats() {
           { backgroundColor: theme.surface, borderColor: theme.border },
         ]}
       >
-        <ThemedText style={[styles.sectionTitle, { color: theme.primary }]}>
-          SALES PERFORMANCE ({selectedPeriod} DAYS)
+        <ThemedText style={[styles.sectionTitle, { color: theme.text }]}>
+          Sales, last {selectedPeriod} days
         </ThemedText>
         <View style={styles.summaryRow}>
           <View style={styles.summaryItem}>
@@ -527,8 +538,8 @@ export default function AdminStats() {
             { backgroundColor: theme.surface, borderColor: theme.border },
           ]}
         >
-          <ThemedText style={[styles.sectionTitle, { color: theme.primary }]}>
-            SALES TREND
+          <ThemedText style={[styles.sectionTitle, { color: theme.text }]}>
+            Sales trend
           </ThemedText>
           <View style={styles.chartContainer}>
             {salesTrends.chartData.slice(-7).map((day: any, index: number) => {
@@ -567,8 +578,8 @@ export default function AdminStats() {
         ]}
       >
         <View style={styles.chartTitleRow}>
-          <ThemedText style={[styles.sectionTitle, { color: theme.primary }]}>
-            7-DAY SALES PREDICTION
+          <ThemedText style={[styles.sectionTitle, { color: theme.text }]}>
+            Next 7 days
           </ThemedText>
           {velocityPredictions && (
             <View
@@ -763,7 +774,7 @@ export default function AdminStats() {
         <View style={styles.insightsHeader}>
           <Ionicons name="bulb" size={20} color={theme.primary} />
           <ThemedText style={[styles.insightsTitle, { color: theme.primary }]}>
-            AI Recommendations
+            Suggestions
           </ThemedText>
         </View>
         <ThemedText style={[styles.insightsText, { color: theme.text }]}>
@@ -809,7 +820,7 @@ export default function AdminStats() {
       <View style={styles.listSection}>
         <View style={styles.listHeader}>
           <ThemedText style={[styles.listTitle, { color: theme.text }]}>
-            High Risk Products
+            High risk
           </ThemedText>
           <ThemedText style={[styles.listCount, { color: theme.subtext }]}>
             {topRisk.length}
@@ -867,7 +878,7 @@ export default function AdminStats() {
       <View style={styles.listSection}>
         <View style={styles.listHeader}>
           <ThemedText style={[styles.listTitle, { color: theme.text }]}>
-            Top Selling Products
+            Selling fastest
           </ThemedText>
           <ThemedText style={[styles.listCount, { color: theme.subtext }]}>
             {topSelling.length}
@@ -915,17 +926,16 @@ export default function AdminStats() {
           { backgroundColor: theme.surface, borderColor: theme.border },
         ]}
       >
-        <ThemedText style={[styles.sectionTitle, { color: theme.primary }]}>
-          PRODUCTS EXPIRING SOON
+        <ThemedText style={[styles.sectionTitle, { color: theme.text }]}>
+          Expiring soon
         </ThemedText>
         <View style={styles.expiryContainer}>
-          {[
-            { name: "Fresh Milk", days: 2, qty: 8, risk: "high" },
-            { name: "Organic Bananas", days: 3, qty: 12, risk: "high" },
-            { name: "Whole Wheat Bread", days: 4, qty: 5, risk: "medium" },
-            { name: "Greek Yogurt", days: 6, qty: 15, risk: "medium" },
-            { name: "Fresh Salmon", days: 7, qty: 3, risk: "low" },
-          ].map((item, index) => {
+          {expiringSoon.length === 0 ? (
+            <ThemedText style={[styles.expiryDetails, { color: theme.subtext }]}>
+              Nothing expires in the next 7 days.
+            </ThemedText>
+          ) : null}
+          {expiringSoon.map((item, index) => {
             const riskColor =
               item.risk === "high" ? "#EF4444"
               : item.risk === "medium" ? "#F59E0B"
@@ -943,7 +953,7 @@ export default function AdminStats() {
                   <ThemedText
                     style={[styles.expiryDetails, { color: theme.subtext }]}
                   >
-                    {item.qty} units • {item.days} days left
+                    {item.qty} {item.qty === 1 ? "unit" : "units"}, {item.days === 0 ? "expires today" : `${item.days} ${item.days === 1 ? "day" : "days"} left`}
                   </ThemedText>
                 </View>
                 <View style={styles.expiryBarContainer}>
@@ -1006,8 +1016,8 @@ export default function AdminStats() {
             { backgroundColor: theme.surface, borderColor: theme.border },
           ]}
         >
-          <ThemedText style={[styles.sectionTitle, { color: theme.primary }]}>
-            CATEGORY SALES COMPARISON
+          <ThemedText style={[styles.sectionTitle, { color: theme.text }]}>
+            Sales by category
           </ThemedText>
           <View style={[styles.barChartContainer, { marginTop: 20 }]}>
             {categoryData.slice(0, 8).map((cat: any, index: number) => {
@@ -1179,8 +1189,8 @@ export default function AdminStats() {
             { backgroundColor: theme.surface, borderColor: theme.border },
           ]}
         >
-          <ThemedText style={[styles.sectionTitle, { color: theme.primary }]}>
-            CATEGORY VELOCITY TRENDS
+          <ThemedText style={[styles.sectionTitle, { color: theme.text }]}>
+            How fast each category sells
           </ThemedText>
           <View style={styles.velocityContainer}>
             {categoryData.slice(0, 6).map((cat: any, index: number) => {
@@ -1230,130 +1240,25 @@ export default function AdminStats() {
   );
 
   // Accuracy Tab
+  // Accuracy isn't measured yet (the backend doesn't compare predictions with real sales),
+  // so this says so honestly and shows how far the shop is towards predictions instead.
   const renderAccuracyTab = () => (
-    <>
-      <View
-        style={[
-          styles.accuracyCard,
-          { backgroundColor: theme.surface, borderColor: theme.border },
-        ]}
-      >
-        <ThemedText style={[styles.sectionTitle, { color: theme.primary }]}>
-          PREDICTION ACCURACY
-        </ThemedText>
-        <View style={styles.accuracyRow}>
-          <View style={styles.accuracyItem}>
-            <Ionicons name="checkmark-circle" size={32} color="#34C759" />
-            <ThemedText style={[styles.accuracyValue, { color: theme.text }]}>
-              87%
-            </ThemedText>
-            <ThemedText
-              style={[styles.accuracyLabel, { color: theme.subtext }]}
-            >
-              Overall
-            </ThemedText>
-          </View>
-          <View style={styles.accuracyItem}>
-            <Ionicons name="analytics" size={32} color={theme.primary} />
-            <ThemedText style={[styles.accuracyValue, { color: theme.text }]}>
-              92%
-            </ThemedText>
-            <ThemedText
-              style={[styles.accuracyLabel, { color: theme.subtext }]}
-            >
-              High Conf.
-            </ThemedText>
-          </View>
-          <View style={styles.accuracyItem}>
-            <Ionicons name="trending-up" size={32} color="#FF9500" />
-            <ThemedText style={[styles.accuracyValue, { color: theme.text }]}>
-              +5%
-            </ThemedText>
-            <ThemedText
-              style={[styles.accuracyLabel, { color: theme.subtext }]}
-            >
-              Growth
-            </ThemedText>
-          </View>
-        </View>
-        <ThemedText style={[styles.accuracyNote, { color: theme.subtext }]}>
-          Measured over last {selectedPeriod} days. High confidence predictions
-          (≥80%) show 92% accuracy.
+    <View style={{ paddingHorizontal: 20 }}>
+      <View style={[styles.honestCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+        <ThemedText style={[styles.sectionTitle, { color: theme.text }]}>Prediction accuracy</ThemedText>
+        <ThemedText style={[styles.honestText, { color: theme.text }]}>
+          Not measured yet. Rotara will compare each prediction with what actually sold once there's enough sales history.
         </ThemedText>
       </View>
-
-      {/* Accuracy Info */}
-      <View
-        style={[
-          styles.insightsCard,
-          {
-            backgroundColor: "#34C759" + "15",
-            borderColor: "#34C759" + "40",
-          },
-        ]}
-      >
-        <View style={styles.insightsHeader}>
-          <Ionicons name="information-circle" size={20} color="#34C759" />
-          <ThemedText style={[styles.insightsTitle, { color: "#34C759" }]}>
-            How Accuracy Works
-          </ThemedText>
-        </View>
-        <ThemedText style={[styles.insightsText, { color: theme.text }]}>
-          • Compares predicted vs actual sales
-        </ThemedText>
-        <ThemedText style={[styles.insightsText, { color: theme.text }]}>
-          • Tracks confidence levels over time
-        </ThemedText>
-        <ThemedText style={[styles.insightsText, { color: theme.text }]}>
-          • Improves with more data
-        </ThemedText>
+      <View style={[styles.honestCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+        <ThemedText style={[styles.sectionTitle, { color: theme.text }]}>Predictions so far</ThemedText>
+        <ThemedText style={[styles.honestValue, { color: theme.text }]}>{ai.label ?? "Checking…"}</ThemedText>
+        <ThemedText style={[styles.honestText, { color: theme.subtext }]}>{ai.label ? ai.detail.replace(`${ai.label}: `, "") : ai.detail}</ThemedText>
+        <Pressable onPress={() => router.push("/ai-info" as any)} accessibilityRole="link" style={{ marginTop: 12 }}>
+          <ThemedText style={{ color: theme.primary, fontSize: 14, fontWeight: "600" }}>How predictions work</ThemedText>
+        </Pressable>
       </View>
-
-      {/* Prediction Confidence Levels */}
-      <View
-        style={[
-          styles.chartCard,
-          { backgroundColor: theme.surface, borderColor: theme.border },
-        ]}
-      >
-        <ThemedText style={[styles.sectionTitle, { color: theme.primary }]}>
-          PREDICTION CONFIDENCE BREAKDOWN
-        </ThemedText>
-        <View style={styles.confidenceContainer}>
-          {[
-            { label: "High (≥80%)", value: 65, color: "#34C759" },
-            { label: "Medium (60-79%)", value: 25, color: "#FF9500" },
-            { label: "Low (<60%)", value: 10, color: "#EF4444" },
-          ].map((item, index) => (
-            <View key={index} style={styles.confidenceItem}>
-              <View style={styles.confidenceInfo}>
-                <ThemedText
-                  style={[styles.confidenceLabel, { color: theme.text }]}
-                >
-                  {item.label}
-                </ThemedText>
-                <ThemedText
-                  style={[styles.confidenceValue, { color: theme.subtext }]}
-                >
-                  {item.value}% of predictions
-                </ThemedText>
-              </View>
-              <View style={styles.confidenceBarContainer}>
-                <View
-                  style={[
-                    styles.confidenceBar,
-                    {
-                      width: `${item.value}%`,
-                      backgroundColor: item.color,
-                    },
-                  ]}
-                />
-              </View>
-            </View>
-          ))}
-        </View>
-      </View>
-    </>
+    </View>
   );
 
   // Check feature access for viewing analytics - after all hooks
@@ -1367,67 +1272,36 @@ export default function AdminStats() {
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.background }}>
-      {/* Blue Header */}
-      <View
-        style={[
-          styles.blueHeader,
-          { backgroundColor: theme.primary, paddingTop: insets.top + 16 },
-        ]}
-      >
-        <View style={styles.headerTop}>
-          <View>
-            <ThemedText
-              style={[styles.headerDesc, { color: theme.primaryLight }]}
-            >
-              ANALYTICS
-            </ThemedText>
-            <ThemedText style={styles.headerTitle}>Statistics</ThemedText>
-          </View>
-          <View style={styles.headerIcons}>
-            <Pressable
-              onPress={() => {
-                if (!exportAccess.isAllowed) {
-                  Toast.show({
-                    type: "error",
-                    text1: "Access Denied",
-                    text2: exportAccess.reason,
-                    visibilityTime: 3000,
-                  });
-                  return;
-                }
-                handleExportCSV();
-              }}
-              disabled={exportingCSV || exportingPDF}
-              style={styles.headerIconBtn}
-            >
-              {exportingCSV ?
-                <ActivityIndicator size="small" color="#FFF" />
-              : <Ionicons name="document-text-outline" size={20} color="#FFF" />
+      <ScreenHeader
+        title="Insights"
+        subtitle="Sales, stock and predictions"
+        actions={[
+          {
+            icon: exportingCSV ? "hourglass-outline" : "document-text-outline",
+            label: "Export as spreadsheet (CSV)",
+            disabled: exportingCSV || exportingPDF,
+            onPress: () => {
+              if (!exportAccess.isAllowed) {
+                Toast.show({ type: "error", text1: "Access Denied", text2: exportAccess.reason, visibilityTime: 3000 });
+                return;
               }
-            </Pressable>
-            <Pressable
-              onPress={() => {
-                if (!exportAccess.isAllowed) {
-                  Toast.show({
-                    type: "error",
-                    text1: "Access Denied",
-                    text2: exportAccess.reason,
-                    visibilityTime: 3000,
-                  });
-                  return;
-                }
-                handleExportPDF();
-              }}
-              disabled={exportingCSV || exportingPDF}
-              style={styles.headerIconBtn}
-            >
-              {exportingPDF ?
-                <ActivityIndicator size="small" color="#FFF" />
-              : <Ionicons name="download-outline" size={20} color="#FFF" />}
-            </Pressable>
-          </View>
-        </View>
-      </View>
+              handleExportCSV();
+            },
+          },
+          {
+            icon: exportingPDF ? "hourglass-outline" : "download-outline",
+            label: "Export as PDF",
+            disabled: exportingCSV || exportingPDF,
+            onPress: () => {
+              if (!exportAccess.isAllowed) {
+                Toast.show({ type: "error", text1: "Access Denied", text2: exportAccess.reason, visibilityTime: 3000 });
+                return;
+              }
+              handleExportPDF();
+            },
+          },
+        ]}
+      />
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
@@ -1440,176 +1314,56 @@ export default function AdminStats() {
           />
         }
       >
-        {/* Period Selector */}
-        <View style={styles.periodSelector}>
-          <Pressable
-            onPress={() => setSelectedPeriod("7")}
-            style={[
-              styles.periodBtn,
-              {
-                backgroundColor:
-                  selectedPeriod === "7" ? theme.primary : theme.surface,
-                borderColor: theme.border,
-              },
-            ]}
-          >
-            <ThemedText
-              style={[
-                styles.periodBtnText,
-                { color: selectedPeriod === "7" ? "#FFF" : theme.text },
-              ]}
-            >
-              7 Days
-            </ThemedText>
-          </Pressable>
-          <Pressable
-            onPress={() => setSelectedPeriod("30")}
-            style={[
-              styles.periodBtn,
-              {
-                backgroundColor:
-                  selectedPeriod === "30" ? theme.primary : theme.surface,
-                borderColor: theme.border,
-              },
-            ]}
-          >
-            <ThemedText
-              style={[
-                styles.periodBtnText,
-                { color: selectedPeriod === "30" ? "#FFF" : theme.text },
-              ]}
-            >
-              30 Days
-            </ThemedText>
-          </Pressable>
+        {/* What to look at */}
+        <View style={[styles.segment, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+          {(
+            [
+              ["overview", "Overview"],
+              ["products", "Products"],
+              ["categories", "Categories"],
+              ["accuracy", "Accuracy"],
+            ] as const
+          ).map(([key, label]) => {
+            const active = selectedTab === key;
+            return (
+              <Pressable
+                key={key}
+                onPress={() => setSelectedTab(key)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
+                style={[styles.segmentOption, active && { backgroundColor: theme.primary }]}
+              >
+                <ThemedText style={[styles.segmentText, { color: active ? "#FFF" : theme.text }]} numberOfLines={1}>
+                  {label}
+                </ThemedText>
+              </Pressable>
+            );
+          })}
         </View>
 
-        {/* Tab Selector */}
-        <View style={styles.tabSelector}>
-          <Pressable
-            onPress={() => setSelectedTab("overview")}
-            style={[
-              styles.tab,
-              {
-                backgroundColor:
-                  selectedTab === "overview" ? theme.surface : "transparent",
-                borderColor:
-                  selectedTab === "overview" ? theme.border : "transparent",
-              },
-            ]}
-          >
-            <Ionicons
-              name="speedometer-outline"
-              size={18}
-              color={selectedTab === "overview" ? theme.primary : theme.subtext}
-            />
-            <ThemedText
-              style={[
-                styles.tabText,
-                {
-                  color:
-                    selectedTab === "overview" ? theme.text : theme.subtext,
-                },
-              ]}
-            >
-              Overview
-            </ThemedText>
-          </Pressable>
-
-          <Pressable
-            onPress={() => setSelectedTab("products")}
-            style={[
-              styles.tab,
-              {
-                backgroundColor:
-                  selectedTab === "products" ? theme.surface : "transparent",
-                borderColor:
-                  selectedTab === "products" ? theme.border : "transparent",
-              },
-            ]}
-          >
-            <Ionicons
-              name="cube-outline"
-              size={18}
-              color={selectedTab === "products" ? theme.primary : theme.subtext}
-            />
-            <ThemedText
-              style={[
-                styles.tabText,
-                {
-                  color:
-                    selectedTab === "products" ? theme.text : theme.subtext,
-                },
-              ]}
-            >
-              Products
-            </ThemedText>
-          </Pressable>
-
-          <Pressable
-            onPress={() => setSelectedTab("categories")}
-            style={[
-              styles.tab,
-              {
-                backgroundColor:
-                  selectedTab === "categories" ? theme.surface : "transparent",
-                borderColor:
-                  selectedTab === "categories" ? theme.border : "transparent",
-              },
-            ]}
-          >
-            <Ionicons
-              name="pie-chart-outline"
-              size={18}
-              color={
-                selectedTab === "categories" ? theme.primary : theme.subtext
-              }
-            />
-            <ThemedText
-              style={[
-                styles.tabText,
-                {
-                  color:
-                    selectedTab === "categories" ? theme.text : theme.subtext,
-                },
-              ]}
-            >
-              Categories
-            </ThemedText>
-          </Pressable>
-
-          <Pressable
-            onPress={() => setSelectedTab("accuracy")}
-            style={[
-              styles.tab,
-              {
-                backgroundColor:
-                  selectedTab === "accuracy" ? theme.surface : "transparent",
-                borderColor:
-                  selectedTab === "accuracy" ? theme.border : "transparent",
-              },
-            ]}
-          >
-            <Ionicons
-              name="analytics-outline"
-              size={18}
-              color={selectedTab === "accuracy" ? theme.primary : theme.subtext}
-            />
-            <ThemedText
-              style={[
-                styles.tabText,
-                {
-                  color:
-                    selectedTab === "accuracy" ? theme.text : theme.subtext,
-                },
-              ]}
-            >
-              Accuracy
-            </ThemedText>
-          </Pressable>
+        {/* Over what period */}
+        <View style={styles.periodRow}>
+          {(["7", "30"] as const).map((p) => {
+            const active = selectedPeriod === p;
+            return (
+              <Pressable
+                key={p}
+                onPress={() => setSelectedPeriod(p)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
+                style={[
+                  styles.periodChip,
+                  { backgroundColor: active ? theme.primary + "1A" : "transparent", borderColor: active ? theme.primary : theme.border },
+                ]}
+              >
+                <ThemedText style={[styles.periodChipText, { color: active ? theme.primary : theme.subtext }]}>
+                  Last {p} days
+                </ThemedText>
+              </Pressable>
+            );
+          })}
         </View>
 
-        {/* Tab Content */}
         {renderTabContent()}
       </ScrollView>
     </View>
@@ -1625,6 +1379,15 @@ const getRiskColor = (score: number) => {
 };
 
 const styles = StyleSheet.create({
+  honestCard: { borderWidth: 1, borderRadius: 16, padding: 18, marginBottom: 16 },
+  honestText: { fontSize: 15, lineHeight: 22 },
+  honestValue: { fontSize: 22, fontWeight: "700", marginBottom: 4 },
+  segment: { flexDirection: "row", borderWidth: 1, borderRadius: 12, padding: 3, marginTop: 4, marginBottom: 12, marginHorizontal: 20 },
+  segmentOption: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 9, borderRadius: 9 },
+  segmentText: { fontSize: 13, fontWeight: "600" },
+  periodRow: { flexDirection: "row", gap: 8, marginBottom: 20, marginHorizontal: 20 },
+  periodChip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, borderWidth: 1 },
+  periodChipText: { fontSize: 13, fontWeight: "600" },
   scrollContent: { paddingHorizontal: 2, paddingBottom: 120 },
   blueHeader: {
     paddingTop: 55,
@@ -1702,22 +1465,22 @@ const styles = StyleSheet.create({
   riskCard: {
     flex: 1,
     padding: 16,
-    borderRadius: 20,
+    borderRadius: 16,
     alignItems: "center",
   },
   riskValue: { fontSize: 28, marginTop: 8 },
-  riskLabel: { fontSize: 11, marginTop: 4 },
+  riskLabel: { fontSize: 13, marginTop: 4 },
   summaryCard: {
     padding: 18,
-    borderRadius: 20,
+    borderRadius: 16,
     borderWidth: 1,
     marginBottom: 16,
     marginHorizontal: 20,
   },
   sectionTitle: {
-    fontSize: 10,
-    letterSpacing: 1.5,
-    marginBottom: 12,
+    fontSize: 14,
+    fontWeight: "600",
+    marginBottom: 10,
   },
   summaryRow: {
     flexDirection: "row",
@@ -1726,10 +1489,10 @@ const styles = StyleSheet.create({
   },
   summaryItem: { flex: 1, alignItems: "center" },
   summaryValue: { fontSize: 20, marginTop: 6 },
-  summaryLabel: { fontSize: 9, marginTop: 4, textAlign: "center" },
+  summaryLabel: { fontSize: 12, marginTop: 4, textAlign: "center" },
   chartCard: {
     padding: 18,
-    borderRadius: 20,
+    borderRadius: 16,
     borderWidth: 1,
     marginBottom: 16,
     marginHorizontal: 20,
@@ -1802,7 +1565,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 10,
   },
-  listTitle: { fontSize: 16 },
+  listTitle: { fontSize: 16, fontWeight: "600" },
   listCount: { fontSize: 11 },
   productRow: {
     flexDirection: "row",
@@ -1829,7 +1592,7 @@ const styles = StyleSheet.create({
   rankText: { fontSize: 13 },
   accuracyCard: {
     padding: 18,
-    borderRadius: 20,
+    borderRadius: 16,
     borderWidth: 1,
     marginBottom: 16,
     marginHorizontal: 20,
@@ -1859,7 +1622,7 @@ const styles = StyleSheet.create({
   },
   insightsCard: {
     padding: 16,
-    borderRadius: 20,
+    borderRadius: 16,
     borderWidth: 1,
     marginBottom: 16,
     marginHorizontal: 20,
@@ -1998,8 +1761,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   velocityBreakdownTitle: {
-    fontSize: 9,
-    letterSpacing: 0.5,
+    fontSize: 12,
     marginBottom: 4,
   },
   velocityBreakdownRow: {

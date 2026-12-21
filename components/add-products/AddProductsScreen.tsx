@@ -32,6 +32,7 @@ import { useProducts } from "../../hooks/useProducts";
 import { hasSecurityPIN } from "../../utils/securityPINCheck";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardAvoidingView, KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { ScreenHeader } from "../ScreenHeader";
 
 type Props = {
   /** Which area this screen lives in: decides where it navigates and who may save. */
@@ -1118,29 +1119,18 @@ export function AddProductsScreen({ area }: Props) {
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.background }}>
-      {/* Blue Header */}
-      <View style={[styles.blueHeader, { backgroundColor: theme.primary, paddingTop: insets.top + 16 }]}>
-        <View style={styles.headerTop}>
-          <View>
-            <ThemedText style={[styles.headerDesc, { color: theme.primaryLight }]}>
-              {hasStockPage ? (page === 0 ? "STEP 1 OF 2" : "STEP 2 OF 2") : "REGISTER ONLY"}
-            </ThemedText>
-            <ThemedText style={styles.headerTitle}>
-              {mode === "registry" ? "Register product" : page === 0 ? "Product details" : "Stock details"}
-            </ThemedText>
-          </View>
-          <View style={styles.headerIcons}>
-            {(params.barcode || params.mode) && (
-              <>
-                <Pressable 
-                  style={styles.headerIconBtn}
-                  onPress={handleRefreshPress}
-                >
-                  <Ionicons name="refresh" size={20} color="#FFF" />
-                </Pressable>
-                <Pressable 
-                  style={styles.headerIconBtn}
-                  onPress={() => {
+      <ScreenHeader
+        title={mode === "registry" ? "Register product" : page === 0 ? "Product details" : "Stock details"}
+        subtitle={hasStockPage ? (page === 0 ? "Step 1 of 2" : "Step 2 of 2") : "Adds it to the product list, without stock"}
+        back={page === 1 && !isLocked ? () => setPage(0) : undefined}
+        actions={
+          params.barcode || params.mode
+            ? [
+                { icon: "refresh", label: "Clear the form", onPress: handleRefreshPress },
+                {
+                  icon: "close",
+                  label: "Start again",
+                  onPress: () => {
                     if (formModified) {
                       setPendingNavAction(() => () => {
                         resetForm();
@@ -1151,15 +1141,12 @@ export function AddProductsScreen({ area }: Props) {
                       resetForm();
                       router.replace(BASE_PATH);
                     }
-                  }}
-                >
-                  <Ionicons name="home-outline" size={20} color="#FFF" />
-                </Pressable>
-              </>
-            )}
-          </View>
-        </View>
-      </View>
+                  },
+                },
+              ]
+            : undefined
+        }
+      />
 
       <View style={{ flex: 1, backgroundColor: theme.background }}>
       <View

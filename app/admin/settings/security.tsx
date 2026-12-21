@@ -20,6 +20,8 @@ import Toast from "react-native-toast-message";
 import { ThemedText } from '../../../components/ThemedText';
 import { useTheme } from "../../../context/ThemeContext";
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import { ScreenHeader } from "../../../components/ScreenHeader";
+import { Badge, Group, Notice, Row, SettingsScroll, ToggleRow } from "../../../components/settings/SettingsKit";
 
 
 
@@ -314,198 +316,73 @@ export default function SecuritySettingsScreen() {
       <View style={{ flex: 1, backgroundColor: theme.background }}>
       
 
-      <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-        {/* Header with Back Button */}
-        <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
-          <Pressable 
-            onPress={() => router.push('/admin/settings')}
-            style={[styles.backButton, { backgroundColor: theme.surface }]}
-          >
-            <Ionicons name="arrow-back" size={24} color={theme.primary} />
-          </Pressable>
-          <View>
-            <ThemedText style={[styles.headerSub, { color: theme.primary }]}>
-              ADMIN_SETTINGS
-            </ThemedText>
-            <ThemedText style={[styles.headerTitle, { color: theme.text }]}>
-              SECURITY
-            </ThemedText>
-          </View>
-          <View style={{ width: 44 }} />
-        </View>
+      <ScreenHeader title="Security" subtitle="PINs and sign-out" back={() => router.push("/admin/settings")} />
 
-        {/* LOGIN PIN MANAGEMENT SECTION */}
-        <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <ThemedText style={[styles.sectionTitle, { color: theme.primary }]}>
-              LOGIN PIN MANAGEMENT
-            </ThemedText>
-            {hasLoginPin && (
-              <View style={[styles.statusBadge, { backgroundColor: '#34C759' + '15', borderColor: '#34C759' }]}>
-                <Ionicons name="checkmark-circle" size={14} color="#34C759" />
-                <ThemedText style={[styles.statusBadgeText, { color: '#34C759' }]}>
-                  CONFIGURED
-                </ThemedText>
-              </View>
-            )}
-          </View>
+      <SettingsScroll>
+        <Group title="Sign-in PIN" right={hasLoginPin ? <Badge text="Set" tone="success" icon="checkmark-circle" /> : undefined}
+          footer="The 4-digit PIN you use to sign in. It's separate from the security PIN below.">
+          <Row icon="log-in-outline" title="Change sign-in PIN" onPress={() => setShowLoginPinModal(true)} />
+        </Group>
 
-          <SettingRow
-            icon="log-in-outline"
-            label="Update Login PIN"
-            description="Used to log into your admin account"
-            onPress={() => setShowLoginPinModal(true)}
-          >
-            <Ionicons name="chevron-forward" size={20} color={theme.subtext} />
-          </SettingRow>
-
-          <View style={[styles.infoBanner, { backgroundColor: theme.primary + '10', borderColor: theme.primary + '30' }]}>
-            <Ionicons name="information-circle-outline" size={20} color={theme.primary} />
-            <ThemedText style={[styles.infoText, { color: theme.text }]}>
-              Your Login PIN is used to authenticate and access your admin account. It's different from the Security PIN used for sensitive operations.
-            </ThemedText>
-          </View>
-        </View>
-
-        {/* ADMIN PIN MANAGEMENT SECTION */}
-        <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <ThemedText style={[styles.sectionTitle, { color: theme.primary }]}>
-              ADMIN PIN MANAGEMENT
-            </ThemedText>
-            {!hasSecurityPin && (
-              <View style={[styles.statusBadge, { backgroundColor: '#FF9500' + '15', borderColor: '#FF9500' }]}>
-                <Ionicons name="alert-circle" size={14} color="#FF9500" />
-                <ThemedText style={[styles.statusBadgeText, { color: '#FF9500' }]}>
-                  NOT SET
-                </ThemedText>
-              </View>
-            )}
-            {hasSecurityPin && (
-              <View style={[styles.statusBadge, { backgroundColor: '#34C759' + '15', borderColor: '#34C759' }]}>
-                <Ionicons name="shield-checkmark" size={14} color="#34C759" />
-                <ThemedText style={[styles.statusBadgeText, { color: '#34C759' }]}>
-                  PROTECTED
-                </ThemedText>
-              </View>
-            )}
-          </View>
-
-          <SettingRow
-            icon="shield-outline"
-            label={hasSecurityPin ? "Update Admin Security PIN" : "Set Admin Security PIN"}
-            description="Required for registering products and deleting items"
+        <Group
+          title="Security PIN"
+          right={hasSecurityPin ? <Badge text="On" tone="success" icon="shield-checkmark" /> : <Badge text="Not set" tone="warning" />}
+          footer="Asked for before sensitive actions, like registering or deleting products."
+        >
+          <Row
+            icon="key-outline"
+            title={hasSecurityPin ? "Change security PIN" : "Set a security PIN"}
             onPress={() => setShowSecurityPinModal(true)}
-          >
-            <Ionicons name="chevron-forward" size={20} color={theme.subtext} />
-          </SettingRow>
+          />
+          <Row icon="help-buoy-outline" title="Forgot your security PIN?" subtitle="Reset it with your sign-in PIN" onPress={() => setShowPinResetModal(true)} />
+          {hasSecurityPin ? (
+            <Row icon="lock-open-outline" title="Remove security PIN" destructive onPress={() => setShowRemoveSecurityPinModal(true)} />
+          ) : null}
+        </Group>
 
-          {hasSecurityPin && (
-            <SettingRow
-              icon="lock-open-outline"
-              label="Remove Security PIN"
-              description="Disable PIN protection for sensitive operations"
-              onPress={() => setShowRemoveSecurityPinModal(true)}
-            >
-              <Ionicons name="chevron-forward" size={20} color={theme.subtext} />
-            </SettingRow>
-          )}
+        {!hasSecurityPin ? (
+          <Notice tone="warning" icon="warning-outline" text="Without a security PIN, anyone signed in as the owner can delete products. Set one to protect them." />
+        ) : null}
 
-          {/* Always show reset option — covers both "forgot PIN" and "stuck with wrong PIN in DB" */}
-          <SettingRow
-            icon="help-circle-outline"
-            label="Forgot / Reset Security PIN?"
-            description="Reset Security PIN using your Login PIN"
-            onPress={() => setShowPinResetModal(true)}
-          >
-            <Ionicons name="chevron-forward" size={20} color={theme.subtext} />
-          </SettingRow>
-
-          {!hasSecurityPin && (
-            <View style={[styles.warningBanner, { backgroundColor: '#FF9500' + '15', borderColor: '#FF9500' }]}>
-              <Ionicons name="warning-outline" size={20} color="#FF9500" />
-              <ThemedText style={[styles.warningText, { color: '#FF9500' }]}>
-                No Admin Security PIN set. Anyone can register products and perform sensitive operations.
-              </ThemedText>
-            </View>
-          )}
-        </View>
-
-        {/* SESSION MANAGEMENT SECTION */}
-        <View style={styles.section}>
-          <ThemedText style={[styles.sectionTitle, { color: theme.primary, marginBottom: 15 }]}>
-            SESSION MANAGEMENT
-          </ThemedText>
-
-          <SettingRow
-            icon="shield-checkmark-outline"
-            label="Require Admin Security PIN for Delete"
-            description="Ask for Security PIN before deleting products"
-          >
-            <Switch
-              value={requireSecurityPinForDelete}
-              onValueChange={handleRequireSecurityPinToggle}
-              trackColor={{ true: theme.primary }}
-              disabled={!hasSecurityPin}
-            />
-          </SettingRow>
-
-          <SettingRow
+        <Group title="Protection">
+          <ToggleRow
+            icon="trash-outline"
+            title="PIN to delete products"
+            value={requireSecurityPinForDelete}
+            onValueChange={handleRequireSecurityPinToggle}
+          />
+          <View>
+          <ToggleRow
             icon="time-outline"
-            label="Auto-Logout"
-            description={`End session after ${autoLogoutTime} minutes of inactivity`}
-          >
-            <Switch
-              value={autoLogout}
-              onValueChange={handleAutoLogoutToggle}
-              trackColor={{ true: theme.primary }}
-            />
-          </SettingRow>
-
-          {autoLogout && (
-            <View style={[styles.timeoutSelector, { backgroundColor: theme.background, borderColor: theme.border }]}>
-              <ThemedText style={[styles.timeoutLabel, { color: theme.text }]}>Auto-logout Time</ThemedText>
-              <View style={styles.timeoutButtons}>
-                <Pressable
-                  style={[
-                    styles.timeoutBtn,
-                    { backgroundColor: autoLogoutTime === 30 ? theme.primary : theme.surface, borderColor: theme.border }
-                  ]}
-                  onPress={() => handleAutoLogoutTimeChange(30)}
-                >
-                  <ThemedText style={[styles.timeoutBtnText, { color: autoLogoutTime === 30 ? '#FFF' : theme.text }]}>
-                    30 min
-                  </ThemedText>
-                </Pressable>
-                <Pressable
-                  style={[
-                    styles.timeoutBtn,
-                    { backgroundColor: autoLogoutTime === 45 ? theme.primary : theme.surface, borderColor: theme.border }
-                  ]}
-                  onPress={() => handleAutoLogoutTimeChange(45)}
-                >
-                  <ThemedText style={[styles.timeoutBtnText, { color: autoLogoutTime === 45 ? '#FFF' : theme.text }]}>
-                    45 min
-                  </ThemedText>
-                </Pressable>
-                <Pressable
-                  style={[
-                    styles.timeoutBtn,
-                    { backgroundColor: autoLogoutTime === 60 ? theme.primary : theme.surface, borderColor: theme.border }
-                  ]}
-                  onPress={() => handleAutoLogoutTimeChange(60)}
-                >
-                  <ThemedText style={[styles.timeoutBtnText, { color: autoLogoutTime === 60 ? '#FFF' : theme.text }]}>
-                    60 min
-                  </ThemedText>
-                </Pressable>
-              </View>
+            title="Sign out when idle"
+            subtitle={autoLogout ? `After ${autoLogoutTime} minutes without use` : "Stay signed in"}
+            value={autoLogout}
+            onValueChange={handleAutoLogoutToggle}
+          />
+          {autoLogout ? (
+            <View style={styles.timeoutRow}>
+              {[30, 45, 60].map((min) => {
+                const active = autoLogoutTime === min;
+                return (
+                  <Pressable
+                    key={min}
+                    onPress={() => handleAutoLogoutTimeChange(min)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
+                    style={[
+                      styles.timeoutChip,
+                      { backgroundColor: active ? theme.primary : theme.background, borderColor: active ? theme.primary : theme.border },
+                    ]}
+                  >
+                    <ThemedText style={[styles.timeoutChipText, { color: active ? "#FFF" : theme.text }]}>{min} min</ThemedText>
+                  </Pressable>
+                );
+              })}
             </View>
-          )}
-        </View>
-
-        <View style={{ height: 100 }} />
-      </ScrollView>
+          ) : null}
+          </View>
+        </Group>
+      </SettingsScroll>
 
       {/* LOGIN PIN UPDATE MODAL */}
       <Modal visible={showLoginPinModal} transparent animationType="slide">
@@ -733,6 +610,9 @@ export default function SecuritySettingsScreen() {
 }
 
 const styles = StyleSheet.create({
+  timeoutRow: { flexDirection: "row", gap: 8, paddingHorizontal: 14, paddingBottom: 14, paddingTop: 2, paddingLeft: 60 },
+  timeoutChip: { flex: 1, height: 38, borderRadius: 10, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  timeoutChipText: { fontSize: 14, fontWeight: "500" },
   container: { flex: 1, paddingHorizontal: 20 },
   header: { 
     marginBottom: 30,

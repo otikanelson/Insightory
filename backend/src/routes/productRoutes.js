@@ -18,13 +18,14 @@ const {
 } = require("../controllers/productController");
 
 const registryController = require("../controllers/registryController");
+const { track, summarizeSale, summarizeStockAdded, summarizeRegistered, simple } = require("../middleware/activityLog");
 
 // Apply authentication and tenant filter to all routes
 router.use(authenticate);
 router.use(tenantFilter);
 
 // Route for /api/products
-router.route("/").post(addProduct).get(getProducts);
+router.route("/").post(track("stock_added", summarizeStockAdded), addProduct).get(getProducts);
 
 // Get products by category
 router.get("/category/:categoryId", async (req, res) => {
@@ -66,11 +67,11 @@ router.get("/category/:categoryId", async (req, res) => {
 });
 
 // Process sale (must come before /:id to avoid conflict)
-router.post("/process-sale", processSale);
+router.post("/process-sale", track("sale", summarizeSale), processSale);
 
 // External Registry routes (must come before /:id)
 router.get("/registry/lookup/:barcode", registryController.lookupBarcode);
-router.post("/registry/add", registryController.addToRegistry);
+router.post("/registry/add", track("product_registered", summarizeRegistered), registryController.addToRegistry);
 router.get("/registry/all", registryController.getAllGlobalProducts);
 router.get("/registry/:id", registryController.getGlobalProductById);
 router.patch("/registry/:id", registryController.updateGlobalProduct);
@@ -107,18 +108,18 @@ router.get("/barcode/:barcode", async (req, res) => {
 
 // Route for /api/products/:id (CRUD operations)
 // Update generic price
-router.put("/:id/generic-price", validateStoreAccess, updateGenericPrice);
+router.put("/:id/generic-price", validateStoreAccess, track("price_changed", simple("Changed a price")), updateGenericPrice);
 
 // Apply discount
-router.post("/:id/discount", validateStoreAccess, applyDiscount);
+router.post("/:id/discount", validateStoreAccess, track("discount", simple("Applied a discount")), applyDiscount);
 
 router
   .route("/:id")
   .get(getProductById)
-  .patch(validateStoreAccess, updateProduct)
-  .delete(validateStoreAccess, deleteProduct);
+  .patch(validateStoreAccess, track("product_edited", simple("Edited a product")), updateProduct)
+  .delete(validateStoreAccess, track("product_deleted", simple("Deleted a product")), deleteProduct);
 
 // Delete specific batch
-router.delete("/:id/batches/:batchNumber", validateStoreAccess, deleteBatch);
+router.delete("/:id/batches/:batchNumber", validateStoreAccess, track("batch_removed", simple("Removed a batch")), deleteBatch);
 
 module.exports = router;

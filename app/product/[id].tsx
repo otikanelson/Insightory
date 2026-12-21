@@ -15,6 +15,7 @@ import { ThemedText } from '../../components/ThemedText';
 import { useTheme } from "../../context/ThemeContext";
 import { useFeatureAccess } from "../../hooks/useFeatureAccess";
 import { useProducts } from "../../hooks/useProducts";
+import { ScreenHeader } from "../../components/ScreenHeader";
 
 interface Batch {
   batchNumber: string;
@@ -156,29 +157,14 @@ export default function ProductDetails() {
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
+      <ScreenHeader title={product.name} subtitle="Product details" back />
+
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
         {/* Header */}
-        <View style={styles.header}>
-          <Pressable
-            onPress={() => router.back()}
-            style={[styles.backButton, { backgroundColor: theme.surface }]}
-          >
-            <Ionicons name="arrow-back" size={24} color={theme.text} />
-          </Pressable>
-          
-          <View style={styles.headerInfo}>
-            <ThemedText style={[styles.headerLabel, { color: theme.primary }]}>
-              PRODUCT DETAILS
-            </ThemedText>
-            <ThemedText style={[styles.headerTitle, { color: theme.text }]} numberOfLines={1}>
-              {product.name}
-            </ThemedText>
-          </View>
-        </View>
 
         {/* Wide Product Image */}
         <View style={[styles.imageContainer, { backgroundColor: theme.surface, borderColor: theme.border }]}>
@@ -464,7 +450,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     padding: 20,
-    paddingTop: 60,
+    paddingTop: 8,
     paddingBottom: 100,
   },
   loadingContainer: {

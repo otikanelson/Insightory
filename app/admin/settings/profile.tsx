@@ -23,6 +23,8 @@ import { useAuth } from '../../../context/AuthContext';
 import { useTheme } from '../../../context/ThemeContext';
 import { showErrorToast, showSuccessToast } from '../../../utils/errorHandler';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import { ScreenHeader } from "../../../components/ScreenHeader";
+import { Group, Row, SettingsScroll } from "../../../components/settings/SettingsKit";
 
 interface StaffMember {
   _id: string;
@@ -231,210 +233,77 @@ export default function AdminProfileScreen() {
         <View style={{ flex: 1, backgroundColor: theme.background }}>
         
 
-        <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-          {/* Header */}
-          <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
-            <Pressable onPress={() => router.push('/admin/settings')} style={styles.backButton}>
-              <Ionicons name="arrow-back" size={24} color={theme.text} />
-            </Pressable>
-            <ThemedText style={[styles.headerTitle, { color: theme.text }]}>Profile</ThemedText>
-          <View style={{ width: 40 }} />
-        </View>
+        <ScreenHeader title="Profile" back={() => router.push("/admin/settings")} />
 
-        {/* Profile Card */}
-        <View style={[styles.profileCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-          <View style={[styles.avatarContainer, { backgroundColor: '#FF3B30' + '20' }]}>
-            <Ionicons name="person" size={48} color="#FF3B30" />
-          </View>
-
-          <ThemedText style={[styles.userName, { color: theme.text }]}>
-            {user?.name || 'User'}
-          </ThemedText>
-
-          <View style={[styles.roleBadge, { backgroundColor: '#FF3B30' + '20' }]}>
-            <Ionicons name="shield-checkmark" size={16} color="#FF3B30" />
-            <ThemedText style={[styles.roleText, { color: '#FF3B30' }]}>Administrator</ThemedText>
-          </View>
-
-          <ThemedText style={[styles.userId, { color: theme.subtext }]}>
-            ID: {user?.id || 'N/A'}
-          </ThemedText>
-          
-          <View style={[styles.storeInfo, { backgroundColor: theme.primary + '10', borderColor: theme.primary + '30' }]}>
-            <Ionicons name="storefront" size={16} color={theme.primary} />
-            <ThemedText style={[styles.storeText, { color: theme.text }]}>
-              {user?.storeName || 'Store'}
-            </ThemedText>
-          </View>
-        </View>
-
-        {/* Account Settings */}
-        <View style={styles.section}>
-          <ThemedText style={[styles.sectionTitle, { color: theme.primary }]}>ACCOUNT SETTINGS</ThemedText>
-
-          <Pressable
-            style={[styles.settingRow, { backgroundColor: theme.surface, borderColor: theme.border }]}
-            onPress={() => setShowPinModal(true)}
-          >
-            <View style={[styles.iconBox, { backgroundColor: theme.primary + '15' }]}>
-              <Ionicons name="key-outline" size={22} color={theme.primary} />
+        <SettingsScroll>
+          {/* Who you are */}
+          <View style={styles.identity}>
+            <View style={[styles.avatar, { backgroundColor: theme.primary + "1A" }]}>
+              <ThemedText style={[styles.avatarText, { color: theme.primary }]}>
+                {(user?.name || "?").split(" ").map((w: string) => w[0]).slice(0, 2).join("").toUpperCase()}
+              </ThemedText>
             </View>
             <View style={{ flex: 1 }}>
-              <ThemedText style={[styles.settingLabel, { color: theme.text }]}>Change Login PIN</ThemedText>
-              <ThemedText style={[styles.settingDesc, { color: theme.subtext }]}>Update your 4-digit login code</ThemedText>
+              <ThemedText style={[styles.name, { color: theme.text }]} numberOfLines={1}>{user?.name || "Owner"}</ThemedText>
+              <ThemedText style={[styles.identitySub, { color: theme.subtext }]} numberOfLines={1}>
+                Owner{user?.storeName ? ` of ${user.storeName}` : ""}
+              </ThemedText>
             </View>
-            <Ionicons name="chevron-forward" size={20} color={theme.subtext} />
-          </Pressable>
-
-          <Pressable
-            style={[styles.settingRow, { backgroundColor: theme.surface, borderColor: theme.border }]}
-            onPress={() => router.push('/admin/settings/security' as any)}
-          >
-            <View style={[styles.iconBox, { backgroundColor: theme.primary + '15' }]}>
-              <Ionicons name="shield-checkmark-outline" size={22} color={theme.primary} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <ThemedText style={[styles.settingLabel, { color: theme.text }]}>Security Settings</ThemedText>
-              <ThemedText style={[styles.settingDesc, { color: theme.subtext }]}>Manage Security PIN and access controls</ThemedText>
-            </View>
-            <Ionicons name="chevron-forward" size={20} color={theme.subtext} />
-          </Pressable>
-        </View>
-
-        {/* Permissions */}
-        <View style={styles.section}>
-          <ThemedText style={[styles.sectionTitle, { color: theme.primary }]}>ADMIN PERMISSIONS</ThemedText>
-
-          <View style={[styles.permissionsCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            <PermissionItem icon="checkmark-circle" label="Full system access" granted theme={theme} />
-            <PermissionItem icon="checkmark-circle" label="Manage inventory" granted theme={theme} />
-            <PermissionItem icon="checkmark-circle" label="Process sales" granted theme={theme} />
-            <PermissionItem icon="checkmark-circle" label="View analytics" granted theme={theme} />
-            <PermissionItem icon="checkmark-circle" label="Manage staff" granted theme={theme} />
-            <PermissionItem icon="checkmark-circle" label="System settings" granted theme={theme} />
           </View>
-        </View>
 
-        {/* Staff Management Section - Only for admin users */}
-        {role === 'admin' && (
-        <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <ThemedText style={[styles.sectionTitle, { color: theme.primary }]}>STAFF MEMBERS</ThemedText>
-            <Pressable
-              onPress={() => router.push('/auth/staff-register')}
-              style={[styles.addStaffBtn, { backgroundColor: theme.primary }]}
+          <Group title="Account" footer="As the owner you can do everything in the app.">
+            <Row icon="key-outline" title="Change sign-in PIN" onPress={() => setShowPinModal(true)} />
+            <Row icon="shield-checkmark-outline" title="Security" subtitle="Security PIN and sign-out" onPress={() => router.push("/admin/settings/security")} />
+          </Group>
+
+          {role === "admin" && (
+            <Group
+              title="Staff"
+              right={
+                <Pressable onPress={() => router.push("/admin/settings/team-access")} hitSlop={8} accessibilityRole="button">
+                  <ThemedText style={[styles.link, { color: theme.primary }]}>Invite</ThemedText>
+                </Pressable>
+              }
             >
-              <Ionicons name="person-add" size={18} color="#FFF" />
-              <ThemedText style={styles.addStaffBtnText}>Add Staff</ThemedText>
-            </Pressable>
-          </View>
-
-          {loadingStaff ? (
-            <View style={[styles.settingRow, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-              <ActivityIndicator size="small" color={theme.primary} />
-              <ThemedText style={[styles.settingDesc, { color: theme.subtext, marginLeft: 12 }]}>
-                Loading staff members...
-              </ThemedText>
-            </View>
-          ) : staffMembers.length > 0 ? (
-            staffMembers.map((staff) => (
-              <View key={staff._id} style={[styles.staffCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-                <View style={styles.staffMainInfo}>
-                  <View style={[styles.staffAvatar, { backgroundColor: '#007AFF' + '20' }]}>
-                    <Ionicons name="person" size={24} color="#007AFF" />
-                  </View>
-                  
-                  <View style={styles.staffDetails}>
-                    <ThemedText style={[styles.staffName, { color: theme.text }]}>{staff.name}</ThemedText>
-                    <View style={styles.staffMetaRow}>
-                      <View style={[styles.staffRoleBadge, { backgroundColor: '#007AFF' + '15' }]}>
-                        <ThemedText style={[styles.staffRoleText, { color: '#007AFF' }]}>Staff Member</ThemedText>
-                      </View>
-                      <View style={[
-                        styles.staffStatusBadge, 
-                        { backgroundColor: staff.isActive ? '#34C759' + '15' : '#FF3B30' + '15' }
-                      ]}>
-                        <View style={[
-                          styles.statusDot, 
-                          { backgroundColor: staff.isActive ? '#34C759' : '#FF3B30' }
-                        ]} />
-                        <ThemedText style={[
-                          styles.staffStatusText, 
-                          { color: staff.isActive ? '#34C759' : '#FF3B30' }
-                        ]}>
-                          {staff.isActive ? 'Active' : 'Inactive'}
-                        </ThemedText>
-                      </View>
-                    </View>
-                    {staff.lastLogin && (
-                      <ThemedText style={[styles.staffLastLogin, { color: theme.subtext }]}>
-                        Last login: {new Date(staff.lastLogin).toLocaleDateString()}
-                      </ThemedText>
-                    )}
-                  </View>
-                </View>
-
-                <View style={styles.staffActions}>
-                  <Pressable
+              {loadingStaff ? (
+                <Row icon="people-outline" title="Loading staff" loading />
+              ) : staffMembers.length === 0 ? (
+                <Row icon="people-outline" title="No staff yet" subtitle="Invite people with your shop code" onPress={() => router.push("/admin/settings/team-access")} />
+              ) : (
+                staffMembers.map((staff) => (
+                  <Row
+                    key={staff._id}
+                    icon="person-outline"
+                    tone={staff.isActive ? "primary" : "neutral"}
+                    title={staff.name}
+                    subtitle={[
+                      staff.isActive ? "Active" : "Inactive",
+                      staff.lastLogin
+                        ? `last in ${new Date(staff.lastLogin).toLocaleDateString("en-NG", { day: "numeric", month: "short" })}`
+                        : null,
+                    ].filter(Boolean).join(", ")}
                     onPress={() => router.push(`/admin/staff/${staff._id}/permissions` as any)}
-                    style={[styles.actionButton, styles.permissionsBtn, { backgroundColor: theme.primary + '15' }]}
-                  >
-                    <Ionicons name="settings-outline" size={18} color={theme.primary} />
-                    <ThemedText style={[styles.actionButtonText, { color: theme.primary }]}>Permissions</ThemedText>
-                  </Pressable>
-                  
-                  <Pressable
-                    onPress={() => handleMonitorStaff(staff)}
-                    style={[styles.actionButton, styles.monitorBtn, { backgroundColor: '#FF9500' + '15' }]}
-                  >
-                    <Ionicons name="analytics-outline" size={18} color="#FF9500" />
-                    <ThemedText style={[styles.actionButtonText, { color: '#FF9500' }]}>Monitor</ThemedText>
-                  </Pressable>
-                  
-                  <Pressable
-                    onPress={() => handleDeleteStaff(staff)}
-                    style={[styles.actionButton, styles.staffDeleteBtn, { backgroundColor: '#FF3B30' + '15' }]}
-                  >
-                    <Ionicons name="trash-outline" size={18} color="#FF3B30" />
-                    <ThemedText style={[styles.actionButtonText, { color: '#FF3B30' }]}>Delete</ThemedText>
-                  </Pressable>
-                </View>
-              </View>
-            ))
-          ) : (
-            <View style={[styles.emptyState, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-              <Ionicons name="people-outline" size={40} color={theme.subtext} />
-              <ThemedText style={[styles.emptyStateText, { color: theme.subtext }]}>
-                No staff members yet
-              </ThemedText>
-              <ThemedText style={[styles.emptyStateDesc, { color: theme.subtext }]}>
-                Staff members will appear here once added
-              </ThemedText>
-            </View>
+                    right={
+                      <View style={styles.staffIcons}>
+                        <Pressable onPress={() => handleMonitorStaff(staff)} hitSlop={8} accessibilityRole="button" accessibilityLabel={`${staff.name}'s activity`} style={[styles.miniBtn, { borderColor: theme.border }]}>
+                          <Ionicons name="analytics-outline" size={17} color={theme.text} />
+                        </Pressable>
+                        <Pressable onPress={() => handleDeleteStaff(staff)} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Remove ${staff.name}`} style={[styles.miniBtn, { borderColor: theme.border }]}>
+                          <Ionicons name="trash-outline" size={17} color={theme.danger} />
+                        </Pressable>
+                      </View>
+                    }
+                  />
+                ))
+              )}
+            </Group>
           )}
-        </View>
-        )}
 
-        {/* Logout Button */}
-        <Pressable 
-          style={[styles.logoutBtn, { borderColor: '#FF4444' }]} 
-          onPress={handleLogout}
-        >
-          <Ionicons name="log-out-outline" size={22} color="#FF4444" />
-          <ThemedText style={styles.logoutText}>Logout from Admin</ThemedText>
-        </Pressable>
-
-        {/* Delete Account Button */}
-        <Pressable 
-          style={[styles.deleteAccountBtn, { borderColor: '#FF3B30', backgroundColor: '#FF3B30' + '10' }]} 
-          onPress={handleDeleteAccount}
-        >
-          <Ionicons name="trash-outline" size={22} color="#FF3B30" />
-          <ThemedText style={[styles.deleteAccountText, { color: '#FF3B30' }]}>Delete Account & Store Permanently</ThemedText>
-        </Pressable>
-
-        <View style={{ height: 50 }} />
-      </ScrollView>
+          <Group>
+            <Row icon="log-out-outline" title="Sign out" destructive onPress={handleLogout} />
+            <Row icon="trash-outline" title="Delete shop and account" subtitle="Removes every product, sale and staff member" destructive onPress={handleDeleteAccount} />
+          </Group>
+        </SettingsScroll>
 
       {/* PIN Update Modal */}
       <Modal visible={showPinModal} transparent animationType="slide">
@@ -660,6 +529,14 @@ const PermissionItem: React.FC<PermissionItemProps> = ({ icon, label, granted, t
 );
 
 const styles = StyleSheet.create({
+  identity: { flexDirection: "row", alignItems: "center", gap: 14, marginBottom: 28, paddingHorizontal: 4 },
+  avatar: { width: 60, height: 60, borderRadius: 30, alignItems: "center", justifyContent: "center" },
+  avatarText: { fontSize: 22, fontWeight: "700" },
+  name: { fontSize: 22, fontWeight: "700" },
+  identitySub: { fontSize: 14, marginTop: 2 },
+  link: { fontSize: 14, fontWeight: "600" },
+  staffIcons: { flexDirection: "row", gap: 8 },
+  miniBtn: { width: 34, height: 34, borderRadius: 17, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   container: {
     flex: 1,
     paddingHorizontal: 20,

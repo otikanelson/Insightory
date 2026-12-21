@@ -21,6 +21,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ThemedText } from "../../components/ThemedText";
+import { ScreenHeader } from "../../components/ScreenHeader";
 
 export default function InventoryScreen() {
   const router = useRouter();
@@ -146,79 +147,42 @@ export default function InventoryScreen() {
   }, [filteredProducts, sortField, analytics]);
 
   return (
-    <View style={{ flex: 1, backgroundColor: theme.primary }}>
-      {/* Blue Header */}
-      <View
-        style={[
-          styles.blueHeader,
-          { backgroundColor: theme.primary, paddingTop: insets.top + 16 },
+    <View style={{ flex: 1, backgroundColor: theme.background }}>
+      <ScreenHeader
+        title="Inventory"
+        subtitle={`${products.length} ${products.length === 1 ? "product" : "products"}`}
+        actions={[
+          {
+            icon: sortField === "risk" ? "alert-circle-outline" : sortField === "velocity" ? "speedometer-outline" : "document-outline",
+            label: "Change sort order",
+            onPress: cycleSortField,
+          },
+          {
+            icon: displayMode === "card" ? "list" : displayMode === "list" ? "grid-outline" : "apps-outline",
+            label: "Change layout",
+            onPress: () => {
+              const modes: Array<"card" | "list" | "rect"> = ["card", "list", "rect"];
+              setDisplayMode(modes[(modes.indexOf(displayMode) + 1) % modes.length]);
+            },
+          },
         ]}
-      >
-        <View style={styles.headerTop}>
-          <View>
-            <ThemedText
-              style={[styles.headerDesc, { color: theme.primaryLight }]}
-            >
-              MANAGE_STOCK
-            </ThemedText>
-            <ThemedText style={styles.headerTitle}>Inventory List</ThemedText>
-          </View>
-          <View style={styles.headerIcons}>
-            <Pressable style={styles.headerIconBtn} onPress={cycleSortField}>
-              <Ionicons
-                name={
-                  sortField === "risk" ? "alert-circle"
-                  : sortField === "velocity" ?
-                    "speedometer"
-                  : "document"
-                }
-                size={20}
-                color="#FFF"
-              />
-            </Pressable>
-            <Pressable
-              style={styles.headerIconBtn}
-              onPress={() => {
-                const modes: Array<"card" | "list" | "rect"> = [
-                  "card",
-                  "list",
-                  "rect",
-                ];
-                const nextIndex =
-                  (modes.indexOf(displayMode) + 1) % modes.length;
-                setDisplayMode(modes[nextIndex]);
-              }}
-            >
-              <Ionicons
-                name={
-                  displayMode === "card" ? "list"
-                  : displayMode === "list" ?
-                    "grid-outline"
-                  : "grid"
-                }
-                size={20}
-                color="#FFF"
-              />
-            </Pressable>
-          </View>
-        </View>
-      </View>
+      />
 
       {/* Search Bar and Filters */}
       <View
         style={[styles.filterSection, { backgroundColor: theme.background }]}
       >
-        <View style={styles.searchContainer}>
+        <View style={[styles.searchContainer, { backgroundColor: theme.surface, borderColor: theme.border }]}>
           <Ionicons
             name="search"
             size={18}
-            color="#999"
+            color={theme.subtext}
             style={{ marginLeft: 4 }}
           />
           <TextInput
             placeholder="Search the products"
-            placeholderTextColor="#999"
-            style={styles.searchInput}
+            placeholderTextColor={theme.subtext}
+            style={[styles.searchInput, { color: theme.text }]}
             value={searchQuery}
             onChangeText={setSearchQuery}
           />
@@ -229,7 +193,7 @@ export default function InventoryScreen() {
                 params: { initialTab: "lookup" },
               })
             }
-            style={styles.barcodeBtn}
+            style={[styles.barcodeBtn, { backgroundColor: theme.primary + "14" }]}
           >
             <Ionicons name="barcode-outline" size={22} color={theme.primary} />
           </Pressable>
@@ -243,7 +207,7 @@ export default function InventoryScreen() {
         >
           <Pressable
             onPress={() => setSearchQuery("")}
-            style={[styles.pill, searchQuery === "" && styles.pillActive]}
+            style={[styles.pill, searchQuery === "" && [styles.pillActive, { backgroundColor: theme.primary, borderColor: theme.primary }]]}
           >
             <ThemedText
               style={[
@@ -262,7 +226,7 @@ export default function InventoryScreen() {
               <Pressable
                 key={cat}
                 onPress={() => setSearchQuery(cat)}
-                style={[styles.pill, searchQuery === cat && styles.pillActive]}
+                style={[styles.pill, searchQuery === cat && [styles.pillActive, { backgroundColor: theme.primary, borderColor: theme.primary }]]}
               >
                 <ThemedText
                   style={[
@@ -563,7 +527,7 @@ const styles = StyleSheet.create({
   searchContainer: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#FFF",
+    borderWidth: 1,
     borderRadius: 30,
     paddingHorizontal: 14,
     height: 48,

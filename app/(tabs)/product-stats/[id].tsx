@@ -16,6 +16,7 @@ import { ThemedText } from "../../../components/ThemedText";
 import { useTheme } from "../../../context/ThemeContext";
 import { useAIPredictions } from "../../../hooks/useAIPredictions";
 import { useProducts } from "../../../hooks/useProducts";
+import { ScreenHeader } from "../../../components/ScreenHeader";
 
 interface SaleRecord {
   _id: string;
@@ -193,16 +194,7 @@ export default function ProductStatsScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.background }}>
-      {/* Header */}
-      <View style={[styles.header, { backgroundColor: theme.primary, paddingTop: insets.top + 16 }]}>
-        <Pressable onPress={() => router.back()} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={22} color="#FFF" />
-        </Pressable>
-        <View style={{ flex: 1 }}>
-          <ThemedText style={[styles.headerLabel, { color: theme.primaryLight }]}>PRODUCT STATS</ThemedText>
-          <ThemedText style={styles.headerTitle} numberOfLines={1}>{product.name}</ThemedText>
-        </View>
-      </View>
+      <ScreenHeader title={product.name} subtitle="Sales and stock" back />
 
       <ScrollView
         contentContainerStyle={styles.scroll}

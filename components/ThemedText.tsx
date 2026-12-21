@@ -31,7 +31,8 @@ export function ThemedText(props: TextProps) {
   // Map fontWeight to Qurova font family
   let fontFamily = FONT_FAMILY.regular;
   if (fontWeight) {
-    const weight = parseInt(fontWeight as string);
+    // "bold" / "normal" are words, not numbers; without this they quietly rendered as regular.
+    const weight = fontWeight === "bold" ? 700 : fontWeight === "normal" ? 400 : parseInt(fontWeight as string);
     if (weight >= 700) {
       fontFamily = FONT_FAMILY.bold;
     } else if (weight >= 600) {

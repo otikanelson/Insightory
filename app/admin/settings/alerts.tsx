@@ -23,6 +23,8 @@ import { useTheme } from "../../../context/ThemeContext";
 import { useAlerts } from "../../../hooks/useAlerts";
 import { useFeatureAccess } from "../../../hooks/useFeatureAccess";
 import { KeyboardAvoidingView, KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { ScreenHeader } from "../../../components/ScreenHeader";
+import { Group, PrimaryButton, Row } from "../../../components/settings/SettingsKit";
 
 
 
@@ -512,8 +514,10 @@ export default function AlertSettingsScreen() {
       <View style={{ flex: 1, backgroundColor: theme.background }}>
       
 
+      <ScreenHeader title="Alerts and categories" back={() => router.push("/admin/settings")} />
+
       <KeyboardAwareScrollView 
-        style={styles.container} 
+        contentContainerStyle={styles.pageScroll}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
@@ -526,255 +530,136 @@ export default function AlertSettingsScreen() {
         bottomOffset={24}
         keyboardShouldPersistTaps="handled"
       >
-        {/* Header with Back Button */}
-        <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
-          <Pressable 
-            onPress={() => router.push('/admin/settings')}
-            style={[styles.backButton, { backgroundColor: theme.surface }]}
-          >
-            <Ionicons name="arrow-back" size={24} color={theme.primary} />
-          </Pressable>
-          <View>
-            <ThemedText style={[styles.headerSub, { color: theme.primary }]}>
-              ADMIN_SETTINGS
-            </ThemedText>
-            <ThemedText style={[styles.headerTitle, { color: theme.text }]}>
-              ALERTS
-            </ThemedText>
-          </View>
-        </View>
-
-        {/* ALERT LEVELS SECTION */}
-        <View style={styles.section}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 15 }}>
-            <ThemedText style={[styles.sectionTitle, { color: theme.primary, marginBottom: 0 }]}>
-              ALERT LEVELS
-            </ThemedText>
+        <Group
+          title="Expiry alerts"
+          right={
             <HelpTooltip
-              title="Alert Levels"
+              title="Expiry alerts"
               content={[
-                "Configure when you receive alerts based on days until product expiry.",
-                "Critical Alert: Immediate action needed (default 7 days). Products at this stage should be discounted or removed.",
-                "High Urgency: Prioritize for sale (default 14 days). Start promoting these products.",
-                "Early Warning: Plan ahead (default 30 days). Monitor stock levels and adjust orders.",
-                "Alert levels must be in ascending order: Critical < High < Early.",
-                "These are global defaults. You can set category-specific alert levels below."
+                "Decide how many days before expiry a product counts as critical, high urgency or early warning.",
+                "Critical (default 7 days): discount or remove these now.",
+                "High urgency (default 14 days): sell these first.",
+                "Early warning (default 30 days): plan ahead and order less.",
+                "Each level must be fewer days than the next: critical, then high urgency, then early warning.",
+                "A category can have its own levels; set them under Categories.",
               ]}
               icon="help-circle-outline"
-              iconSize={14}
-              iconColor={theme.primary}
+              iconSize={16}
+              iconColor={theme.subtext}
             />
-          </View>
-
-          <View
-            style={[
-              styles.configCard,
-              { backgroundColor: theme.surface, borderColor: theme.border },
-            ]}
-          >
-            <ThemedText style={[styles.cardTitle, { color: theme.text }]}>
-              Global Expiry Alert Levels
-            </ThemedText>
-            <ThemedText style={[styles.cardDesc, { color: theme.subtext }]}>
-              Default alert levels for all products
-            </ThemedText>
-
-            {/* Critical Alert */}
-            <View style={styles.thresholdRow}>
-              <View style={styles.thresholdInfo}>
-                <View style={[styles.thresholdDot, { backgroundColor: "#FF3B30" }]} />
-                <View style={styles.thresholdTextContainer}>
-                  <ThemedText style={[styles.thresholdLabel, { color: theme.text }]}>
-                    Critical Alert
-                  </ThemedText>
-                  <ThemedText style={[styles.thresholdDesc, { color: theme.subtext }]}>
-                    Immediate action required
-                  </ThemedText>
-                </View>
-              </View>
-              <View style={styles.thresholdInput}>
+          }
+          footer="Applies to every product, unless its category has its own levels."
+        >
+          <Row
+            icon="ellipse"
+            tone="danger"
+            title="Critical"
+            subtitle="Act now: discount or remove"
+            right={
+              <View style={styles.daysBox}>
                 <TextInput
-                  style={[
-                    styles.numberInput,
-                    { color: theme.text, borderColor: theme.border, backgroundColor: theme.background },
-                  ]}
-                  keyboardType="numeric"
+                  style={[styles.daysInput, { color: theme.text, borderColor: theme.border, backgroundColor: theme.background }]}
+                  keyboardType="number-pad"
+                  maxLength={3}
                   value={thresholds.critical.toString()}
-                  onChangeText={(val) =>
-                    setThresholds({ ...thresholds, critical: parseInt(val) || 0 })
-                  }
+                  onChangeText={(val) => setThresholds({ ...thresholds, critical: parseInt(val) || 0 })}
+                  accessibilityLabel="Critical, days before expiry"
                 />
-                <ThemedText style={[styles.thresholdUnit, { color: theme.subtext }]}>
-                  days
-                </ThemedText>
+                <ThemedText style={[styles.daysUnit, { color: theme.subtext }]}>days</ThemedText>
               </View>
-            </View>
-
-            {/* High Urgency Alert */}
-            <View style={styles.thresholdRow}>
-              <View style={styles.thresholdInfo}>
-                <View style={[styles.thresholdDot, { backgroundColor: "#FF9500" }]} />
-                <View style={styles.thresholdTextContainer}>
-                  <ThemedText style={[styles.thresholdLabel, { color: theme.text }]}>
-                    High Urgency
-                  </ThemedText>
-                  <ThemedText style={[styles.thresholdDesc, { color: theme.subtext }]}>
-                    Prioritize for sale
-                  </ThemedText>
-                </View>
-              </View>
-              <View style={styles.thresholdInput}>
+            }
+          />
+          <Row
+            icon="ellipse"
+            tone="warning"
+            title="High urgency"
+            subtitle="Sell these first"
+            right={
+              <View style={styles.daysBox}>
                 <TextInput
-                  style={[
-                    styles.numberInput,
-                    { color: theme.text, borderColor: theme.border, backgroundColor: theme.background },
-                  ]}
-                  keyboardType="numeric"
+                  style={[styles.daysInput, { color: theme.text, borderColor: theme.border, backgroundColor: theme.background }]}
+                  keyboardType="number-pad"
+                  maxLength={3}
                   value={thresholds.highUrgency.toString()}
-                  onChangeText={(val) =>
-                    setThresholds({ ...thresholds, highUrgency: parseInt(val) || 0 })
-                  }
+                  onChangeText={(val) => setThresholds({ ...thresholds, highUrgency: parseInt(val) || 0 })}
+                  accessibilityLabel="High urgency, days before expiry"
                 />
-                <ThemedText style={[styles.thresholdUnit, { color: theme.subtext }]}>
-                  days
-                </ThemedText>
+                <ThemedText style={[styles.daysUnit, { color: theme.subtext }]}>days</ThemedText>
               </View>
-            </View>
-
-            {/* Early Warning Alert */}
-            <View style={[styles.thresholdRow, { borderBottomWidth: 0 }]}>
-              <View style={styles.thresholdInfo}>
-                <View style={[styles.thresholdDot, { backgroundColor: "#FFD60A" }]} />
-                <View style={styles.thresholdTextContainer}>
-                  <ThemedText style={[styles.thresholdLabel, { color: theme.text }]}>
-                    Early Warning
-                  </ThemedText>
-                  <ThemedText style={[styles.thresholdDesc, { color: theme.subtext }]}>
-                    Plan ahead
-                  </ThemedText>
-                </View>
-              </View>
-              <View style={styles.thresholdInput}>
+            }
+          />
+          <Row
+            icon="ellipse"
+            tone="primary"
+            title="Early warning"
+            subtitle="Plan ahead"
+            right={
+              <View style={styles.daysBox}>
                 <TextInput
-                  style={[
-                    styles.numberInput,
-                    { color: theme.text, borderColor: theme.border, backgroundColor: theme.background },
-                  ]}
-                  keyboardType="numeric"
+                  style={[styles.daysInput, { color: theme.text, borderColor: theme.border, backgroundColor: theme.background }]}
+                  keyboardType="number-pad"
+                  maxLength={3}
                   value={thresholds.earlyWarning.toString()}
-                  onChangeText={(val) =>
-                    setThresholds({ ...thresholds, earlyWarning: parseInt(val) || 0 })
-                  }
+                  onChangeText={(val) => setThresholds({ ...thresholds, earlyWarning: parseInt(val) || 0 })}
+                  accessibilityLabel="Early warning, days before expiry"
                 />
-                <ThemedText style={[styles.thresholdUnit, { color: theme.subtext }]}>
-                  days
-                </ThemedText>
+                <ThemedText style={[styles.daysUnit, { color: theme.subtext }]}>days</ThemedText>
               </View>
-            </View>
+            }
+          />
+        </Group>
+        <View style={{ marginTop: -12, marginBottom: 28 }}>
+          <PrimaryButton title="Save alert levels" onPress={handleSaveThresholds} />
+        </View>
 
+        <Group
+          title="Categories"
+          right={
             <Pressable
-              style={[styles.saveBtn, { backgroundColor: theme.primary }]}
-              onPress={handleSaveThresholds}
+              onPress={() => {
+                if (!categoryAccess.isAllowed) {
+                  Toast.show({ type: "error", text1: "Not allowed", text2: categoryAccess.reason });
+                  return;
+                }
+                openCreateCategoryModal();
+              }}
+              hitSlop={8}
+              accessibilityRole="button"
             >
-              <ThemedText style={styles.saveBtnText}>SAVE GLOBAL ALERT LEVELS</ThemedText>
+              <ThemedText style={[styles.addLink, { color: categoryAccess.isAllowed ? theme.primary : theme.subtext }]}>Add</ThemedText>
             </Pressable>
-          </View>
-        </View>
-
-        {/* CATEGORY MANAGEMENT SECTION */}
-        <View style={styles.section}>
-          <Pressable 
-            onPress={() => setCategoriesExpanded(!categoriesExpanded)}
-            style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 15 }}
-          >
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <ThemedText style={[styles.sectionTitle, { color: theme.primary, marginBottom: 0 }]}>
-                CATEGORY MANAGEMENT
-              </ThemedText>
-              <HelpTooltip
-                title="Category Management"
-                content={[
-                  "Create and manage product categories for your inventory.",
-                  "Categories help organize products and can have custom alert levels.",
-                  "Example: Set shorter alert levels for Dairy (5/10/20 days) vs Canned Goods (14/30/60 days).",
-                  "Products can only be assigned to categories you create here.",
-                  "Cannot delete categories that have products assigned to them."
-                ]}
-                icon="help-circle-outline"
-                iconSize={14}
-                iconColor={theme.primary}
-              />
-              <Ionicons 
-                name={categoriesExpanded ? "chevron-down" : "chevron-forward"} 
-                size={18} 
-                color={theme.primary} 
-              />
-            </View>
-            <DisabledButton
-              onPress={openCreateCategoryModal}
-              disabled={!categoryAccess.isAllowed}
-              disabledReason={categoryAccess.reason}
-              style={[styles.addCategoryBtn, { backgroundColor: theme.primary }]}
-              textStyle={{ color: '#FFF' }}
-            >
-              <Ionicons name="add" size={20} color="#FFF" />
-              <ThemedText style={styles.addCategoryText}>NEW</ThemedText>
-            </DisabledButton>
-          </Pressable>
-
-          {categoriesExpanded && (
-            <>
-              {categories.length === 0 ? (
-                <View style={[styles.emptyState, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-                  <Ionicons name="pricetags-outline" size={48} color={theme.subtext} />
-                  <ThemedText style={[styles.emptyStateText, { color: theme.text }]}>
-                    No Categories Yet
-                  </ThemedText>
-                  <ThemedText style={[styles.emptyStateDesc, { color: theme.subtext }]}>
-                    Create categories to organize products
-                  </ThemedText>
-                </View>
-              ) : (
-                <View style={styles.categoryGrid}>
-                  {categories.map((category) => (
-                    <Pressable
-                      key={category._id}
-                      style={[
-                        styles.categoryCard,
-                        { 
-                          backgroundColor: theme.surface,
-                          borderColor: category.customAlertThresholds?.enabled ? theme.primary : theme.border
-                        }
-                      ]}
-                      onPress={() => openEditCategoryModal(category)}
-                    >
-                      <View style={styles.categoryCardHeader}>
-                        <ThemedText style={[styles.categoryCardName, { color: theme.text }]}>
-                          {category.name}
-                        </ThemedText>
-                        {category.customAlertThresholds?.enabled && (
-                          <View style={[styles.customBadge, { backgroundColor: theme.primary + '20' }]}>
-                            <Ionicons name="settings" size={12} color={theme.primary} />
-                          </View>
-                        )}
-                      </View>
-                      {category.customAlertThresholds?.enabled && (
-                        <ThemedText style={[styles.categoryCardThresholds, { color: theme.subtext }]}>
-                          {category.customAlertThresholds.critical}/{category.customAlertThresholds.highUrgency}/{category.customAlertThresholds.earlyWarning} days
-                        </ThemedText>
-                      )}
-                      <ThemedText style={[styles.categoryCardCount, { color: theme.subtext }]}>
-                        {category.productCount || 0} products
-                      </ThemedText>
-                    </Pressable>
-                  ))}
-                </View>
-              )}
-            </>
+          }
+          footer="Products can only use categories from this list. A category with products in it can't be deleted until they're moved."
+        >
+          {categories.length === 0 ? (
+            <Row
+              icon="pricetags-outline"
+              title="No categories yet"
+              subtitle="Add one to sort your products"
+              onPress={categoryAccess.isAllowed ? openCreateCategoryModal : undefined}
+            />
+          ) : (
+            categories.map((category) => {
+              const custom = category.customAlertThresholds?.enabled;
+              const count = category.productCount || 0;
+              return (
+                <Row
+                  key={category._id}
+                  icon="pricetag-outline"
+                  title={category.name}
+                  subtitle={[
+                    `${count} ${count === 1 ? "product" : "products"}`,
+                    custom
+                      ? `own alerts at ${category.customAlertThresholds.critical}, ${category.customAlertThresholds.highUrgency} and ${category.customAlertThresholds.earlyWarning} days`
+                      : null,
+                  ].filter(Boolean).join(", ")}
+                  onPress={() => openEditCategoryModal(category)}
+                />
+              );
+            })
           )}
-        </View>
+        </Group>
 
-        <View style={{ height: 100 }} />
       </KeyboardAwareScrollView>
 
       {/* CATEGORY MODAL */}
@@ -1077,6 +962,11 @@ export default function AlertSettingsScreen() {
 }
 
 const styles = StyleSheet.create({
+  pageScroll: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 48 },
+  daysBox: { flexDirection: "row", alignItems: "center", gap: 6 },
+  daysInput: { width: 56, height: 40, borderWidth: 1, borderRadius: 10, textAlign: "center", fontSize: 16, fontFamily: "qurova-semibold" },
+  daysUnit: { fontSize: 14 },
+  addLink: { fontSize: 14, fontWeight: "600" },
   container: { flex: 1, paddingHorizontal: 20 },
   header: { 
     marginBottom: 30,

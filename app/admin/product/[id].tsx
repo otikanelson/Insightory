@@ -28,6 +28,7 @@ import { useFeatureAccess } from "../../../hooks/useFeatureAccess";
 import { useImageUpload } from "../../../hooks/useImageUpload";
 import { useProducts } from "../../../hooks/useProducts";
 import { KeyboardAvoidingView, KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { ScreenHeader } from "../../../components/ScreenHeader";
 
 const { width } = Dimensions.get("window");
 
@@ -525,85 +526,83 @@ export default function AdminProductDetails() {
         keyboardShouldPersistTaps="handled"
       >
         {/* Header with Back Button */}
-        <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
-          <Pressable
-            onPress={() => router.push("../inventory")}
-            style={[styles.headerBtn, { backgroundColor: theme.surface }]}
-          >
-            <Ionicons name="arrow-back" size={24} color={theme.text} />
-          </Pressable>
-
-          <View style={styles.headerActions}>
-            {!isEditing ? (
-              <>
-                <DisabledButton
-                  onPress={() => {
-                    // Navigate to add-products page with pre-filled data
-                    router.push({
-                      pathname: "../add-products",
-                      params: {
-                        barcode: product.barcode,
-                        name: product.name,
-                        category: product.category,
-                        imageUrl: product.imageUrl,
-                        isPerishable: product.isPerishable ? 'true' : 'false',
-                      }
-                    });
-                  }}
-                  disabled={!addAccess.isAllowed}
-                  disabledReason={addAccess.reason}
-                  style={[styles.headerBtn, { backgroundColor: "#34C759" }]}
-                >
-                  <Ionicons name="add-circle-outline" size={20} color="#FFF" />
-                </DisabledButton>
-                <DisabledButton
-                  onPress={() => setIsEditing(true)}
-                  disabled={!editAccess.isAllowed}
-                  disabledReason={editAccess.reason}
-                  style={[styles.headerBtn, { backgroundColor: theme.primary }]}
-                >
-                  <Ionicons name="create-outline" size={20} color="#FFF" />
-                </DisabledButton>
-                <DisabledButton
-                  onPress={() => setShowDeleteWarning(true)}
-                  disabled={!deleteAccess.isAllowed}
-                  disabledReason={deleteAccess.reason}
-                  style={[styles.headerBtn, { backgroundColor: "#FF3B30" }]}
-                >
-                  <Ionicons name="trash-outline" size={20} color="#FFF" />
-                </DisabledButton>
-              </>
-            ) : (
-              <>
-                <Pressable
-                  onPress={() => {
-                    setIsEditing(false);
-                    setEditedName(product.name);
-                    setEditedCategory(product.category || "");
-                    setEditedImage(product.imageUrl || "");
-                  }}
-                  style={[styles.headerBtn, { backgroundColor: theme.surface }]}
-                >
-                  <Ionicons name="close" size={20} color={theme.text} />
-                </Pressable>
-                <Pressable
-                  onPress={handleSave}
-                  disabled={isSaving || isUploadingImage}
-                  style={[styles.saveBtn, { backgroundColor: theme.primary }]}
-                >
-                  {isSaving || isUploadingImage ? (
-                    <ActivityIndicator color="#fff" size="small" />
-                  ) : (
-                    <>
-                      <Ionicons name="checkmark" size={18} color="#FFF" />
-                      <ThemedText style={styles.saveBtnText}>Save</ThemedText>
-                    </>
-                  )}
-                </Pressable>
-              </>
-            )}
-          </View>
-        </View>
+        <ScreenHeader
+          title={product.name}
+          subtitle={isEditing ? "Editing" : product.category || "Product"}
+          back={() => router.push("../inventory")}
+          right={
+            <>
+                    {!isEditing ? (
+                      <>
+                        <DisabledButton
+                          onPress={() => {
+                            // Navigate to add-products page with pre-filled data
+                            router.push({
+                              pathname: "../add-products",
+                              params: {
+                                barcode: product.barcode,
+                                name: product.name,
+                                category: product.category,
+                                imageUrl: product.imageUrl,
+                                isPerishable: product.isPerishable ? 'true' : 'false',
+                              }
+                            });
+                          }}
+                          disabled={!addAccess.isAllowed}
+                          disabledReason={addAccess.reason}
+                          style={[styles.headerBtn, { backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border }]}
+                        >
+                          <Ionicons name="add-circle-outline" size={20} color={theme.success} />
+                        </DisabledButton>
+                        <DisabledButton
+                          onPress={() => setIsEditing(true)}
+                          disabled={!editAccess.isAllowed}
+                          disabledReason={editAccess.reason}
+                          style={[styles.headerBtn, { backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border }]}
+                        >
+                          <Ionicons name="create-outline" size={20} color={theme.text} />
+                        </DisabledButton>
+                        <DisabledButton
+                          onPress={() => setShowDeleteWarning(true)}
+                          disabled={!deleteAccess.isAllowed}
+                          disabledReason={deleteAccess.reason}
+                          style={[styles.headerBtn, { backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border }]}
+                        >
+                          <Ionicons name="trash-outline" size={20} color={theme.danger} />
+                        </DisabledButton>
+                      </>
+                    ) : (
+                      <>
+                        <Pressable
+                          onPress={() => {
+                            setIsEditing(false);
+                            setEditedName(product.name);
+                            setEditedCategory(product.category || "");
+                            setEditedImage(product.imageUrl || "");
+                          }}
+                          style={[styles.headerBtn, { backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border }]}
+                        >
+                          <Ionicons name="close" size={20} color={theme.text} />
+                        </Pressable>
+                        <Pressable
+                          onPress={handleSave}
+                          disabled={isSaving || isUploadingImage}
+                          style={[styles.saveBtn, { backgroundColor: theme.primary }]}
+                        >
+                          {isSaving || isUploadingImage ? (
+                            <ActivityIndicator color="#fff" size="small" />
+                          ) : (
+                            <>
+                              <Ionicons name="checkmark" size={18} color="#FFF" />
+                              <ThemedText style={styles.saveBtnText}>Save</ThemedText>
+                            </>
+                          )}
+                        </Pressable>
+                      </>
+                    )}
+                  </>
+          }
+        />
 
         {/* Product Header Section */}
         <View style={[styles.productHeader, { backgroundColor: theme.surface }]}>
@@ -800,7 +799,7 @@ export default function AdminProductDetails() {
         </View>
 
         {/* AI Insights Section - Admin Only */}
-        {!isGlobalProduct && prediction && (
+        {!isGlobalProduct && prediction?.metrics && (
           <View style={[styles.section, { backgroundColor: theme.surface }]}>
             <View style={styles.sectionHeader}>
               <Ionicons name="analytics" size={18} color={theme.primary} />
@@ -1000,7 +999,7 @@ export default function AdminProductDetails() {
             </View>
 
             {/* Sell-through summary */}
-            {prediction && (
+            {prediction?.metrics && (
               <View style={[styles.fefoSummaryRow, { backgroundColor: theme.background }]}>
                 <View style={styles.fefoSummaryItem}>
                   <ThemedText style={[styles.fefoSummaryLabel, { color: theme.subtext }]}>Velocity</ThemedText>
@@ -1445,20 +1444,15 @@ const styles = StyleSheet.create({
     paddingBottom: 20,
   },
   headerBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     justifyContent: "center",
     alignItems: "center",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
   },
   headerActions: {
     flexDirection: "row",
-    gap: 10,
+    gap: 8,
   },
 
   productHeader: {

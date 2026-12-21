@@ -263,7 +263,7 @@ export default function AdminLayout() {
         <Tabs.Screen
           name="sales"
           options={{
-            title: "HOME",
+            title: "Home",
             tabBarIcon: ({ color, focused }) => (
               <Ionicons
                 name={focused ? "home" : "home-outline"}
@@ -277,7 +277,7 @@ export default function AdminLayout() {
         <Tabs.Screen
           name="inventory"
           options={{
-            title: "INVENTORY",
+            title: "Inventory",
             tabBarIcon: ({ color, focused }) => (
               <Ionicons
                 name={focused ? "cube" : "cube-outline"}
@@ -318,7 +318,7 @@ export default function AdminLayout() {
         <Tabs.Screen
           name="add-products"
           options={{
-            title: "ADD",
+            title: "Add",
             tabBarIcon: ({ color, focused }) => (
               <Ionicons
                 name={focused ? "add-circle" : "add-circle-outline"}
@@ -332,7 +332,7 @@ export default function AdminLayout() {
         <Tabs.Screen
           name="stats"
           options={{
-            title: "STATS",
+            title: "Stats",
             tabBarIcon: ({ color, focused }) => (
               <Ionicons
                 name={focused ? "stats-chart" : "stats-chart-outline"}

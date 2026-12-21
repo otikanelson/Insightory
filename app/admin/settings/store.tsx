@@ -1,35 +1,25 @@
-import { Ionicons } from "@expo/vector-icons";
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import {
-    ActivityIndicator,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    TextInput,
-    View
-} from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import Toast from "react-native-toast-message";
-import { ThemedText } from '../../../components/ThemedText';
+import { ScreenHeader } from "../../../components/ScreenHeader";
+import { Field, Group, PrimaryButton, settingsStyles } from "../../../components/settings/SettingsKit";
 import { useTheme } from "../../../context/ThemeContext";
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 export default function StoreSettingsScreen() {
-  const { theme, isDark } = useTheme();
+  const { theme } = useTheme();
   const router = useRouter();
-  const insets = useSafeAreaInsets();
 
-  // Store Information State
   const [storeName, setStoreName] = useState("");
   const [storeAddress, setStoreAddress] = useState("");
   const [storePhone, setStorePhone] = useState("");
   const [storeEmail, setStoreEmail] = useState("");
   const [businessHours, setBusinessHours] = useState("");
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
 
-  // Load settings on mount
   useEffect(() => {
     loadStoreSettings();
   }, []);
@@ -37,27 +27,21 @@ export default function StoreSettingsScreen() {
   const loadStoreSettings = async () => {
     try {
       setLoading(true);
-      
-      // Load all data from local storage
-      const localName = await AsyncStorage.getItem('auth_store_name');
-      const address = await AsyncStorage.getItem('store_address');
-      const phone = await AsyncStorage.getItem('store_phone');
-      const email = await AsyncStorage.getItem('store_email');
-      const hours = await AsyncStorage.getItem('store_business_hours');
-      
-      if (localName) setStoreName(localName);
+      const [[, name], [, address], [, phone], [, email], [, hours]] = await AsyncStorage.multiGet([
+        "auth_store_name",
+        "store_address",
+        "store_phone",
+        "store_email",
+        "store_business_hours",
+      ]);
+      if (name) setStoreName(name);
       if (address) setStoreAddress(address);
       if (phone) setStorePhone(phone);
       if (email) setStoreEmail(email);
       if (hours) setBusinessHours(hours);
-      
     } catch (error) {
-      console.error('Error loading store settings:', error);
-      Toast.show({
-        type: 'error',
-        text1: 'Load Failed',
-        text2: 'Could not load store information'
-      });
+      console.error("Error loading store settings:", error);
+      Toast.show({ type: "error", text1: "Couldn't load your store details", text2: "Try again" });
     } finally {
       setLoading(false);
     }
@@ -65,289 +49,86 @@ export default function StoreSettingsScreen() {
 
   const handleSaveStoreInfo = async () => {
     try {
-      // Save to local storage
+      setSaving(true);
       await AsyncStorage.multiSet([
-        ['store_address', storeAddress],
-        ['store_phone', storePhone],
-        ['store_email', storeEmail],
-        ['store_business_hours', businessHours]
+        ["store_address", storeAddress],
+        ["store_phone", storePhone],
+        ["store_email", storeEmail],
+        ["store_business_hours", businessHours],
       ]);
-      
-      // Update store name in auth storage
-      if (storeName) {
-        await AsyncStorage.setItem('auth_store_name', storeName);
-      }
-      
-      Toast.show({
-        type: 'success',
-        text1: 'Store Information Saved',
-        text2: 'Business details updated successfully'
-      });
-    } catch (error) {
-      Toast.show({
-        type: 'error',
-        text1: 'Save Failed',
-        text2: 'Please try again'
-      });
+      if (storeName) await AsyncStorage.setItem("auth_store_name", storeName);
+      Toast.show({ type: "success", text1: "Store details saved" });
+    } catch {
+      Toast.show({ type: "error", text1: "Couldn't save", text2: "Try again" });
+    } finally {
+      setSaving(false);
     }
   };
 
-  if (loading) {
-    return (
-      <View style={{ flex: 1, backgroundColor: theme.background, justifyContent: 'center', alignItems: 'center' }}>
-        <ActivityIndicator size="large" color={theme.primary} />
-        <ThemedText style={{ color: theme.text, marginTop: 16, fontSize: 14 }}>Loading store information...</ThemedText>
-      </View>
-    );
-  }
-
   return (
     <View style={{ flex: 1, backgroundColor: theme.background }}>
-      <View style={{ flex: 1, backgroundColor: theme.background }}>
-      
-
-      <KeyboardAwareScrollView style={styles.container} showsVerticalScrollIndicator={false} bottomOffset={24} keyboardShouldPersistTaps="handled">
-        {/* Header with Back Button */}
-        <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
-          <Pressable 
-            onPress={() => router.push('/admin/settings')}
-            style={[styles.backButton, { backgroundColor: theme.surface }]}
-          >
-            <Ionicons name="arrow-back" size={24} color={theme.primary} />
-          </Pressable>
-          <View>
-            <ThemedText style={[styles.headerSub, { color: theme.primary }]}>
-              ADMIN_SETTINGS
-            </ThemedText>
-            <ThemedText style={[styles.headerTitle, { color: theme.text }]}>
-              STORE
-            </ThemedText>
-          </View>
+      <ScreenHeader title="Store details" back={() => router.push("/admin/settings")} />
+      {loading ? (
+        <View style={styles.loading}>
+          <ActivityIndicator size="large" color={theme.primary} />
         </View>
-
-        {/* STORE INFORMATION SECTION */}
-        <View style={styles.section}>
-          <ThemedText style={[styles.sectionTitle, { color: theme.primary, marginBottom: 15 }]}>
-            BUSINESS DETAILS
-          </ThemedText>
-
-          <View style={[styles.formCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            <ThemedText style={[styles.cardTitle, { color: theme.text }]}>
-              Store Information
-            </ThemedText>
-            <ThemedText style={[styles.cardDesc, { color: theme.subtext }]}>
-              Manage business details and contact info
-            </ThemedText>
-
-            {/* Store Name */}
-            <View style={styles.inputGroup}>
-              <View style={styles.inputLabel}>
-                <Ionicons name="storefront-outline" size={18} color={theme.primary} />
-                <ThemedText style={[styles.labelText, { color: theme.text }]}>
-                  Store Name
-                </ThemedText>
-              </View>
-              <TextInput
-                style={[
-                  styles.textInput,
-                  { color: theme.text, borderColor: theme.border, backgroundColor: theme.background }
-                ]}
-                placeholder="Enter store name"
-                placeholderTextColor={theme.subtext}
-                value={storeName}
-                onChangeText={setStoreName}
-                editable={false}
-              />
-              <ThemedText style={[styles.helperText, { color: theme.subtext }]}>
-                Store name is set during account creation
-              </ThemedText>
-            </View>
-
-            {/* Store Address */}
-            <View style={styles.inputGroup}>
-              <View style={styles.inputLabel}>
-                <Ionicons name="location-outline" size={18} color={theme.primary} />
-                <ThemedText style={[styles.labelText, { color: theme.text }]}>
-                  Address
-                </ThemedText>
-              </View>
-              <TextInput
-                style={[
-                  styles.textInput,
-                  styles.multilineInput,
-                  { color: theme.text, borderColor: theme.border, backgroundColor: theme.background }
-                ]}
-                placeholder="Enter store address"
-                placeholderTextColor={theme.subtext}
+      ) : (
+        <KeyboardAwareScrollView
+          contentContainerStyle={styles.scroll}
+          keyboardShouldPersistTaps="handled"
+          bottomOffset={24}
+          showsVerticalScrollIndicator={false}
+        >
+          <Group title="Shop">
+            <View style={settingsStyles.cardBody}>
+              <Field label="Name" value={storeName} editable={false} hint="Set when the shop was created." />
+              <Field
+                label="Address"
+                placeholder="Street, area, city"
                 value={storeAddress}
                 onChangeText={setStoreAddress}
                 multiline
-                numberOfLines={3}
+              />
+              <Field
+                label="Opening hours"
+                placeholder="e.g. Mon–Sat, 8am–8pm"
+                value={businessHours}
+                onChangeText={setBusinessHours}
+                style={{ marginBottom: 0 }}
               />
             </View>
+          </Group>
 
-            {/* Store Phone */}
-            <View style={styles.inputGroup}>
-              <View style={styles.inputLabel}>
-                <Ionicons name="call-outline" size={18} color={theme.primary} />
-                <ThemedText style={[styles.labelText, { color: theme.text }]}>
-                  Phone Number
-                </ThemedText>
-              </View>
-              <TextInput
-                style={[
-                  styles.textInput,
-                  { color: theme.text, borderColor: theme.border, backgroundColor: theme.background }
-                ]}
-                placeholder="Enter phone number"
-                placeholderTextColor={theme.subtext}
+          <Group title="Contact" footer="These details are saved on this phone.">
+            <View style={settingsStyles.cardBody}>
+              <Field
+                label="Phone"
+                placeholder="080..."
                 value={storePhone}
                 onChangeText={setStorePhone}
                 keyboardType="phone-pad"
+                textContentType="telephoneNumber"
               />
-            </View>
-
-            {/* Store Email */}
-            <View style={styles.inputGroup}>
-              <View style={styles.inputLabel}>
-                <Ionicons name="mail-outline" size={18} color={theme.primary} />
-                <ThemedText style={[styles.labelText, { color: theme.text }]}>
-                  Email Address
-                </ThemedText>
-              </View>
-              <TextInput
-                style={[
-                  styles.textInput,
-                  { color: theme.text, borderColor: theme.border, backgroundColor: theme.background }
-                ]}
-                placeholder="Enter email address"
-                placeholderTextColor={theme.subtext}
+              <Field
+                label="Email"
+                placeholder="shop@example.com"
                 value={storeEmail}
                 onChangeText={setStoreEmail}
                 keyboardType="email-address"
                 autoCapitalize="none"
+                textContentType="emailAddress"
               />
             </View>
+          </Group>
 
-            {/* Business Hours */}
-            <View style={styles.inputGroup}>
-              <View style={styles.inputLabel}>
-                <Ionicons name="time-outline" size={18} color={theme.primary} />
-                <ThemedText style={[styles.labelText, { color: theme.text }]}>
-                  Business Hours
-                </ThemedText>
-              </View>
-              <TextInput
-                style={[
-                  styles.textInput,
-                  styles.multilineInput,
-                  { color: theme.text, borderColor: theme.border, backgroundColor: theme.background }
-                ]}
-                placeholder="e.g., Mon-Fri: 9AM-6PM, Sat: 10AM-4PM"
-                placeholderTextColor={theme.subtext}
-                value={businessHours}
-                onChangeText={setBusinessHours}
-                multiline
-                numberOfLines={2}
-              />
-            </View>
-
-            <Pressable
-              style={[styles.saveBtn, { backgroundColor: theme.primary }]}
-              onPress={handleSaveStoreInfo}
-            >
-              <Ionicons name="checkmark-circle" size={20} color="#FFF" />
-              <ThemedText style={styles.saveBtnText}>SAVE STORE INFORMATION</ThemedText>
-            </Pressable>
-          </View>
-        </View>
-
-        <View style={{ height: 100 }} />
-      </KeyboardAwareScrollView>
-    </View>
+          <PrimaryButton title="Save" onPress={handleSaveStoreInfo} loading={saving} />
+        </KeyboardAwareScrollView>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, paddingHorizontal: 20 },
-  header: { 
-    marginBottom: 30,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 16
-  },
-  backButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  headerSub: { fontSize: 10, letterSpacing: 2 },
-  headerTitle: { fontSize: 25, letterSpacing: -1 },
-  section: { marginBottom: 50 },
-  sectionTitle: {
-    fontSize: 12,
-    letterSpacing: 1.5,
-  },
-  formCard: {
-    padding: 20,
-    borderRadius: 20,
-    borderWidth: 1,
-  },
-  cardTitle: {
-    fontSize: 18,
-    marginBottom: 5,
-  },
-  cardDesc: {
-    fontSize: 13,
-    marginBottom: 20,
-  },
-  inputGroup: {
-    marginBottom: 20,
-  },
-  inputLabel: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    marginBottom: 8,
-  },
-  labelText: {
-    fontSize: 14,
-    },
-  helperText: {
-    fontSize: 12,
-    marginTop: 6,
-    fontStyle: 'italic',
-  },
-  textInput: {
-    width: "100%",
-    height: 50,
-    borderWidth: 1,
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    fontSize: 15,
-    },
-  multilineInput: {
-    height: 80,
-    paddingTop: 12,
-    paddingBottom: 12,
-    textAlignVertical: "top",
-  },
-  saveBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    marginTop: 10,
-    height: 50,
-    borderRadius: 15,
-  },
-  saveBtnText: {
-    color: "#FFF",
-    fontSize: 14,
-    letterSpacing: 0.5,
-  },
+  loading: { flex: 1, alignItems: "center", justifyContent: "center" },
+  scroll: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 48 },
 });
-

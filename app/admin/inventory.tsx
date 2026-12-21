@@ -21,6 +21,7 @@ import { ThemedText } from '../../components/ThemedText';
 import { useTheme } from "../../context/ThemeContext";
 import { useProducts } from "../../hooks/useProducts";
 import axios from "../../utils/axiosConfig";
+import { ScreenHeader } from "../../components/ScreenHeader";
 
 export default function AdminInventory() {
   const router = useRouter();
@@ -228,54 +229,41 @@ export default function AdminInventory() {
 
 
   return (
-    <View style={{ flex: 1, backgroundColor: theme.primary }}>
-      {/* Blue Header */}
-      <View style={[styles.blueHeader, { backgroundColor: theme.primary, paddingTop: insets.top + 16 }]}>
-        <View style={styles.headerTop}>
-          <View>
-            <ThemedText style={[styles.headerDesc, { color: theme.primaryLight }]}>MANAGE STOCK</ThemedText>
-            <ThemedText style={styles.headerTitle}>Inventory List</ThemedText>
-          </View>
-          <View style={styles.headerIcons}>
-            <Pressable style={styles.headerIconBtn} onPress={cycleSortField}>
-              <Ionicons
-                name={sortField === "risk" ? "alert-circle" : sortField === "velocity" ? "speedometer" : sortField === "name" ? "text" : "cube"}
-                size={20}
-                color="#FFF"
-              />
-            </Pressable>
-            <Pressable
-              style={styles.headerIconBtn}
-              onPress={() => {
-                const modes: Array<"card" | "list" | "rect"> = ["card", "list", "rect"];
-                const nextIndex = (modes.indexOf(displayMode) + 1) % modes.length;
-                setDisplayMode(modes[nextIndex]);
-              }}
-            >
-              <Ionicons
-                name={displayMode === "card" ? "list" : displayMode === "list" ? "grid-outline" : "grid"}
-                size={20}
-                color="#FFF"
-              />
-            </Pressable>
-          </View>
-        </View>
-      </View>
+    <View style={{ flex: 1, backgroundColor: theme.background }}>
+      <ScreenHeader
+        title="Inventory"
+        subtitle={`${products.length} ${products.length === 1 ? "product" : "products"}`}
+        actions={[
+          {
+            icon: sortField === "risk" ? "alert-circle-outline" : sortField === "velocity" ? "speedometer-outline" : sortField === "name" ? "text-outline" : "cube-outline",
+            label: "Change sort order",
+            onPress: cycleSortField,
+          },
+          {
+            icon: displayMode === "card" ? "list" : displayMode === "list" ? "grid-outline" : "apps-outline",
+            label: "Change layout",
+            onPress: () => {
+              const modes: Array<"card" | "list" | "rect"> = ["card", "list", "rect"];
+              setDisplayMode(modes[(modes.indexOf(displayMode) + 1) % modes.length]);
+            },
+          },
+        ]}
+      />
 
       {/* Search Bar and Filters */}
       <View style={[styles.filterSection, { backgroundColor: theme.background }]}>
-        <View style={styles.searchContainer}>
-          <Ionicons name="search" size={18} color="#999" style={{ marginLeft: 4 }} />
+        <View style={[styles.searchContainer, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+          <Ionicons name="search" size={18} color={theme.subtext} style={{ marginLeft: 4 }} />
           <TextInput
             placeholder="Search the products"
-            placeholderTextColor="#999"
-            style={styles.searchInput}
+            placeholderTextColor={theme.subtext}
+            style={[styles.searchInput, { color: theme.text }]}
             value={searchQuery}
             onChangeText={setSearchQuery}
           />
           <Pressable
             onPress={() => router.push({ pathname: "/admin/scan", params: { initialTab: "lookup" } })}
-            style={styles.barcodeBtn}
+            style={[styles.barcodeBtn, { backgroundColor: theme.primary + "14" }]}
           >
             <Ionicons name="barcode-outline" size={22} color={theme.primary} />
           </Pressable>
@@ -285,7 +273,7 @@ export default function AdminInventory() {
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.pillsRow}>
           <Pressable
             onPress={() => setActiveTab("inventory")}
-            style={[styles.pill, activeTab === "inventory" && styles.pillActive]}
+            style={[styles.pill, activeTab === "inventory" && [styles.pillActive, { backgroundColor: theme.primary, borderColor: theme.primary }]]}
           >
             <ThemedText style={[styles.pillText, activeTab === "inventory" && styles.pillTextActive]}>
               Inventory ({products.length})
@@ -293,7 +281,7 @@ export default function AdminInventory() {
           </Pressable>
           <Pressable
             onPress={() => setActiveTab("registry")}
-            style={[styles.pill, activeTab === "registry" && styles.pillActive]}
+            style={[styles.pill, activeTab === "registry" && [styles.pillActive, { backgroundColor: theme.primary, borderColor: theme.primary }]]}
           >
             <ThemedText style={[styles.pillText, activeTab === "registry" && styles.pillTextActive]}>
               Registry ({globalProductCount})
@@ -304,7 +292,7 @@ export default function AdminInventory() {
               <Pressable
                 key={cat}
                 onPress={() => setSearchQuery(searchQuery === cat ? "" : cat)}
-                style={[styles.pill, searchQuery === cat && styles.pillActive]}
+                style={[styles.pill, searchQuery === cat && [styles.pillActive, { backgroundColor: theme.primary, borderColor: theme.primary }]]}
               >
                 <ThemedText style={[styles.pillText, searchQuery === cat && styles.pillTextActive]}>
                   {cat} ({products.filter(p => (p.category || "Uncategorized") === cat).length})
@@ -504,7 +492,7 @@ const styles = StyleSheet.create({
   searchContainer: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#FFF",
+    borderWidth: 1,
     borderRadius: 30,
     paddingHorizontal: 14,
     height: 48,

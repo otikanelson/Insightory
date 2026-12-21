@@ -1,12 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
-import { ReactNode, useEffect, useRef, useState } from "react";
+import { ReactNode, useState } from "react";
 import {
   ActivityIndicator,
-  Animated,
   Pressable,
   StyleSheet,
   View,
 } from "react-native";
+import Animated, { FadeInRight } from "react-native-reanimated";
 import {
   KeyboardAwareScrollView,
   KeyboardStickyView,
@@ -56,31 +56,14 @@ export function StepScreen({
 }: Props) {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
-  const enter = useRef(new Animated.Value(1)).current;
   const keyboardOpen = useKeyboardState((k) => k.isVisible);
   const [barHeight, setBarHeight] = useState(0);
   const bottomPad = Math.max(insets.bottom, 16);
 
-  useEffect(() => {
-    enter.setValue(0);
-    Animated.timing(enter, {
-      toValue: 1,
-      duration: 260,
-      useNativeDriver: true,
-    }).start();
-  }, [stepKey]);
-
-  const contentStyle = {
-    opacity: enter,
-    transform: [
-      {
-        translateX: enter.interpolate({
-          inputRange: [0, 1],
-          outputRange: [24, 0],
-        }),
-      },
-    ],
-  };
+  // Each new question slides in. Reanimated runs this on the UI thread and owns it to the end:
+  // the old version (React Native's Animated, native driver) could be reset to invisible by any
+  // re-render during the slide, e.g. the keyboard closing, and stayed blank until the next one.
+  const entering = FadeInRight.duration(260);
 
   return (
     <View style={[styles.root, { backgroundColor: theme.background }]}>
@@ -128,7 +111,7 @@ export function StepScreen({
         keyboardShouldPersistTaps="handled"
         bottomOffset={barHeight + 12}
       >
-        <Animated.View style={contentStyle}>
+        <Animated.View key={stepKey} entering={entering}>
           {lead}
           <ThemedText
             style={[styles.title, { color: theme.text }]}

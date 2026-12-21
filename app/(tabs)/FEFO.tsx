@@ -15,6 +15,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { useAIPredictions } from "../../hooks/useAIPredictions";
 import { useProducts } from "../../hooks/useProducts";
 import { Prediction } from "../../types/ai-predictions";
+import { ScreenHeader } from "../../components/ScreenHeader";
 
 export default function FEFOScreen() {
   const { theme } = useTheme();
@@ -213,46 +214,7 @@ export default function FEFOScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.background }}>
-      {/* Blue Header */}
-      <View
-        style={[
-          styles.blueHeader,
-          { backgroundColor: theme.primary, paddingTop: insets.top + 16 },
-        ]}
-      >
-        <View style={styles.headerTop}>
-          <View>
-            <ThemedText
-              style={[styles.headerDesc, { color: theme.primaryLight }]}
-            >
-              EXPIRY_MANAGEMENT
-            </ThemedText>
-            <ThemedText style={styles.headerTitle}>Priority Queue</ThemedText>
-          </View>
-          <View style={styles.headerIcons}>
-            <Pressable
-              style={styles.headerIconBtn}
-              onPress={() => setSortByAI(!sortByAI)}
-            >
-              <Ionicons
-                name={sortByAI ? "sparkles" : "sparkles-outline"}
-                size={20}
-                color="#FFF"
-              />
-            </Pressable>
-            <Pressable
-              style={styles.headerIconBtn}
-              onPress={() => setViewByProduct(!viewByProduct)}
-            >
-              <Ionicons
-                name={viewByProduct ? "copy" : "copy-outline"}
-                size={20}
-                color="#FFF"
-              />
-            </Pressable>
-          </View>
-        </View>
-      </View>
+      <ScreenHeader title="Expiring first" subtitle="Sell these before anything else" />
 
       {/* Filter Section */}
       <View
@@ -280,7 +242,7 @@ export default function FEFOScreen() {
                 { color: sortByAI ? "#FFF" : theme.text },
               ]}
             >
-              {sortByAI ? "AI_RISK" : "EXPIRY"}
+              {sortByAI ? "By risk" : "By expiry date"}
             </ThemedText>
           </Pressable>
 
@@ -305,18 +267,20 @@ export default function FEFOScreen() {
                 { color: viewByProduct ? "#FFF" : theme.text },
               ]}
             >
-              {viewByProduct ? "BY_PRODUCT" : "BY_BATCH"}
+              {viewByProduct ? "By product" : "By batch"}
             </ThemedText>
           </Pressable>
         </View>
 
         <View style={[styles.statsStrip, { borderColor: theme.border }]}>
           <ThemedText style={[styles.statsText, { color: theme.subtext }]}>
-            MONITORING{" "}
             <ThemedText style={{ color: theme.text }}>
               {priorityQueue.length}
             </ThemedText>{" "}
-            {viewByProduct ? "UNIQUE_ITEMS" : "ACTIVE_BATCHES"}
+            {viewByProduct
+              ? priorityQueue.length === 1 ? "product" : "products"
+              : priorityQueue.length === 1 ? "batch" : "batches"}{" "}
+            to watch
           </ThemedText>
         </View>
       </View>
@@ -362,8 +326,8 @@ export default function FEFOScreen() {
                       style={[styles.batchId, { color: theme.subtext }]}
                     >
                       {viewByProduct ?
-                        "SOONEST_EXPIRY"
-                      : `BATCH_#${item.batchNumber?.slice(-7).toUpperCase() || "MANUAL"}`
+                        "Soonest expiry"
+                      : `Batch ${item.batchNumber?.slice(-7).toUpperCase() || "added by hand"}`
                       }
                     </ThemedText>
                   </View>
@@ -468,8 +432,8 @@ export default function FEFOScreen() {
                       >
                         {item.daysToSellOut !== null ?
                           item.daysToSellOut > item.daysLeft ?
-                            `EXPIRES_FIRST`
-                          : `SELLS_OUT_${item.daysToSellOut}d`
+                            `Expires before it sells out`
+                          : `Sells out in ${item.daysToSellOut}d`
                         : `${item.velocity.toFixed(1)}/day`}
                       </ThemedText>
                     </View>
@@ -486,7 +450,7 @@ export default function FEFOScreen() {
                       <ThemedText
                         style={[styles.tagText, { color: "#FF3B30" }]}
                       >
-                        NO_SALES
+                        No sales yet
                       </ThemedText>
                     </View>
                   )}
@@ -529,12 +493,12 @@ export default function FEFOScreen() {
                 color={theme.subtext + "40"}
               />
               <ThemedText style={[styles.emptyText, { color: theme.subtext }]}>
-                ALL_SYSTEMS_STABLE
+                Nothing is expiring soon
               </ThemedText>
               <ThemedText
                 style={{ color: theme.subtext, fontSize: 12, marginTop: 5 }}
               >
-                No expiring items detected in current registry
+                Products close to their expiry date show up here.
               </ThemedText>
             </View>
           : null

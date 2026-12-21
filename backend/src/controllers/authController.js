@@ -979,13 +979,37 @@ exports.getStaffActivity = async (req, res) => {
         endDate,
         days: parseInt(days)
       },
-      // Add more activity metrics as needed
       summary: {
-        totalLogins: 0, // You can implement login tracking
+        totalLogins: 0,
         lastActivity: staff.lastLogin,
-        status: staff.isActive ? 'Active' : 'Inactive'
-      }
+        status: staff.isActive ? 'Active' : 'Inactive',
+        salesCount: 0,
+        unitsSold: 0,
+        revenue: 0,
+      },
+      recent: [],
     };
+
+    // What they actually did in this period (from the activity log and their sales).
+    const ActivityLog = require('../models/ActivityLog');
+    const Sale = require('../models/Sale');
+    const inPeriod = { storeId: staff.storeId, createdAt: { $gte: startDate } };
+    const [logins, recent, sales] = await Promise.all([
+      ActivityLog.countDocuments({ ...inPeriod, userId: staff._id, type: 'sign_in' }),
+      ActivityLog.find({ ...inPeriod, userId: staff._id }).sort({ createdAt: -1 }).limit(50).lean(),
+      Sale.aggregate([
+        { $match: { storeId: staff.storeId, 'soldBy.userId': staff._id, saleDate: { $gte: startDate } } },
+        { $group: { _id: null, count: { $sum: 1 }, units: { $sum: '$quantitySold' }, revenue: { $sum: '$totalAmount' } } },
+      ]),
+    ]);
+    activityData.summary.totalLogins = logins;
+    activityData.summary.lastActivity = recent[0] ? recent[0].createdAt : staff.lastLogin;
+    if (sales[0]) {
+      activityData.summary.salesCount = sales[0].count;
+      activityData.summary.unitsSold = sales[0].units;
+      activityData.summary.revenue = sales[0].revenue;
+    }
+    activityData.recent = recent;
 
     console.log('✅ Staff activity data retrieved for:', staff.name);
 

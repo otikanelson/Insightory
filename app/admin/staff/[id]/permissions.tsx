@@ -9,13 +9,14 @@ import {
     Pressable,
     ScrollView,
     StyleSheet,
-    Switch,
-    Text,
     View
 } from "react-native";
 import { useTheme } from '../../../../context/ThemeContext';
 import { showErrorToast, showSuccessToast } from '../../../../utils/errorHandler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ScreenHeader } from "../../../../components/ScreenHeader";
+import { Group, PrimaryButton, SettingsScroll, ToggleRow } from "../../../../components/settings/SettingsKit";
+import { ThemedText } from "../../../../components/ThemedText";
 
 interface StaffMember {
   _id: string;
@@ -129,221 +130,64 @@ export default function StaffPermissionsScreen() {
     }
   };
 
-  if (loading) {
+  if (loading || !staff) {
     return (
-      <View style={[styles.container, { backgroundColor: theme.background }]}>
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={theme.primary} />
-          <Text style={[styles.loadingText, { color: theme.subtext }]}>
-            Loading staff details...
-          </Text>
+      <View style={{ flex: 1, backgroundColor: theme.background }}>
+        <ScreenHeader title="Permissions" back />
+        <View style={styles.center}>
+          {loading ? (
+            <ActivityIndicator size="large" color={theme.primary} />
+          ) : (
+            <>
+              <ThemedText style={[styles.missing, { color: theme.text }]}>This staff member wasn't found.</ThemedText>
+              <PrimaryButton title="Go back" onPress={() => router.back()} />
+            </>
+          )}
         </View>
       </View>
     );
   }
 
-  if (!staff) {
-    return (
-      <View style={[styles.container, { backgroundColor: theme.background }]}>
-        <View style={styles.errorContainer}>
-          <Ionicons name="alert-circle" size={48} color="#FF3B30" />
-          <Text style={[styles.errorText, { color: theme.text }]}>
-            Staff member not found
-          </Text>
-          <Pressable
-            onPress={() => router.back()}
-            style={[styles.backButton, { backgroundColor: theme.primary }]}
-          >
-            <Text style={styles.backButtonText}>Go Back</Text>
-          </Pressable>
-        </View>
-      </View>
-    );
-  }
-
-  const permissionItems = [
-    {
-      key: 'viewProducts',
-      label: 'View Products',
-      icon: 'eye-outline',
-      description: 'View all products and stock levels',
-      isCompulsory: true,
-      color: '#34C759'
-    },
-    {
-      key: 'scanProducts',
-      label: 'Scan Products',
-      icon: 'scan-outline',
-      description: 'Access barcode scanner functionality',
-      isCompulsory: false,
-      color: '#007AFF',
-      note: 'If disabled, scan page will be restricted'
-    },
-    {
-      key: 'registerProducts',
-      label: 'Register Products',
-      icon: 'add-circle-outline',
-      description: 'Register new products after scanning',
-      isCompulsory: false,
-      color: '#FF9500',
-      note: 'If disabled, shows permission modal after scanning'
-    },
-    {
-      key: 'addProducts',
-      label: 'Add Products',
-      icon: 'cube-outline',
-      description: 'Add inventory to existing products',
-      isCompulsory: false,
-      color: '#5856D6',
-      note: 'If disabled, register products is automatically disabled'
-    },
-    {
-      key: 'processSales',
-      label: 'Process Sales',
-      icon: 'cart-outline',
-      description: 'Complete sales transactions',
-      isCompulsory: false,
-      color: '#FF3B30',
-      note: 'If disabled, sales section hidden from home screen'
-    }
+  const items: {
+    key: keyof typeof permissions;
+    title: string;
+    subtitle: string;
+    icon: keyof typeof Ionicons.glyphMap;
+    required?: boolean;
+  }[] = [
+    { key: "viewProducts", title: "See products", subtitle: "Products and stock levels. Everyone has this.", icon: "eye-outline", required: true },
+    { key: "processSales", title: "Sell", subtitle: "Ring up sales. Off hides selling from their home screen.", icon: "cart-outline" },
+    { key: "scanProducts", title: "Use the scanner", subtitle: "Off locks the Scan tab.", icon: "scan-outline" },
+    { key: "addProducts", title: "Add stock", subtitle: "Add batches to products. Off also turns off registering.", icon: "cube-outline" },
+    { key: "registerProducts", title: "Register new products", subtitle: "Create products from a scan.", icon: "add-circle-outline" },
   ];
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
-      {/* Header */}
-      <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
-        <Pressable onPress={() => router.back()} style={styles.headerBackButton}>
-          <Ionicons name="arrow-back" size={24} color={theme.text} />
-        </Pressable>
-        <View style={styles.headerContent}>
-          <Text style={[styles.headerTitle, { color: theme.text }]}>Staff Permissions</Text>
-          <Text style={[styles.headerSubtitle, { color: theme.subtext }]}>
-            {staff.name}
-          </Text>
-        </View>
-        <View style={{ width: 40 }} />
-      </View>
-
-      <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
-        {/* Staff Info Card */}
-        <View style={[styles.staffInfoCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-          <View style={[styles.staffAvatar, { backgroundColor: '#007AFF' + '20' }]}>
-            <Ionicons name="person" size={32} color="#007AFF" />
-          </View>
-          <View style={styles.staffInfo}>
-            <Text style={[styles.staffName, { color: theme.text }]}>{staff.name}</Text>
-            <View style={styles.staffMeta}>
-              <View style={[styles.roleBadge, { backgroundColor: '#007AFF' + '15' }]}>
-                <Text style={[styles.roleText, { color: '#007AFF' }]}>Staff Member</Text>
-              </View>
-              <View style={[
-                styles.statusBadge, 
-                { backgroundColor: staff.isActive ? '#34C759' + '15' : '#FF3B30' + '15' }
-              ]}>
-                <View style={[
-                  styles.statusDot, 
-                  { backgroundColor: staff.isActive ? '#34C759' : '#FF3B30' }
-                ]} />
-                <Text style={[
-                  styles.statusText, 
-                  { color: staff.isActive ? '#34C759' : '#FF3B30' }
-                ]}>
-                  {staff.isActive ? 'Active' : 'Inactive'}
-                </Text>
-              </View>
-            </View>
-          </View>
-        </View>
-
-        {/* Permissions Section */}
-        <View style={styles.permissionsSection}>
-          <Text style={[styles.sectionTitle, { color: theme.primary }]}>
-            PERMISSIONS
-          </Text>
-          <Text style={[styles.sectionDescription, { color: theme.subtext }]}>
-            Control what {staff.name} can do in the app. Some permissions affect others automatically.
-          </Text>
-
-          {permissionItems.map((item) => (
-            <View
+    <View style={{ flex: 1, backgroundColor: theme.background }}>
+      <ScreenHeader title={staff.name || "Staff member"} subtitle={staff.isActive ? "Active" : "Inactive"} back />
+      <SettingsScroll>
+        <Group title="What they can do" footer="Changes apply the next time they open the app.">
+          {items.map((item) => (
+            <ToggleRow
               key={item.key}
-              style={[
-                styles.permissionCard,
-                { 
-                  backgroundColor: theme.surface, 
-                  borderColor: theme.border,
-                  opacity: item.isCompulsory ? 0.7 : 1
-                }
-              ]}
-            >
-              <View style={styles.permissionHeader}>
-                <View style={[styles.permissionIcon, { backgroundColor: item.color + '15' }]}>
-                  <Ionicons name={item.icon as any} size={20} color={item.color} />
-                </View>
-                <View style={styles.permissionContent}>
-                  <View style={styles.permissionTitleRow}>
-                    <Text style={[styles.permissionLabel, { color: theme.text }]}>
-                      {item.label}
-                    </Text>
-                    {item.isCompulsory && (
-                      <View style={[styles.compulsoryBadge, { backgroundColor: '#34C759' + '15' }]}>
-                        <Text style={[styles.compulsoryText, { color: '#34C759' }]}>
-                          Required
-                        </Text>
-                      </View>
-                    )}
-                  </View>
-                  <Text style={[styles.permissionDescription, { color: theme.subtext }]}>
-                    {item.description}
-                  </Text>
-                  {item.note && (
-                    <Text style={[styles.permissionNote, { color: '#FF9500' }]}>
-                      Note: {item.note}
-                    </Text>
-                  )}
-                </View>
-                <Switch
-                  value={permissions[item.key as keyof typeof permissions]}
-                  onValueChange={() => togglePermission(item.key as keyof typeof permissions)}
-                  trackColor={{ true: item.color, false: theme.border }}
-                  disabled={item.isCompulsory}
-                />
-              </View>
-            </View>
+              icon={item.icon}
+              title={item.title}
+              subtitle={item.subtitle}
+              value={permissions[item.key]}
+              onValueChange={() => togglePermission(item.key)}
+              disabled={item.required}
+            />
           ))}
-        </View>
-
-        {/* Save Button */}
-        <View style={styles.saveSection}>
-          <Pressable
-            onPress={savePermissions}
-            disabled={saving}
-            style={[
-              styles.saveButton,
-              { 
-                backgroundColor: theme.primary,
-                opacity: saving ? 0.7 : 1
-              }
-            ]}
-          >
-            {saving ? (
-              <ActivityIndicator color="#FFF" size="small" />
-            ) : (
-              <>
-                <Ionicons name="checkmark" size={20} color="#FFF" />
-                <Text style={styles.saveButtonText}>Save Permissions</Text>
-              </>
-            )}
-          </Pressable>
-        </View>
-
-        <View style={{ height: 50 }} />
-      </ScrollView>
+        </Group>
+        <PrimaryButton title="Save" onPress={savePermissions} loading={saving} />
+      </SettingsScroll>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  center: { flex: 1, alignItems: "stretch", justifyContent: "center", padding: 20, gap: 16 },
+  missing: { fontSize: 16, textAlign: "center" },
   container: {
     flex: 1,
   },

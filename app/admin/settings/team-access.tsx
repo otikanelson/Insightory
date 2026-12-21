@@ -2,9 +2,9 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from 'react-native';
 import Toast from 'react-native-toast-message';
-import { ChoiceCard } from '../../../components/onboarding/ChoiceCard';
 import { ShopCodeCard } from '../../../components/onboarding/ShopCodeCard';
-import { StepScreen } from '../../../components/onboarding/StepScreen';
+import { ScreenHeader } from '../../../components/ScreenHeader';
+import { Group, Notice, Row, SettingsScroll } from '../../../components/settings/SettingsKit';
 import { ThemedText } from '../../../components/ThemedText';
 import { useAuth } from '../../../context/AuthContext';
 import { useTheme } from '../../../context/ThemeContext';
@@ -99,72 +99,82 @@ export default function TeamAccess() {
     );
 
   return (
-    <StepScreen
-      stepKey="team-access"
-      title="Invite your staff"
-      subtitle="New staff scan this code or type it in Rotara, then ask to join. You approve each person here."
-      onBack={() => router.back()}
-      error={error}
-    >
-      {code ? (
-        <ShopCodeCard code={code} storeName={storeName} />
-      ) : (
-        <View style={styles.loading}>
-          <ActivityIndicator color={theme.primary} />
-        </View>
-      )}
-      {code ? (
-        <Pressable onPress={confirmReset} style={styles.reset} accessibilityRole="button">
-          <ThemedText style={[styles.resetText, { color: theme.subtext }]}>Code shared with the wrong person? <ThemedText style={{ color: theme.primary, fontWeight: '600' }}>Get a new one</ThemedText></ThemedText>
-        </Pressable>
-      ) : null}
+    <View style={{ flex: 1, backgroundColor: theme.background }}>
+      <ScreenHeader title="Team" back />
+      <SettingsScroll>
+        {error ? <Notice tone="danger" icon="alert-circle-outline" text={error} /> : null}
 
-      <ThemedText style={[styles.heading, { color: theme.text }]}>Waiting to join</ThemedText>
-      {requests === null ? (
-        <ActivityIndicator color={theme.primary} style={styles.loadingSmall} />
-      ) : requests.length === 0 ? (
-        <ThemedText style={[styles.empty, { color: theme.subtext }]}>
-          No one is waiting. When someone asks to join with your code, they’ll show up here.
-        </ThemedText>
-      ) : (
-        requests.map((r) => (
-          <View key={r.id} style={[styles.request, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            <View style={styles.requestText}>
-              <ThemedText style={[styles.requestName, { color: theme.text }]}>{r.name}</ThemedText>
-              <ThemedText style={[styles.requestWhen, { color: theme.subtext }]}>Asked {ago(r.requestedAt)}</ThemedText>
-            </View>
-            {working === r.id ? (
+        <Group title="Your shop code" plain footer="New staff scan this code or type it in Rotara, then ask to join. You approve each person below.">
+          {code ? (
+            <ShopCodeCard code={code} storeName={storeName} />
+          ) : (
+            <View style={styles.loading}>
               <ActivityIndicator color={theme.primary} />
-            ) : (
-              <View style={styles.actions}>
-                <Pressable onPress={() => confirmDecline(r)} style={[styles.btn, { borderColor: theme.border }]} accessibilityRole="button" accessibilityLabel={`Decline ${r.name}`}>
-                  <ThemedText style={[styles.btnText, { color: theme.subtext }]}>Decline</ThemedText>
-                </Pressable>
-                <Pressable onPress={() => decide(r, true)} style={[styles.btn, { backgroundColor: theme.primary, borderColor: theme.primary }]} accessibilityRole="button" accessibilityLabel={`Approve ${r.name}`}>
-                  <ThemedText style={[styles.btnText, { color: '#FFF' }]}>Approve</ThemedText>
-                </Pressable>
-              </View>
-            )}
-          </View>
-        ))
-      )}
+            </View>
+          )}
+          {code ? (
+            <Pressable onPress={confirmReset} style={styles.reset} accessibilityRole="button">
+              <ThemedText style={[styles.resetText, { color: theme.primary }]}>Get a new code</ThemedText>
+            </Pressable>
+          ) : null}
+        </Group>
 
-      <ThemedText style={[styles.heading, { color: theme.text }]}>Or add someone yourself</ThemedText>
-      <ChoiceCard
-        icon="person-add-outline"
-        title="Add a staff member"
-        description="Type their name and choose their PIN on this phone."
-        onPress={() => router.push('/onboarding/join' as any)}
-      />
-    </StepScreen>
+        <Group title="Waiting to join">
+          {requests === null ? (
+            <Row icon="time-outline" title="Checking for requests" loading />
+          ) : requests.length === 0 ? (
+            <Row icon="checkmark-done-outline" tone="neutral" title="No one is waiting" subtitle="Requests to join show up here" />
+          ) : (
+            requests.map((r) => (
+              <Row
+                key={r.id}
+                icon="person-outline"
+                title={r.name}
+                subtitle={ago(r.requestedAt)}
+                loading={working === r.id}
+                right={
+                  <View style={styles.actions}>
+                    <Pressable
+                      onPress={() => confirmDecline(r)}
+                      style={[styles.btn, { borderColor: theme.border }]}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Decline ${r.name}`}
+                    >
+                      <ThemedText style={[styles.btnText, { color: theme.text }]}>Decline</ThemedText>
+                    </Pressable>
+                    <Pressable
+                      onPress={() => decide(r, true)}
+                      style={[styles.btn, { backgroundColor: theme.primary, borderColor: theme.primary }]}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Approve ${r.name}`}
+                    >
+                      <ThemedText style={[styles.btnText, { color: "#FFF" }]}>Approve</ThemedText>
+                    </Pressable>
+                  </View>
+                }
+              />
+            ))
+          )}
+        </Group>
+
+        <Group title="Add someone yourself">
+          <Row
+            icon="person-add-outline"
+            title="Add a staff member"
+            subtitle="Type their name and choose their PIN on this phone"
+            onPress={() => router.push("/onboarding/join" as any)}
+          />
+        </Group>
+      </SettingsScroll>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   loading: { height: 260, alignItems: 'center', justifyContent: 'center' },
   loadingSmall: { marginVertical: 16 },
-  reset: { alignItems: 'center', paddingVertical: 14 },
-  resetText: { fontSize: 14, textAlign: 'center' },
+  reset: { alignItems: 'center', paddingTop: 12 },
+  resetText: { fontSize: 15, fontWeight: '600' },
   heading: { fontSize: 18, fontWeight: '700', marginTop: 20, marginBottom: 12 },
   empty: { fontSize: 15, lineHeight: 22 },
   request: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 14, borderWidth: 1, marginBottom: 10 },
@@ -172,6 +182,6 @@ const styles = StyleSheet.create({
   requestName: { fontSize: 16, fontWeight: '600' },
   requestWhen: { fontSize: 13, marginTop: 2 },
   actions: { flexDirection: 'row', gap: 8 },
-  btn: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 10, borderWidth: 1.5 },
+  btn: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, borderWidth: 1 },
   btnText: { fontSize: 14, fontWeight: '600' },
 });

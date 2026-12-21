@@ -48,6 +48,7 @@ export default function SetUpShop() {
   const [createdStore, setCreatedStore] = useState('');
   const [signedIn, setSignedIn] = useState(false);
   const [shopCode, setShopCode] = useState('');
+  const [codeFailed, setCodeFailed] = useState(false);
 
   const shop = shopName.trim();
   const first = firstName(name);
@@ -95,6 +96,8 @@ export default function SetUpShop() {
       if (!res.data?.success) throw Object.assign(new Error(res.data?.error), { handled: true });
 
       const storeName: string = res.data.data?.user?.storeName || shop;
+      // The backend sends the new shop's code with the reply (older backends don't).
+      const codeFromSetup: string = res.data.data?.store?.shopCode || res.data.data?.user?.shopCode || '';
       await AsyncStorage.multiSet([
         ['admin_first_setup', 'completed'],
         ['onboarding_complete', 'true'],
@@ -108,7 +111,8 @@ export default function SetUpShop() {
         // Alert timing based on what they sell. Not essential, so a failure here is ignored.
         axios.put(`${API_BASE}/alerts/settings`, { thresholds }).catch(() => {});
         // The code staff use to find this shop.
-        getMyShopCode().then(setShopCode).catch(() => {});
+        if (codeFromSetup) setShopCode(codeFromSetup);
+        else getMyShopCode().then(setShopCode).catch(() => setCodeFailed(true));
       }
       setCreatedStore(storeName);
       setSignedIn(ok);
@@ -289,7 +293,21 @@ export default function SetUpShop() {
     >
       {signedIn && (
         <>
-          {shopCode ? <ShopCodeCard code={shopCode} storeName={createdStore} /> : null}
+          {shopCode ? (
+            <ShopCodeCard code={shopCode} storeName={createdStore} />
+          ) : codeFailed ? (
+            <ThemedText style={[styles.codeNote, { color: theme.subtext }]}>
+              Couldn’t load it just now. You’ll find it any time in Settings, under Team.
+            </ThemedText>
+          ) : (
+            // Same size as the code card, so nothing jumps when the code arrives.
+            <View
+              style={[styles.codeLoading, { backgroundColor: theme.surface, borderColor: theme.border }]}
+              accessibilityLabel="Loading your shop code"
+            >
+              <ActivityIndicator color={theme.primary} />
+            </View>
+          )}
           <ThemedText style={[styles.next, { color: theme.subtext }]}>A good place to start:</ThemedText>
           <ChoiceCard
             icon="scan-outline"
@@ -319,4 +337,6 @@ const styles = StyleSheet.create({
   busy: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, marginTop: 24 },
   busyText: { fontSize: 15 },
   next: { fontSize: 14, marginTop: 24, marginBottom: 12 },
+  codeLoading: { borderWidth: 1, borderRadius: 16, height: 340, alignItems: 'center', justifyContent: 'center' },
+  codeNote: { fontSize: 15, lineHeight: 22 },
 });

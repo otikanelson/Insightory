@@ -15,6 +15,7 @@ import {
 } from "react-native";
 import { useTheme } from "../../../context/ThemeContext";
 import { ThemedText } from '../../../components/ThemedText';
+import { ScreenHeader } from "../../../components/ScreenHeader";
 
 interface SaleRecord {
   _id: string;
@@ -117,6 +118,8 @@ export default function ProductSalesDetails() {
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
+      <ScreenHeader title="Sales history" back />
+
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         refreshControl={
@@ -128,23 +131,6 @@ export default function ProductSalesDetails() {
         }
       >
         {/* Header */}
-        <View style={styles.header}>
-          <Pressable
-            onPress={() => router.back()}
-            style={[styles.backBtn, { backgroundColor: theme.surface }]}
-          >
-            <Ionicons name="arrow-back" size={24} color={theme.text} />
-          </Pressable>
-          
-          <View style={styles.headerInfo}>
-            <ThemedText style={[styles.headerLabel, { color: theme.primary }]}>
-              SALES_ANALYTICS
-            </ThemedText>
-            <ThemedText style={[styles.headerTitle, { color: theme.text }]}>
-              Sales History
-            </ThemedText>
-          </View>
-        </View>
 
         {/* Product Info Card */}
         {product && (
@@ -302,7 +288,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     padding: 20,
-    paddingTop: 60,
+    paddingTop: 8,
     paddingBottom: 100,
   },
   loadingContainer: {

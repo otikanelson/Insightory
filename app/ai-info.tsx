@@ -13,6 +13,7 @@ import {
 import { AIStatusIndicator } from '../components/AIStatusIndicator';
 import { ThemedText } from '../components/ThemedText';
 import { useTheme } from '../context/ThemeContext';
+import { ScreenHeader } from "../components/ScreenHeader";
 
 export default function AIInfoScreen() {
   const router = useRouter();
@@ -41,15 +42,7 @@ export default function AIInfoScreen() {
     <View style={{ flex: 1, backgroundColor: theme.background }}>
       <View style={[styles.container, { backgroundColor: theme.background }]}>
         {/* Header */}
-      <View style={[styles.header, { backgroundColor: theme.surface }]}>
-        <Pressable onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={24} color={theme.text} />
-        </Pressable>
-        <ThemedText style={[styles.headerTitle, { color: theme.text }]}>
-          AI Predictions
-        </ThemedText>
-        <View style={{ width: 40 }} />
-      </View>
+      <ScreenHeader title="How predictions work" back />
 
       <ScrollView
         style={styles.content}
