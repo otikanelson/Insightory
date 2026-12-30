@@ -2,7 +2,7 @@
   "expo": {
     "name": "Rotara",
     "slug": "stockq",
-    "version": "16.0.0",
+    "version": "17.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/favicon.png",
     "backgroundColor": "#080B18",
@@ -22,10 +22,12 @@
         "foregroundImage": "./assets/images/icon.png"
       },
       "package": "com.son_the_nel.Inventory",
-      "versionCode": 16,
+      "versionCode": 17,
       "permissions": [
         "android.permission.INTERNET",
-        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.ACCESS_NETWORK_STATE"
+      ],
+      "blockedPermissions": [
         "android.permission.RECORD_AUDIO"
       ]
     },

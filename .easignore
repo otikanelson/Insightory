@@ -1,3 +1,43 @@
-# Ignore local environment file during EAS builds
-# This prevents .env.local from overriding production environment variables
-.env.local
+# What EAS leaves out when it uploads the project to build the app.
+# EAS reads this file INSTEAD of .gitignore, so anything private or generated must be listed here too.
+
+# Private: environment files and signing keys
+.env
+.env.*
+*.jks
+*.keystore
+*.p8
+*.p12
+*.key
+*.pem
+*.mobileprovision
+credentials.json
+*service-account*.json
+
+# Not part of the phone app
+/backend/
+/admin/
+/website/
+
+# Generated native folders. If one is uploaded, EAS builds from it and ignores the version in app.json.
+/android/
+/ios/
+
+# Dependencies, caches and build output
+node_modules/
+.expo/
+.kotlin/
+.next/
+.vscode/
+/dist/
+/web-build/
+.metro-health-check*
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+*.tsbuildinfo
+*.orig.*
+.DS_Store
+*.patch
+*.apk
+*.aab
