@@ -27,6 +27,9 @@ import { ScreenHeader } from "../../components/ScreenHeader";
 import { useProducts } from "../../hooks/useProducts";
 import { useAIStatus } from "../../hooks/useAIStatus";
 
+// Tallest bar in the Sales trend chart: the 100-point chart less room for the day labels.
+const TREND_BAR_MAX = 82;
+
 export default function AdminStats() {
   const { theme } = useTheme();
   const { products } = useProducts();
@@ -542,18 +545,18 @@ export default function AdminStats() {
             Sales trend
           </ThemedText>
           <View style={styles.chartContainer}>
-            {salesTrends.chartData.slice(-7).map((day: any, index: number) => {
-              const maxSales = Math.max(
-                ...salesTrends.chartData.map((d: any) => d.sales),
-              );
-              const height = maxSales > 0 ? (day.sales / maxSales) * 100 : 0;
+            {salesTrends.chartData.slice(-7).map((day: any, index: number, shown: any[]) => {
+              // Height in points, not a percentage: a percentage needs a parent with a set height,
+              // and chartBar has none, so every bar came out flat.
+              const maxSales = Math.max(...shown.map((d: any) => d.sales));
+              const height = maxSales > 0 ? (day.sales / maxSales) * TREND_BAR_MAX : 0;
               return (
                 <View key={index} style={styles.chartBar}>
                   <View
                     style={[
                       styles.chartBarFill,
                       {
-                        height: `${Math.max(height, 2)}%`,
+                        height: Math.max(height, 3),
                         backgroundColor: theme.primary,
                       },
                     ]}

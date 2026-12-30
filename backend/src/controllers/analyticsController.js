@@ -111,14 +111,25 @@ exports.getAllSales = async (req, res) => {
   }
 };
 
+// The time zone the app asked for, or UTC if it sent none or one we don't know.
+const timeZoneOrUtc = (tz) => {
+  if (typeof tz !== 'string' || !tz) return 'UTC';
+  try {
+    return new Intl.DateTimeFormat('en', { timeZone: tz }).resolvedOptions().timeZone;
+  } catch {
+    return 'UTC';
+  }
+};
+
 /**
  * @desc    Get sales trends (for charts)
  * @route   GET /api/analytics/sales-trends
+ * @query   ?days=30&tz=Africa/Lagos  (tz decides where each day starts; UTC without it)
  * @access  Admin
  */
 exports.getSalesTrends = async (req, res) => {
   try {
-    const { days = 30 } = req.query;
+    const { days = 30, tz } = req.query;
     
     const startDate = new Date();
     startDate.setDate(startDate.getDate() - parseInt(days));
@@ -137,7 +148,7 @@ exports.getSalesTrends = async (req, res) => {
       {
         $group: {
           _id: {
-            $dateToString: { format: '%Y-%m-%d', date: '$saleDate' }
+            $dateToString: { format: '%Y-%m-%d', date: '$saleDate', timezone: timeZoneOrUtc(tz) }
           },
           totalSales: { $sum: '$totalAmount' },
           totalUnits: { $sum: '$quantitySold' },

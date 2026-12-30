@@ -24,6 +24,7 @@ import Toast from "react-native-toast-message";
 import { AddProductModal } from "../../components/AddProductModal";
 import { ModalToast, useModalToast } from "../../components/ModalToast";
 import { markSaleCompleted } from "../../utils/saleHandoff";
+import { EMPTY_TOTALS, fetchSalesTotals, SalesTotals } from "../../utils/salesTotals";
 import { PendingJoinBanner } from "../../components/PendingJoinBanner";
 import { DisabledFeatureOverlay } from "../../components/DisabledFeatureOverlay";
 import { useTheme } from "../../context/ThemeContext";
@@ -52,12 +53,8 @@ interface SaleRecord {
   };
 }
 
-interface RevenueStats {
-  today: number;
-  week: number;
-  month: number;
-  totalSales: number;
-}
+// The history list shows this many sales at most. Totals come from the server, not from this list.
+const HISTORY_LIMIT = 100;
 
 export default function AdminSales() {
   const { theme, isDark } = useTheme();
@@ -82,12 +79,7 @@ export default function AdminSales() {
   const sheetToast = useModalToast();
   const { user, role, isAuthenticated, loading: authLoading } = useAuth();
   const [salesHistory, setSalesHistory] = useState<SaleRecord[]>([]);
-  const [revenueStats, setRevenueStats] = useState<RevenueStats>({
-    today: 0,
-    week: 0,
-    month: 0,
-    totalSales: 0
-  });
+  const [totals, setTotals] = useState<SalesTotals>(EMPTY_TOTALS);
   const [loadingHistory, setLoadingHistory] = useState(false);
   const [selectedSale, setSelectedSale] = useState<SaleRecord | null>(null);
   const [showSaleDetails, setShowSaleDetails] = useState(false);
@@ -98,9 +90,11 @@ export default function AdminSales() {
   const fetchSalesHistory = async () => {
     setLoadingHistory(true);
     try {
-      const response = await axios.get(
-        `${API_BASE}/analytics/all-sales?limit=100&days=365`
-      );
+      const [response, sums] = await Promise.all([
+        axios.get(`${API_BASE}/analytics/all-sales?limit=${HISTORY_LIMIT}&days=365`),
+        fetchSalesTotals(),
+      ]);
+      setTotals(sums);
       if (response.data.success) {
         const salesData = response.data.data?.sales || response.data.data || [];
         const sales: SaleRecord[] = salesData.map((sale: any) => ({
@@ -115,17 +109,6 @@ export default function AdminSales() {
           paymentMethod: sale.paymentMethod || 'cash'
         }));
         setSalesHistory(sales);
-        const now = new Date();
-        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-        const weekStart = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-        const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-        const stats = {
-          today: sales.filter(s => new Date(s.saleDate) >= todayStart).reduce((sum, s) => sum + (s.totalAmount || 0), 0),
-          week: sales.filter(s => new Date(s.saleDate) >= weekStart).reduce((sum, s) => sum + (s.totalAmount || 0), 0),
-          month: sales.filter(s => new Date(s.saleDate) >= monthStart).reduce((sum, s) => sum + (s.totalAmount || 0), 0),
-          totalSales: sales.length
-        };
-        setRevenueStats(stats);
       }
     } catch (error) {
       console.error('Error fetching sales history:', error);
@@ -229,21 +212,12 @@ export default function AdminSales() {
     return date.toLocaleDateString('en-NG', { day: 'numeric', month: 'short' });
   };
 
-  // Build last-7-days bar chart data from salesHistory
-  const getWeeklyChartData = () => {
-    const days: { label: string; value: number }[] = [];
-    for (let i = 6; i >= 0; i--) {
-      const d = new Date();
-      d.setDate(d.getDate() - i);
-      const start = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-      const end = new Date(start.getTime() + 86400000);
-      const total = salesHistory
-        .filter(s => { const sd = new Date(s.saleDate); return sd >= start && sd < end; })
-        .reduce((sum, s) => sum + s.totalAmount, 0);
-      days.push({ label: i === 0 ? 'Today' : d.toLocaleDateString('en-NG', { weekday: 'short' }), value: total });
-    }
-    return days;
-  };
+  // The last-7-days bars, oldest first
+  const getWeeklyChartData = () =>
+    totals.last7.map((day, i) => ({
+      label: i === totals.last7.length - 1 ? 'Today' : day.date.toLocaleDateString('en-NG', { weekday: 'short' }),
+      value: day.total,
+    }));
 
   const renderSaleItem = ({ item }: { item: SaleRecord }) => (
     <Pressable
@@ -295,11 +269,7 @@ export default function AdminSales() {
     const chartData = getWeeklyChartData();
     const maxVal = Math.max(...chartData.map((d) => d.value), 1);
     const recentSales = salesHistory.slice(0, 5);
-    const now = new Date();
-    const todayCount = salesHistory.filter((s) => {
-      const d = new Date(s.saleDate);
-      return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
-    }).length;
+    const todayCount = totals.todayCount;
 
     // What the owner should look at, and nothing when all is well.
     const expiring = inventoryStats?.expiringSoonCount ?? 0;
@@ -333,7 +303,7 @@ export default function AdminSales() {
         <View {...heroTarget} style={[styles.hero, { backgroundColor: theme.primary }]}>
           <ThemedText style={styles.heroLabel}>Sold today</ThemedText>
           <ThemedText style={styles.heroValue} adjustsFontSizeToFit numberOfLines={1}>
-            {formatCurrency(revenueStats.today)}
+            {formatCurrency(totals.today)}
           </ThemedText>
           <ThemedText style={styles.heroMeta}>
             {todayCount === 0 ? "No sales yet today" : `${todayCount} ${todayCount === 1 ? "sale" : "sales"} today`}
@@ -341,12 +311,12 @@ export default function AdminSales() {
           <View style={styles.heroSplit}>
             <View style={{ flex: 1 }}>
               <ThemedText style={styles.heroSmallLabel}>This week</ThemedText>
-              <ThemedText style={styles.heroSmallValue}>{formatCurrencyShort(revenueStats.week)}</ThemedText>
+              <ThemedText style={styles.heroSmallValue}>{formatCurrencyShort(totals.week)}</ThemedText>
             </View>
             <View style={styles.heroDivider} />
             <View style={{ flex: 1, paddingLeft: 16 }}>
               <ThemedText style={styles.heroSmallLabel}>This month</ThemedText>
-              <ThemedText style={styles.heroSmallValue}>{formatCurrencyShort(revenueStats.month)}</ThemedText>
+              <ThemedText style={styles.heroSmallValue}>{formatCurrencyShort(totals.month)}</ThemedText>
             </View>
           </View>
         </View>
@@ -354,7 +324,7 @@ export default function AdminSales() {
         {/* Last 7 days */}
         <Group
           title="Last 7 days"
-          right={<ThemedText style={[styles.groupValue, { color: theme.subtext }]}>{formatCurrencyShort(revenueStats.week)}</ThemedText>}
+          right={<ThemedText style={[styles.groupValue, { color: theme.subtext }]}>{formatCurrencyShort(totals.week)}</ThemedText>}
         >
           <View style={styles.chartBody}>
             <View style={styles.barChart}>
@@ -564,8 +534,12 @@ export default function AdminSales() {
         refreshControl={<RefreshControl refreshing={loadingHistory} onRefresh={fetchSalesHistory} tintColor={theme.primary} />}
       >
         <Group
-          title={`${revenueStats.totalSales} ${revenueStats.totalSales === 1 ? "sale" : "sales"}`}
-          right={<ThemedText style={[styles.groupValue, { color: theme.subtext }]}>{formatCurrencyShort(revenueStats.month)} this month</ThemedText>}
+          title={
+            salesHistory.length >= HISTORY_LIMIT
+              ? `Latest ${HISTORY_LIMIT} sales`
+              : `${salesHistory.length} ${salesHistory.length === 1 ? "sale" : "sales"}`
+          }
+          right={<ThemedText style={[styles.groupValue, { color: theme.subtext }]}>{formatCurrencyShort(totals.month)} this month</ThemedText>}
         >
           {loadingHistory && salesHistory.length === 0 ? (
             <Row icon="receipt-outline" title="Loading sales" loading />

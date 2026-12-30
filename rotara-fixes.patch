@@ -1,0 +1,477 @@
+diff --git a/app/(tabs)/FEFO.tsx b/app/(tabs)/FEFO.tsx
+index 37443d2..3e84ba5 100644
+--- a/app/(tabs)/FEFO.tsx
++++ b/app/(tabs)/FEFO.tsx
+@@ -44,34 +44,37 @@ export default function FEFOScreen() {
+     }, [refresh]),
+   );
+ 
++  // Whole days on the calendar: 0 is today, 1 is tomorrow, below 0 is past its date.
++  // Matches the date printed on the row, whatever time of day it is.
++  const calendarDaysLeft = (expiryDate: string): number => {
++    const now = new Date();
++    const exp = new Date(expiryDate);
++    const midnight = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
++    return Math.round((midnight(exp) - midnight(now)) / (1000 * 60 * 60 * 24));
++  };
++
+   // Helper function to format time remaining in a readable way
+   const formatTimeRemaining = (days: number): string => {
+-    if (days < 0) return "EXPIRED";
++    const count = (n: number, unit: string) => `${n} ${unit}${n === 1 ? "" : "s"}`;
++
++    if (days < 0) return "Expired";
++    if (days < 1) return "Expires today";
+ 
+     // Less than 14 days: show in days
+-    if (days < 14) {
+-      return `${days}d_REMAINING`;
+-    }
++    if (days < 14) return `${count(days, "day")} left`;
+ 
+     // Less than 60 days: show in weeks
+-    if (days < 60) {
+-      const weeks = Math.floor(days / 7);
+-      return `${weeks}w_REMAINING`;
+-    }
++    if (days < 60) return `${count(Math.floor(days / 7), "week")} left`;
+ 
+     // Less than 365 days: show in months
+-    if (days < 365) {
+-      const months = Math.floor(days / 30);
+-      return `${months}mo_REMAINING`;
+-    }
++    if (days < 365) return `${count(Math.floor(days / 30), "month")} left`;
+ 
+     // 365 days or more: show in years
+     const years = Math.floor(days / 365);
+     const remainingMonths = Math.floor((days % 365) / 30);
+-    if (remainingMonths > 0) {
+-      return `${years}y ${remainingMonths}mo_REMAINING`;
+-    }
+-    return `${years}y_REMAINING`;
++    return remainingMonths > 0
++      ? `${count(years, "year")}, ${count(remainingMonths, "month")} left`
++      : `${count(years, "year")} left`;
+   };
+ 
+   // Fetch predictions for all perishable products
+@@ -300,7 +303,7 @@ export default function FEFOScreen() {
+           const statusColor =
+             sortByAI ?
+               getRiskColor(item.urgencyScore)
+-            : getStatusColor(item.daysLeft);
++            : getStatusColor(calendarDaysLeft(item.expiryDate));
+ 
+           return (
+             <Pressable
+@@ -337,7 +340,7 @@ export default function FEFOScreen() {
+                         <ThemedText
+                           style={[styles.daysCounter, { color: statusColor }]}
+                         >
+-                          URGENCY_{item.urgencyScore}/100
++                          Urgency {item.urgencyScore}/100
+                         </ThemedText>
+                         <ThemedText
+                           style={[
+@@ -345,13 +348,13 @@ export default function FEFOScreen() {
+                             { color: theme.subtext },
+                           ]}
+                         >
+-                          {formatTimeRemaining(item.daysLeft)}
++                          {formatTimeRemaining(calendarDaysLeft(item.expiryDate))}
+                         </ThemedText>
+                       </>
+                     : <ThemedText
+                         style={[styles.daysCounter, { color: statusColor }]}
+                       >
+-                        {formatTimeRemaining(item.daysLeft)}
++                        {formatTimeRemaining(calendarDaysLeft(item.expiryDate))}
+                       </ThemedText>
+                     }
+                   </View>
+diff --git a/app/(tabs)/index.tsx b/app/(tabs)/index.tsx
+index 1cae440..be8a8a8 100644
+--- a/app/(tabs)/index.tsx
++++ b/app/(tabs)/index.tsx
+@@ -14,6 +14,7 @@ import { useAIPredictions } from "../../hooks/useAIPredictions";
+ import { useAlerts } from "../../hooks/useAlerts";
+ import { useAnalytics } from "../../hooks/useAnalytics";
+ import { useProducts } from "../../hooks/useProducts";
++import { EMPTY_TOTALS, fetchSalesTotals, SalesTotals } from "../../utils/salesTotals";
+ 
+ interface SaleRecord {
+   _id: string;
+@@ -77,15 +78,20 @@ export default function HomeScreen() {
+   const { dashboardData, loading: analyticsLoading, refresh: refreshAnalytics } = useAnalytics();
+   const { quickInsights } = useAIPredictions({ enableWebSocket: true, autoFetch: true });
+ 
+-  const [sales, setSales] = useState<SaleRecord[]>([]);
++  const [recent, setRecent] = useState<SaleRecord[]>([]);
++  const [totals, setTotals] = useState<SalesTotals>(EMPTY_TOTALS);
+   const [salesLoaded, setSalesLoaded] = useState(false);
+   const [showPredictions, setShowPredictions] = useState(false);
+ 
+   const fetchSales = useCallback(async () => {
+     if (!canSell) return;
+     try {
+-      const res = await axios.get(`${API_BASE}/analytics/all-sales?limit=100&days=7`);
+-      if (res.data.success) setSales(res.data.data?.sales || res.data.data || []);
++      const [list, sums] = await Promise.all([
++        axios.get(`${API_BASE}/analytics/all-sales?limit=5&days=7`),
++        fetchSalesTotals(),
++      ]);
++      if (list.data.success) setRecent(list.data.data?.sales || list.data.data || []);
++      setTotals(sums);
+     } catch (error) {
+       console.error("Error fetching sales:", error);
+     } finally {
+@@ -110,12 +116,6 @@ export default function HomeScreen() {
+   }, [isAuthenticated, refreshProducts, refreshAlerts, refreshAnalytics, fetchSales]);
+ 
+   // ---- figures ----
+-  const today = startOfToday();
+-  const todaysSales = sales.filter((s) => new Date(s.saleDate) >= today);
+-  const todayTotal = todaysSales.reduce((sum, s) => sum + (s.totalAmount || 0), 0);
+-  const weekTotal = sales.reduce((sum, s) => sum + (s.totalAmount || 0), 0);
+-  const recent = sales.slice(0, 5);
+-
+   const expiring = inventoryStats?.expiringSoonCount ?? 0;
+   const outOfStock = inventoryStats?.outOfStockCount ?? 0;
+   const lowStock = inventoryStats?.lowStockCount ?? 0;
+@@ -207,11 +207,11 @@ export default function HomeScreen() {
+             <>
+               <ThemedText style={styles.heroLabel}>Sold today</ThemedText>
+               <ThemedText style={styles.heroValue} adjustsFontSizeToFit numberOfLines={1}>
+-                {naira(todayTotal)}
++                {naira(totals.today)}
+               </ThemedText>
+               <ThemedText style={styles.heroMeta}>
+-                {todaysSales.length > 0
+-                  ? `${todaysSales.length} ${todaysSales.length === 1 ? "sale" : "sales"} today, ${naira(weekTotal)} this week`
++                {totals.todayCount > 0
++                  ? `${totals.todayCount} ${totals.todayCount === 1 ? "sale" : "sales"} today, ${naira(totals.week)} this week`
+                   : salesLoaded
+                     ? "No sales yet today"
+                     : " "}
+diff --git a/app/admin/sales.tsx b/app/admin/sales.tsx
+index bd31f7d..b84a60b 100644
+--- a/app/admin/sales.tsx
++++ b/app/admin/sales.tsx
+@@ -24,6 +24,7 @@ import Toast from "react-native-toast-message";
+ import { AddProductModal } from "../../components/AddProductModal";
+ import { ModalToast, useModalToast } from "../../components/ModalToast";
+ import { markSaleCompleted } from "../../utils/saleHandoff";
++import { EMPTY_TOTALS, fetchSalesTotals, SalesTotals } from "../../utils/salesTotals";
+ import { PendingJoinBanner } from "../../components/PendingJoinBanner";
+ import { DisabledFeatureOverlay } from "../../components/DisabledFeatureOverlay";
+ import { useTheme } from "../../context/ThemeContext";
+@@ -52,12 +53,8 @@ interface SaleRecord {
+   };
+ }
+ 
+-interface RevenueStats {
+-  today: number;
+-  week: number;
+-  month: number;
+-  totalSales: number;
+-}
++// The history list shows this many sales at most. Totals come from the server, not from this list.
++const HISTORY_LIMIT = 100;
+ 
+ export default function AdminSales() {
+   const { theme, isDark } = useTheme();
+@@ -82,12 +79,7 @@ export default function AdminSales() {
+   const sheetToast = useModalToast();
+   const { user, role, isAuthenticated, loading: authLoading } = useAuth();
+   const [salesHistory, setSalesHistory] = useState<SaleRecord[]>([]);
+-  const [revenueStats, setRevenueStats] = useState<RevenueStats>({
+-    today: 0,
+-    week: 0,
+-    month: 0,
+-    totalSales: 0
+-  });
++  const [totals, setTotals] = useState<SalesTotals>(EMPTY_TOTALS);
+   const [loadingHistory, setLoadingHistory] = useState(false);
+   const [selectedSale, setSelectedSale] = useState<SaleRecord | null>(null);
+   const [showSaleDetails, setShowSaleDetails] = useState(false);
+@@ -98,9 +90,11 @@ export default function AdminSales() {
+   const fetchSalesHistory = async () => {
+     setLoadingHistory(true);
+     try {
+-      const response = await axios.get(
+-        `${API_BASE}/analytics/all-sales?limit=100&days=365`
+-      );
++      const [response, sums] = await Promise.all([
++        axios.get(`${API_BASE}/analytics/all-sales?limit=${HISTORY_LIMIT}&days=365`),
++        fetchSalesTotals(),
++      ]);
++      setTotals(sums);
+       if (response.data.success) {
+         const salesData = response.data.data?.sales || response.data.data || [];
+         const sales: SaleRecord[] = salesData.map((sale: any) => ({
+@@ -115,17 +109,6 @@ export default function AdminSales() {
+           paymentMethod: sale.paymentMethod || 'cash'
+         }));
+         setSalesHistory(sales);
+-        const now = new Date();
+-        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+-        const weekStart = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+-        const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+-        const stats = {
+-          today: sales.filter(s => new Date(s.saleDate) >= todayStart).reduce((sum, s) => sum + (s.totalAmount || 0), 0),
+-          week: sales.filter(s => new Date(s.saleDate) >= weekStart).reduce((sum, s) => sum + (s.totalAmount || 0), 0),
+-          month: sales.filter(s => new Date(s.saleDate) >= monthStart).reduce((sum, s) => sum + (s.totalAmount || 0), 0),
+-          totalSales: sales.length
+-        };
+-        setRevenueStats(stats);
+       }
+     } catch (error) {
+       console.error('Error fetching sales history:', error);
+@@ -229,21 +212,12 @@ export default function AdminSales() {
+     return date.toLocaleDateString('en-NG', { day: 'numeric', month: 'short' });
+   };
+ 
+-  // Build last-7-days bar chart data from salesHistory
+-  const getWeeklyChartData = () => {
+-    const days: { label: string; value: number }[] = [];
+-    for (let i = 6; i >= 0; i--) {
+-      const d = new Date();
+-      d.setDate(d.getDate() - i);
+-      const start = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+-      const end = new Date(start.getTime() + 86400000);
+-      const total = salesHistory
+-        .filter(s => { const sd = new Date(s.saleDate); return sd >= start && sd < end; })
+-        .reduce((sum, s) => sum + s.totalAmount, 0);
+-      days.push({ label: i === 0 ? 'Today' : d.toLocaleDateString('en-NG', { weekday: 'short' }), value: total });
+-    }
+-    return days;
+-  };
++  // The last-7-days bars, oldest first
++  const getWeeklyChartData = () =>
++    totals.last7.map((day, i) => ({
++      label: i === totals.last7.length - 1 ? 'Today' : day.date.toLocaleDateString('en-NG', { weekday: 'short' }),
++      value: day.total,
++    }));
+ 
+   const renderSaleItem = ({ item }: { item: SaleRecord }) => (
+     <Pressable
+@@ -295,11 +269,7 @@ export default function AdminSales() {
+     const chartData = getWeeklyChartData();
+     const maxVal = Math.max(...chartData.map((d) => d.value), 1);
+     const recentSales = salesHistory.slice(0, 5);
+-    const now = new Date();
+-    const todayCount = salesHistory.filter((s) => {
+-      const d = new Date(s.saleDate);
+-      return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+-    }).length;
++    const todayCount = totals.todayCount;
+ 
+     // What the owner should look at, and nothing when all is well.
+     const expiring = inventoryStats?.expiringSoonCount ?? 0;
+@@ -333,7 +303,7 @@ export default function AdminSales() {
+         <View {...heroTarget} style={[styles.hero, { backgroundColor: theme.primary }]}>
+           <ThemedText style={styles.heroLabel}>Sold today</ThemedText>
+           <ThemedText style={styles.heroValue} adjustsFontSizeToFit numberOfLines={1}>
+-            {formatCurrency(revenueStats.today)}
++            {formatCurrency(totals.today)}
+           </ThemedText>
+           <ThemedText style={styles.heroMeta}>
+             {todayCount === 0 ? "No sales yet today" : `${todayCount} ${todayCount === 1 ? "sale" : "sales"} today`}
+@@ -341,12 +311,12 @@ export default function AdminSales() {
+           <View style={styles.heroSplit}>
+             <View style={{ flex: 1 }}>
+               <ThemedText style={styles.heroSmallLabel}>This week</ThemedText>
+-              <ThemedText style={styles.heroSmallValue}>{formatCurrencyShort(revenueStats.week)}</ThemedText>
++              <ThemedText style={styles.heroSmallValue}>{formatCurrencyShort(totals.week)}</ThemedText>
+             </View>
+             <View style={styles.heroDivider} />
+             <View style={{ flex: 1, paddingLeft: 16 }}>
+               <ThemedText style={styles.heroSmallLabel}>This month</ThemedText>
+-              <ThemedText style={styles.heroSmallValue}>{formatCurrencyShort(revenueStats.month)}</ThemedText>
++              <ThemedText style={styles.heroSmallValue}>{formatCurrencyShort(totals.month)}</ThemedText>
+             </View>
+           </View>
+         </View>
+@@ -354,7 +324,7 @@ export default function AdminSales() {
+         {/* Last 7 days */}
+         <Group
+           title="Last 7 days"
+-          right={<ThemedText style={[styles.groupValue, { color: theme.subtext }]}>{formatCurrencyShort(revenueStats.week)}</ThemedText>}
++          right={<ThemedText style={[styles.groupValue, { color: theme.subtext }]}>{formatCurrencyShort(totals.week)}</ThemedText>}
+         >
+           <View style={styles.chartBody}>
+             <View style={styles.barChart}>
+@@ -564,8 +534,12 @@ export default function AdminSales() {
+         refreshControl={<RefreshControl refreshing={loadingHistory} onRefresh={fetchSalesHistory} tintColor={theme.primary} />}
+       >
+         <Group
+-          title={`${revenueStats.totalSales} ${revenueStats.totalSales === 1 ? "sale" : "sales"}`}
+-          right={<ThemedText style={[styles.groupValue, { color: theme.subtext }]}>{formatCurrencyShort(revenueStats.month)} this month</ThemedText>}
++          title={
++            salesHistory.length >= HISTORY_LIMIT
++              ? `Latest ${HISTORY_LIMIT} sales`
++              : `${salesHistory.length} ${salesHistory.length === 1 ? "sale" : "sales"}`
++          }
++          right={<ThemedText style={[styles.groupValue, { color: theme.subtext }]}>{formatCurrencyShort(totals.month)} this month</ThemedText>}
+         >
+           {loadingHistory && salesHistory.length === 0 ? (
+             <Row icon="receipt-outline" title="Loading sales" loading />
+diff --git a/app/admin/stats.tsx b/app/admin/stats.tsx
+index 1b5e378..8747ff8 100644
+--- a/app/admin/stats.tsx
++++ b/app/admin/stats.tsx
+@@ -27,6 +27,9 @@ import { ScreenHeader } from "../../components/ScreenHeader";
+ import { useProducts } from "../../hooks/useProducts";
+ import { useAIStatus } from "../../hooks/useAIStatus";
+ 
++// Tallest bar in the Sales trend chart: the 100-point chart less room for the day labels.
++const TREND_BAR_MAX = 82;
++
+ export default function AdminStats() {
+   const { theme } = useTheme();
+   const { products } = useProducts();
+@@ -542,18 +545,18 @@ export default function AdminStats() {
+             Sales trend
+           </ThemedText>
+           <View style={styles.chartContainer}>
+-            {salesTrends.chartData.slice(-7).map((day: any, index: number) => {
+-              const maxSales = Math.max(
+-                ...salesTrends.chartData.map((d: any) => d.sales),
+-              );
+-              const height = maxSales > 0 ? (day.sales / maxSales) * 100 : 0;
++            {salesTrends.chartData.slice(-7).map((day: any, index: number, shown: any[]) => {
++              // Height in points, not a percentage: a percentage needs a parent with a set height,
++              // and chartBar has none, so every bar came out flat.
++              const maxSales = Math.max(...shown.map((d: any) => d.sales));
++              const height = maxSales > 0 ? (day.sales / maxSales) * TREND_BAR_MAX : 0;
+               return (
+                 <View key={index} style={styles.chartBar}>
+                   <View
+                     style={[
+                       styles.chartBarFill,
+                       {
+-                        height: `${Math.max(height, 2)}%`,
++                        height: Math.max(height, 3),
+                         backgroundColor: theme.primary,
+                       },
+                     ]}
+diff --git a/backend/src/controllers/analyticsController.js b/backend/src/controllers/analyticsController.js
+index 2c209eb..a42db0e 100644
+--- a/backend/src/controllers/analyticsController.js
++++ b/backend/src/controllers/analyticsController.js
+@@ -111,14 +111,25 @@ exports.getAllSales = async (req, res) => {
+   }
+ };
+ 
++// The time zone the app asked for, or UTC if it sent none or one we don't know.
++const timeZoneOrUtc = (tz) => {
++  if (typeof tz !== 'string' || !tz) return 'UTC';
++  try {
++    return new Intl.DateTimeFormat('en', { timeZone: tz }).resolvedOptions().timeZone;
++  } catch {
++    return 'UTC';
++  }
++};
++
+ /**
+  * @desc    Get sales trends (for charts)
+  * @route   GET /api/analytics/sales-trends
++ * @query   ?days=30&tz=Africa/Lagos  (tz decides where each day starts; UTC without it)
+  * @access  Admin
+  */
+ exports.getSalesTrends = async (req, res) => {
+   try {
+-    const { days = 30 } = req.query;
++    const { days = 30, tz } = req.query;
+     
+     const startDate = new Date();
+     startDate.setDate(startDate.getDate() - parseInt(days));
+@@ -137,7 +148,7 @@ exports.getSalesTrends = async (req, res) => {
+       {
+         $group: {
+           _id: {
+-            $dateToString: { format: '%Y-%m-%d', date: '$saleDate' }
++            $dateToString: { format: '%Y-%m-%d', date: '$saleDate', timezone: timeZoneOrUtc(tz) }
+           },
+           totalSales: { $sum: '$totalAmount' },
+           totalUnits: { $sum: '$quantitySold' },
+diff --git a/utils/salesTotals.ts b/utils/salesTotals.ts
+new file mode 100644
+index 0000000..16b2f45
+--- /dev/null
++++ b/utils/salesTotals.ts
+@@ -0,0 +1,73 @@
++import { API_BASE } from "@/config/api";
++import axios from "axios";
++
++export interface DaySales {
++  date: Date;
++  total: number;
++  count: number;
++}
++
++export interface SalesTotals {
++  today: number;
++  todayCount: number;
++  /** Today and the six days before it. */
++  week: number;
++  /** Since the 1st of this month. */
++  month: number;
++  /** Oldest first, today last. Days without sales are included as zero. */
++  last7: DaySales[];
++}
++
++interface TrendDay {
++  date: string; // "2026-12-30"
++  sales: number;
++  transactions: number;
++}
++
++export const EMPTY_TOTALS: SalesTotals = { today: 0, todayCount: 0, week: 0, month: 0, last7: [] };
++
++/** "2026-12-30" for a date on this phone's clock, the way the server names each day. */
++const dayKey = (d: Date) =>
++  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
++
++function deviceTimeZone(): string | undefined {
++  try {
++    return Intl.DateTimeFormat().resolvedOptions().timeZone || undefined;
++  } catch {
++    return undefined;
++  }
++}
++
++export function totalsFromDays(days: TrendDay[], now = new Date()): SalesTotals {
++  const byDay = new Map(days.map((d) => [d.date, d]));
++
++  const last7: DaySales[] = [];
++  for (let i = 6; i >= 0; i--) {
++    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
++    const day = byDay.get(dayKey(date));
++    last7.push({ date, total: day?.sales || 0, count: day?.transactions || 0 });
++  }
++
++  const thisMonth = dayKey(now).slice(0, 7);
++  return {
++    today: last7[6].total,
++    todayCount: last7[6].count,
++    week: last7.reduce((sum, d) => sum + d.total, 0),
++    month: days.filter((d) => d.date.startsWith(thisMonth)).reduce((sum, d) => sum + (d.sales || 0), 0),
++    last7,
++  };
++}
++
++/**
++ * Sales totals for the home screens, added up by the server.
++ *
++ * Don't add these up from /all-sales: that list is cut off at its `limit`, so a busy shop's week and
++ * month come out far too low.
++ */
++export async function fetchSalesTotals(): Promise<SalesTotals> {
++  // 31 days always reaches back to the 1st of this month.
++  const res = await axios.get(`${API_BASE}/analytics/sales-trends`, {
++    params: { days: 31, tz: deviceTimeZone() },
++  });
++  return totalsFromDays(res.data?.data?.chartData ?? []);
++}

@@ -44,34 +44,37 @@ export default function FEFOScreen() {
     }, [refresh]),
   );
 
+  // Whole days on the calendar: 0 is today, 1 is tomorrow, below 0 is past its date.
+  // Matches the date printed on the row, whatever time of day it is.
+  const calendarDaysLeft = (expiryDate: string): number => {
+    const now = new Date();
+    const exp = new Date(expiryDate);
+    const midnight = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+    return Math.round((midnight(exp) - midnight(now)) / (1000 * 60 * 60 * 24));
+  };
+
   // Helper function to format time remaining in a readable way
   const formatTimeRemaining = (days: number): string => {
-    if (days < 0) return "EXPIRED";
+    const count = (n: number, unit: string) => `${n} ${unit}${n === 1 ? "" : "s"}`;
+
+    if (days < 0) return "Expired";
+    if (days < 1) return "Expires today";
 
     // Less than 14 days: show in days
-    if (days < 14) {
-      return `${days}d_REMAINING`;
-    }
+    if (days < 14) return `${count(days, "day")} left`;
 
     // Less than 60 days: show in weeks
-    if (days < 60) {
-      const weeks = Math.floor(days / 7);
-      return `${weeks}w_REMAINING`;
-    }
+    if (days < 60) return `${count(Math.floor(days / 7), "week")} left`;
 
     // Less than 365 days: show in months
-    if (days < 365) {
-      const months = Math.floor(days / 30);
-      return `${months}mo_REMAINING`;
-    }
+    if (days < 365) return `${count(Math.floor(days / 30), "month")} left`;
 
     // 365 days or more: show in years
     const years = Math.floor(days / 365);
     const remainingMonths = Math.floor((days % 365) / 30);
-    if (remainingMonths > 0) {
-      return `${years}y ${remainingMonths}mo_REMAINING`;
-    }
-    return `${years}y_REMAINING`;
+    return remainingMonths > 0
+      ? `${count(years, "year")}, ${count(remainingMonths, "month")} left`
+      : `${count(years, "year")} left`;
   };
 
   // Fetch predictions for all perishable products
@@ -300,7 +303,7 @@ export default function FEFOScreen() {
           const statusColor =
             sortByAI ?
               getRiskColor(item.urgencyScore)
-            : getStatusColor(item.daysLeft);
+            : getStatusColor(calendarDaysLeft(item.expiryDate));
 
           return (
             <Pressable
@@ -337,7 +340,7 @@ export default function FEFOScreen() {
                         <ThemedText
                           style={[styles.daysCounter, { color: statusColor }]}
                         >
-                          URGENCY_{item.urgencyScore}/100
+                          Urgency {item.urgencyScore}/100
                         </ThemedText>
                         <ThemedText
                           style={[
@@ -345,13 +348,13 @@ export default function FEFOScreen() {
                             { color: theme.subtext },
                           ]}
                         >
-                          {formatTimeRemaining(item.daysLeft)}
+                          {formatTimeRemaining(calendarDaysLeft(item.expiryDate))}
                         </ThemedText>
                       </>
                     : <ThemedText
                         style={[styles.daysCounter, { color: statusColor }]}
                       >
-                        {formatTimeRemaining(item.daysLeft)}
+                        {formatTimeRemaining(calendarDaysLeft(item.expiryDate))}
                       </ThemedText>
                     }
                   </View>

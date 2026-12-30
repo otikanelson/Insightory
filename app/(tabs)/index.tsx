@@ -14,6 +14,7 @@ import { useAIPredictions } from "../../hooks/useAIPredictions";
 import { useAlerts } from "../../hooks/useAlerts";
 import { useAnalytics } from "../../hooks/useAnalytics";
 import { useProducts } from "../../hooks/useProducts";
+import { EMPTY_TOTALS, fetchSalesTotals, SalesTotals } from "../../utils/salesTotals";
 
 interface SaleRecord {
   _id: string;
@@ -77,15 +78,20 @@ export default function HomeScreen() {
   const { dashboardData, loading: analyticsLoading, refresh: refreshAnalytics } = useAnalytics();
   const { quickInsights } = useAIPredictions({ enableWebSocket: true, autoFetch: true });
 
-  const [sales, setSales] = useState<SaleRecord[]>([]);
+  const [recent, setRecent] = useState<SaleRecord[]>([]);
+  const [totals, setTotals] = useState<SalesTotals>(EMPTY_TOTALS);
   const [salesLoaded, setSalesLoaded] = useState(false);
   const [showPredictions, setShowPredictions] = useState(false);
 
   const fetchSales = useCallback(async () => {
     if (!canSell) return;
     try {
-      const res = await axios.get(`${API_BASE}/analytics/all-sales?limit=100&days=7`);
-      if (res.data.success) setSales(res.data.data?.sales || res.data.data || []);
+      const [list, sums] = await Promise.all([
+        axios.get(`${API_BASE}/analytics/all-sales?limit=5&days=7`),
+        fetchSalesTotals(),
+      ]);
+      if (list.data.success) setRecent(list.data.data?.sales || list.data.data || []);
+      setTotals(sums);
     } catch (error) {
       console.error("Error fetching sales:", error);
     } finally {
@@ -110,12 +116,6 @@ export default function HomeScreen() {
   }, [isAuthenticated, refreshProducts, refreshAlerts, refreshAnalytics, fetchSales]);
 
   // ---- figures ----
-  const today = startOfToday();
-  const todaysSales = sales.filter((s) => new Date(s.saleDate) >= today);
-  const todayTotal = todaysSales.reduce((sum, s) => sum + (s.totalAmount || 0), 0);
-  const weekTotal = sales.reduce((sum, s) => sum + (s.totalAmount || 0), 0);
-  const recent = sales.slice(0, 5);
-
   const expiring = inventoryStats?.expiringSoonCount ?? 0;
   const outOfStock = inventoryStats?.outOfStockCount ?? 0;
   const lowStock = inventoryStats?.lowStockCount ?? 0;
@@ -207,11 +207,11 @@ export default function HomeScreen() {
             <>
               <ThemedText style={styles.heroLabel}>Sold today</ThemedText>
               <ThemedText style={styles.heroValue} adjustsFontSizeToFit numberOfLines={1}>
-                {naira(todayTotal)}
+                {naira(totals.today)}
               </ThemedText>
               <ThemedText style={styles.heroMeta}>
-                {todaysSales.length > 0
-                  ? `${todaysSales.length} ${todaysSales.length === 1 ? "sale" : "sales"} today, ${naira(weekTotal)} this week`
+                {totals.todayCount > 0
+                  ? `${totals.todayCount} ${totals.todayCount === 1 ? "sale" : "sales"} today, ${naira(totals.week)} this week`
                   : salesLoaded
                     ? "No sales yet today"
                     : " "}
